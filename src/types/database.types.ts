@@ -1878,6 +1878,31 @@ export type Database = {
           total_cheltuit: number
         }[]
       }
+      lista_clienti_pagina: {
+        Args: {
+          p_statie_id: string
+          p_cautare?: string | null
+          p_sortare?: string
+          p_crescator?: boolean
+          p_limita?: number
+          p_deplasare?: number
+        }
+        Returns: {
+          id: string
+          statie_id: string
+          nume: string
+          prenume: string | null
+          telefon: string
+          email: string | null
+          sms_optin: boolean
+          created_at: string
+          nr_vehicule: number
+          nr_programari: number
+          ultima_programare: string | null
+          total_cheltuit: number
+          total: number
+        }[]
+      }
       statistici_clienti: {
         Args: { p_statie_id: string }
         Returns: Json
