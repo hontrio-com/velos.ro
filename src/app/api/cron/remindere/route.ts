@@ -23,6 +23,24 @@ export const maxDuration = 300;
 // Câte remindere scadente procesăm la o rulare, cele mai vechi întâi. Stațiile
 // care nu pot trimite (fără plan valabil, SMS oprite) nu intră în coadă.
 const LIMITA_REMINDERE = 300;
+/** Cel mult atâtea remindere ale aceleiași stații la o rulare (selecția e pe rând între stații). */
+const LIMITA_PE_STATIE = 200;
+
+/** Reminderele alese, cu tot ce trebuie pentru trimitere (încă pending). */
+function selecteazaRemindere(db: ReturnType<typeof createServiceClient>, ids: string[]) {
+  return db
+    .from("remindere")
+    .select(`
+      id, tip, mesaj, statie_id,
+      client:clienti(id, nume, telefon, sms_optin),
+      vehicul:vehicule(nr_inmatriculare, expirare_itp),
+      programare:programari(data_programare, ora_start, status),
+      statie:statii(id, nume, telefon, slug, owner_id)
+    `)
+    .in("id", ids)
+    .eq("status", "pending");
+}
+type RandReminder = NonNullable<Awaited<ReturnType<typeof selecteazaRemindere>>["data"]>[number];
 
 // După acest prag nu mai pornim trimiteri noi: un timeout între trimiterea
 // SMS-ului și marcarea reminderului l-ar lăsa nerezolvat. Ultima trimitere poate
@@ -253,24 +271,37 @@ export async function GET(request: Request) {
   // Reminderele scadente ale stațiilor oprite nu ocupă locuri în coadă.
   let oprite = await opresteRemindereScadente(supabase, opriri, now);
 
-  const { data: remindere, error } = await supabase
+  // Rămase netrimise de peste 7 zile (ex. o pană SMSO): nu mai sunt actuale, iar
+  // cu date vechi ar ocupa coada înaintea celor de azi.
+  const { error: eroareVechi } = await supabase
     .from("remindere")
-    .select(`
-      id, tip, mesaj, statie_id,
-      client:clienti(id, nume, telefon, sms_optin),
-      vehicul:vehicule(nr_inmatriculare, expirare_itp),
-      programare:programari(data_programare, ora_start, status),
-      statie:statii(id, nume, telefon, slug, owner_id)
-    `)
+    .update({ status: "eroare", eroare: "Expirat: netrimis în 7 zile de la data programată." })
     .eq("status", "pending")
-    .lte("programat_la", now)
-    .order("programat_la", { ascending: true })
-    .order("id", { ascending: true })
-    .limit(LIMITA_REMINDERE);
+    .lte("programat_la", new Date(Date.now() - 7 * 86_400_000).toISOString());
+  if (eroareVechi) console.error("[CRON] Închiderea reminderelor expirate a eșuat:", eroareVechi.message);
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  // Selecția echitabilă: pe rând între stații (primul reminder al fiecărei stații,
+  // apoi al doilea...), doar din ultimele 7 zile — un singur cont, oricâte rânduri
+  // ar avea, nu mai poate ține pe loc reminderele celorlalte stații.
+  const { data: alese, error: eroareAlese } = await supabase.rpc("remindere_de_trimis", {
+    p_limita_statie: LIMITA_PE_STATIE,
+    p_limita_totala: LIMITA_REMINDERE,
+  });
+  if (eroareAlese) {
+    return NextResponse.json({ error: eroareAlese.message }, { status: 500 });
   }
+  const idsAlese = (alese ?? []).map((r) => r.id);
+
+  const remindere: RandReminder[] = [];
+  for (let i = 0; i < idsAlese.length; i += 100) {
+    const { data, error } = await selecteazaRemindere(supabase, idsAlese.slice(i, i + 100));
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    remindere.push(...(data ?? []));
+  }
+  const ordine = new Map(idsAlese.map((id, i) => [id, i]));
+  remindere.sort((a, b) => (ordine.get(a.id) ?? 0) - (ordine.get(b.id) ?? 0));
 
   let trimise = 0;
   let segmente = 0;

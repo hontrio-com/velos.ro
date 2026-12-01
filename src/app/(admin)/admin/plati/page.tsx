@@ -1,3 +1,4 @@
+import { cereAdminPagina } from "@/lib/admin-guard";
 import type { Metadata } from "next";
 import { createServiceClient } from "@/lib/supabase/service";
 import { PlatiAdminClient } from "@/components/admin/plati-admin-client";
@@ -5,6 +6,7 @@ import { PlatiAdminClient } from "@/components/admin/plati-admin-client";
 export const metadata: Metadata = { title: "Admin - Plăți SMS" };
 
 export default async function AdminPlatiPage() {
+  await cereAdminPagina();
   const supabase = createServiceClient();
 
   const { data: payments } = await (supabase as any)

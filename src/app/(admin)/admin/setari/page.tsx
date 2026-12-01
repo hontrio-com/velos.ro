@@ -1,3 +1,4 @@
+import { cereAdminPagina } from "@/lib/admin-guard";
 import type { Metadata } from "next";
 import { createServiceClient } from "@/lib/supabase/service";
 import { SetariAdminClient } from "@/components/admin/setari-admin-client";
@@ -5,6 +6,7 @@ import { SetariAdminClient } from "@/components/admin/setari-admin-client";
 export const metadata: Metadata = { title: "Admin - Setări Platformă" };
 
 export default async function AdminSetariPage() {
+  await cereAdminPagina();
   const supabase = createServiceClient();
   const { data: settings } = await (supabase as any)
     .from("admin_settings")

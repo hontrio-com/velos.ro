@@ -20,6 +20,7 @@ import {
   ADMIN_SESSION_COOKIE,
   DURATA_MINUTE,
   IMPERSONARE_COOKIE,
+  idSesiune,
   type ImpersonareMeta,
 } from "@/lib/impersonation-shared";
 
@@ -111,16 +112,26 @@ export async function restoreAdminSession(): Promise<boolean> {
   const saved = safeParse<AdminSessionCookie>(store.get(ADMIN_SESSION_COOKIE)?.value);
   const meta = safeParse<ImpersonareMeta>(store.get(IMPERSONARE_COOKIE)?.value);
 
-  if (!saved) {
+  if (!saved || !meta?.session_id || meta.admin_id !== saved.admin_id) {
     await clearImpersonareCookies();
     return false;
   }
 
   const supabase = await createClient();
 
-  // Tokenul sesiunii impersonate, ca să o putem revoca după restaurare.
+  // Doar din EXACT sesiunea deschisă la impersonare: după un logout, sau cu alt
+  // login (chiar al aceluiași client) în acest browser, tokenurile adminului NU se
+  // mai restaurează — altfel următorul om de la calculator ar ajunge admin.
+  // Tokenul e verificat la serverul de autentificare (getUser), apoi i se citește sesiunea.
   const { data: { session: impSession } } = await supabase.auth.getSession();
   const impAccessToken = impSession?.access_token;
+  const {
+    data: { user: curent },
+  } = impAccessToken ? await supabase.auth.getUser(impAccessToken) : { data: { user: null } };
+  if (!curent || curent.id !== meta.target_id || idSesiune(impAccessToken) !== meta.session_id) {
+    await clearImpersonareCookies();
+    return false;
+  }
 
   const { error } = await supabase.auth.setSession({
     access_token: saved.access_token,

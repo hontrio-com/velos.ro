@@ -781,6 +781,7 @@ export type Database = {
       }
       remindere: {
         Row: {
+          anulat_manual: boolean
           canal: Database["public"]["Enums"]["canal_comunicare"]
           client_id: string
           created_at: string
@@ -798,6 +799,7 @@ export type Database = {
           vehicul_id: string
         }
         Insert: {
+          anulat_manual?: boolean
           canal?: Database["public"]["Enums"]["canal_comunicare"]
           client_id: string
           created_at?: string
@@ -815,6 +817,7 @@ export type Database = {
           vehicul_id: string
         }
         Update: {
+          anulat_manual?: boolean
           canal?: Database["public"]["Enums"]["canal_comunicare"]
           client_id?: string
           created_at?: string
@@ -1483,6 +1486,14 @@ export type Database = {
       }
       genereaza_remindere_zilnice: {
         Args: { p_statie_id?: string }
+        Returns: Json
+      }
+      remindere_de_trimis: {
+        Args: { p_limita_statie: number; p_limita_totala: number }
+        Returns: { id: string }[]
+      }
+      stare_acces: {
+        Args: Record<PropertyKey, never>
         Returns: Json
       }
       get_sms_quota: {

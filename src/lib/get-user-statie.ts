@@ -1,6 +1,25 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getStatieActivaId } from "@/lib/statie-activa";
+import { areAccesLaDate, type StareAcces } from "@/lib/acces-rute";
+
+/**
+ * Contul curent poate lucra cu datele stației: proprietar nesuspendat cu plan
+ * valabil, sau angajat activ al unei astfel de stații. O singură citire pe cerere.
+ * Acțiunile server trec pe aici, deci nici o acțiune trimisă direct (de pe o
+ * pagină permisă fără plan, ex. Abonament) nu ocolește blocarea contului.
+ */
+const accesLaDate = cache(async (): Promise<boolean> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("stare_acces");
+  if (error) {
+    // Eroare tranzitorie: middleware-ul și layout-ul rămân bariera.
+    console.error("[statie] stare_acces:", error.message);
+    return true;
+  }
+  return areAccesLaDate((data ?? null) as unknown as StareAcces | null);
+});
 
 export interface UserStatie {
   id: string;
@@ -16,12 +35,13 @@ export interface UserStatie {
  * Works for both owners (returns their first active station)
  * and employees (returns their assigned station via angajati record).
  */
-export async function getStatieForUser(): Promise<UserStatie | null> {
+export const getStatieForUser = cache(async (): Promise<UserStatie | null> => {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return null;
+  if (!(await accesLaDate())) return null;
 
   // Owner path — statia aleasa din comutator, daca este a lui si este activa.
   const statieActivaId = await getStatieActivaId();
@@ -80,4 +100,4 @@ export async function getStatieForUser(): Promise<UserStatie | null> {
     telefon: (statie as any).telefon ?? null,
     owner_profile_id: (statie as any).owner_id,
   };
-}
+});

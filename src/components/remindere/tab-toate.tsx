@@ -156,7 +156,7 @@ export function TabToate({ remindere, isLoading, onUpdate }: TabToateProps) {
                   <RotateCcw className="h-3.5 w-3.5" />
                 </Button>
               )}
-              {canSend && r.status !== "trimis" && r.status !== "livrat" && (
+              {canSend && r.status !== "trimis" && r.status !== "livrat" && r.status !== "in_trimitere" && (
                 <Button
                   size="sm"
                   variant="ghost"

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { sendSms } from "@/lib/sms";
+import { destinatarSmsManual } from "@/lib/sms-destinatar";
 
 async function getContext() {
   const supabase = await createClient();
@@ -20,7 +21,8 @@ async function getContext() {
 
 const sendSchema = z.object({
   client_id: z.string().uuid(),
-  telefon: z.string().min(1),
+  /** Ignorat: SMS-ul pleacă doar la telefonul salvat al clientului. */
+  telefon: z.string().optional(),
   mesaj: z.string().min(1, "Mesajul nu poate fi gol").max(500),
 });
 
@@ -33,10 +35,13 @@ export async function sendMesajAction(formData: unknown) {
   const { statieId, profileId } = await getContext();
   if (!statieId) return { error: "Stație negăsită" };
 
-  const { client_id, telefon, mesaj } = parsed.data;
+  const { client_id, mesaj } = parsed.data;
+
+  const destinatar = await destinatarSmsManual(statieId, client_id);
+  if ("eroare" in destinatar) return { error: destinatar.eroare };
 
   const result = await sendSms({
-    telefon,
+    telefon: destinatar.telefon,
     mesaj,
     profileId,
     statieId,

@@ -1,3 +1,4 @@
+import { cereAdminPagina } from "@/lib/admin-guard";
 import type { Metadata } from "next";
 import { createServiceClient } from "@/lib/supabase/service";
 import { FacturiAdminClient } from "@/components/admin/facturi/facturi-admin-client";
@@ -25,6 +26,7 @@ export interface FacturaRow {
 }
 
 export default async function AdminFacturiPage() {
+  await cereAdminPagina();
   const supabase = createServiceClient();
 
   const [{ data: facturi }, smartbill] = await Promise.all([

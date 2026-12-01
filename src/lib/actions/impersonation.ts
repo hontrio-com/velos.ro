@@ -12,6 +12,8 @@ import {
   setImpersonareCookie,
   type ImpersonareMeta,
 } from "@/lib/impersonation";
+import { idSesiune } from "@/lib/impersonation-shared";
+import { destinatieDupaAutentificare } from "@/lib/destinatie-acces";
 
 /**
  * Pornește impersonarea unui utilizator. Doar pentru conturi cu is_admin.
@@ -63,13 +65,15 @@ export async function startImpersonation(profileId: string) {
   });
 
   // Consumarea magic link-ului înlocuiește cookie-urile de sesiune cu cele ale țintei.
-  const { error: verifyError } = await supabase.auth.verifyOtp({
+  const { data: verificat, error: verifyError } = await supabase.auth.verifyOtp({
     type: "magiclink",
     token_hash: tokenHash,
   });
   if (verifyError) {
     throw new Error(`Autentificarea în contul țintă a eșuat: ${verifyError.message}`);
   }
+  const sesiuneTinta = idSesiune(verificat.session?.access_token);
+  if (!sesiuneTinta) throw new Error("Sesiunea în contul țintă nu a putut fi identificată");
 
   const now = Date.now();
   const meta: ImpersonareMeta = {
@@ -80,6 +84,7 @@ export async function startImpersonation(profileId: string) {
     admin_email: adminProfile.email,
     started_at: now,
     expires_at: now + DURATA_MINUTE * 60 * 1000,
+    session_id: sesiuneTinta,
   };
   await setImpersonareCookie(meta);
 
@@ -88,7 +93,7 @@ export async function startImpersonation(profileId: string) {
     { durata_maxima_minute: DURATA_MINUTE }
   );
 
-  redirect("/dashboard");
+  redirect(await destinatieDupaAutentificare(supabase));
 }
 
 /** Iese din impersonare și restaurează sesiunea de admin. */

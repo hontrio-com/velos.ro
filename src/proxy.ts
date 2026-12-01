@@ -1,8 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { IMPERSONARE_COOKIE, parseImpersonareCookie } from "@/lib/impersonation-shared";
+import { decizieAcces, esteRutaAdmin, esteRutaDashboard, type StareAcces } from "@/lib/acces-rute";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -55,12 +56,35 @@ export async function middleware(request: NextRequest) {
 
   const authRoutes = ["/login", "/register", "/forgot-password"];
 
-  if (!user && protectedRoutes.some((r) => pathname.startsWith(r))) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  // Redirect care păstrează cookie-urile de sesiune reîmprospătate mai sus.
+  const redirectCatre = (cale: string) => {
+    const r = NextResponse.redirect(new URL(cale, request.url));
+    response.cookies.getAll().forEach((c) => r.cookies.set(c));
+    return r;
+  };
+
+  if (!user && (protectedRoutes.some((r) => pathname.startsWith(r)) || esteRutaDashboard(pathname))) {
+    return redirectCatre("/login");
   }
 
   if (user && authRoutes.some((r) => pathname.startsWith(r))) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    return redirectCatre("/dashboard");
+  }
+
+  // Accesul pe rute (admin, plan valabil, suspendare, permisiuni de angajat) se
+  // decide la FIECARE cerere — pagini, navigări RSC, acțiuni server. Layout-urile
+  // nu se re-execută la navigarea în aplicație, deci nu pot fi bariera.
+  if (user && (esteRutaAdmin(pathname) || esteRutaDashboard(pathname))) {
+    const { data: stare, error } = await supabase.rpc("stare_acces");
+    if (error) console.error("[proxy] stare_acces:", error.message);
+    const decizie = decizieAcces(pathname, error ? null : ((stare ?? null) as StareAcces | null));
+    if (decizie.tip === "deconectare") {
+      await supabase.auth.signOut();
+      return redirectCatre("/login");
+    }
+    if (decizie.tip === "redirect" && decizie.catre !== pathname) {
+      return redirectCatre(decizie.catre);
+    }
   }
 
   // Pathname-ul trebuie sa ajunga in headerele CERERII, ca sa fie citibil cu

@@ -1,6 +1,12 @@
 "use server";
 
-import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
+
+/** Fișierul unui document stă sub „<statie>/<vehicul>/...”: altă cale nu se acceptă. */
+function caleDocumentValida(cale: string, statieId: string, vehiculId: string): boolean {
+  return cale.startsWith(`${statieId}/${vehiculId}/`) && !cale.split("/").some((seg) => seg === ".." || seg === "");
+}
 import { redirect } from "next/navigation";
 
 export interface DocumentRow {
@@ -48,6 +54,10 @@ export async function saveDocumentAction(input: SaveDocumentInput): Promise<DocA
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+
+  if (input.fisier_path && !caleDocumentValida(input.fisier_path, input.statieId, input.vehiculId)) {
+    return { success: false, error: "Fișierul nu aparține acestui vehicul." };
+  }
 
   const { data, error } = await supabase
     .from("documente_vehicule")
@@ -107,7 +117,7 @@ export async function deleteDocumentAction(id: string): Promise<DocActionResult>
   // Get document first to delete from storage
   const { data: doc } = await supabase
     .from("documente_vehicule")
-    .select("fisier_path")
+    .select("fisier_path, statie_id")
     .eq("id", id)
     .single();
 
@@ -119,8 +129,10 @@ export async function deleteDocumentAction(id: string): Promise<DocActionResult>
   if (error) return { success: false, error: error.message };
 
   // Delete from storage if path exists
-  if (doc?.fisier_path) {
-    const serviceSupabase = await createServiceClient();
+  // Cu cheia de service (politicile storage nu permit ștergerea directă), doar un
+  // fișier din folderul stației căreia îi aparținea rândul șters.
+  if (doc?.fisier_path && doc.statie_id && doc.fisier_path.startsWith(`${doc.statie_id}/`)) {
+    const serviceSupabase = createServiceClient();
     await serviceSupabase.storage
       .from("documente-vehicule")
       .remove([doc.fisier_path]);

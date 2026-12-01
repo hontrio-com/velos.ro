@@ -1,3 +1,4 @@
+import { cereAdminPagina } from "@/lib/admin-guard";
 import type { Metadata } from "next";
 import { createServiceClient } from "@/lib/supabase/service";
 import { BroadcastClient } from "@/components/admin/broadcast-client";
@@ -5,6 +6,7 @@ import { BroadcastClient } from "@/components/admin/broadcast-client";
 export const metadata: Metadata = { title: "Admin - Broadcast" };
 
 export default async function AdminBroadcastPage() {
+  await cereAdminPagina();
   const supabase = createServiceClient();
 
   // Statistici destinatari potențiali per plan

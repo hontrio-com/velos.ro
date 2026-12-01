@@ -2,7 +2,7 @@
 // Cheia SMSO este în .env și nu ajunge niciodată în browser.
 
 import { createServiceClient } from "@/lib/supabase/service";
-import { telefonE164 } from "@/lib/phone";
+import { telefonE164, taraTelefon, TARI_SMS } from "@/lib/phone";
 import { getSmsDisponibil, mesajFaraSms, esteRpcLipsa } from "@/lib/sms-disponibil";
 import { analizeazaSms, unitatiFacturate, SMS_MAX_SEGMENTE } from "./sms-utils";
 
@@ -89,6 +89,16 @@ export async function sendSms(params: SendSmsParams): Promise<SmsResult> {
       success: false,
       segmente,
       error: `Mesajul este prea lung (${segmente} SMS-uri). Maxim ${SMS_MAX_SEGMENTE} SMS-uri / mesaj — scurtează textul.`,
+    };
+  }
+  // Doar numere valide din țările acceptate (România, Moldova, UE / SEE, CH, UK),
+  // verificat înainte de orice consum de credit.
+  const tara = taraTelefon(telefon);
+  if (!tara || !TARI_SMS.has(tara)) {
+    return {
+      success: false,
+      segmente,
+      error: "Numărul nu este valid sau nu este dintr-o țară acceptată pentru SMS (România, Moldova, UE, Elveția, Marea Britanie).",
     };
   }
   // Câte unități se consumă din SMS-urile incluse sau din credit.

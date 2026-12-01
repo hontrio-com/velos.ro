@@ -1,3 +1,4 @@
+import { cereAdminPagina } from "@/lib/admin-guard";
 import type { Metadata } from "next";
 import { createServiceClient } from "@/lib/supabase/service";
 import { SuportAdminClient } from "@/components/admin/suport/suport-admin-client";
@@ -6,6 +7,7 @@ import type { Tichet } from "@/lib/actions/ajutor";
 export const metadata: Metadata = { title: "Admin — Suport" };
 
 export default async function AdminSuportPage() {
+  await cereAdminPagina();
   const supabase = createServiceClient();
 
   const { data: tichete } = await (supabase as any)

@@ -1,3 +1,4 @@
+import { cereAdminPagina } from "@/lib/admin-guard";
 import type { Metadata } from "next";
 import { createServiceClient } from "@/lib/supabase/service";
 import { StatiiAdminClient } from "@/components/admin/statii-admin-client";
@@ -5,6 +6,7 @@ import { StatiiAdminClient } from "@/components/admin/statii-admin-client";
 export const metadata: Metadata = { title: "Admin - Stații" };
 
 export default async function AdminStatiiPage() {
+  await cereAdminPagina();
   const supabase = createServiceClient();
 
   const { data: statii } = await (supabase as any)

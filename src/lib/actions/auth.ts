@@ -11,6 +11,8 @@ import { sendBunVenitEmail, sendResetParolaEmail } from "@/lib/actions/email";
 import { createServiceClient } from "@/lib/supabase/service";
 import { headers, cookies } from "next/headers";
 import { sendMetaEvent } from "@/lib/meta-conversions";
+import { clearImpersonareCookies } from "@/lib/impersonation";
+import { destinatieDupaAutentificare } from "@/lib/destinatie-acces";
 
 export async function loginAction(
   _prev: { error: string } | null,
@@ -33,7 +35,7 @@ export async function loginAction(
     return { error: "Email sau parolă incorectă" };
   }
 
-  redirect("/dashboard");
+  redirect(await destinatieDupaAutentificare(supabase));
 }
 
 export async function registerAction(
@@ -114,7 +116,11 @@ export async function signInWithGoogleAction() {
 
 export async function logoutAction() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // Doar sesiunea din acest browser: un logout (inclusiv al adminului în timpul
+  // impersonării) nu deconectează contul de pe celelalte dispozitive.
+  await supabase.auth.signOut({ scope: "local" });
+  // Și sesiunea de admin pusă deoparte la impersonare: altfel ar rămâne în browser.
+  await clearImpersonareCookies();
   redirect("/login");
 }
 

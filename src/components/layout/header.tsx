@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { logoutAction } from "@/lib/actions/auth";
 import {
   ChevronDown,
   LogOut,
@@ -37,7 +37,6 @@ interface HeaderProps {
 export function Header({ userEmail, userName, onMenuToggle, role = "owner" }: HeaderProps) {
   const isEmployee = role === "angajat";
   const router = useRouter();
-  const supabase = createClient();
   const [searchOpen, setSearchOpen] = useState(false);
   const [smsModalOpen, setSmsModalOpen] = useState(false);
 
@@ -55,9 +54,9 @@ export function Header({ userEmail, userName, onMenuToggle, role = "owner" }: He
     : userEmail?.split("@")[0] ?? "";
 
   async function handleLogout() {
-    await supabase.auth.signOut();
-    router.push("/login");
-    router.refresh();
+    // Pe server: închide doar sesiunea din acest browser și curăță impersonarea
+    // (tokenurile adminului puse deoparte nu rămân în urmă).
+    await logoutAction();
   }
 
   // ⌘K shortcut

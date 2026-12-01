@@ -7,7 +7,17 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const tip = searchParams.get("type");
-  const next = searchParams.get("next") ?? "/dashboard";
+  // Doar o cale din aplicație: „@evil.com" (=> https://www.velos.ro@evil.com),
+  // „//evil.com" sau „/\evil.com" ar trimite utilizatorul pe alt domeniu.
+  const nextCerut = searchParams.get("next");
+  const next =
+    nextCerut &&
+    nextCerut.startsWith("/") &&
+    !nextCerut.startsWith("//") &&
+    !nextCerut.startsWith("/\\") &&
+    new URL(nextCerut, origin).origin === origin
+      ? nextCerut
+      : "/dashboard";
 
   if (code) {
     const response = NextResponse.redirect(`${origin}${next}`);

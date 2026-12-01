@@ -1,3 +1,4 @@
+import { cereAdminPagina } from "@/lib/admin-guard";
 import type { Metadata } from "next";
 import { createServiceClient } from "@/lib/supabase/service";
 import { fetchAll } from "@/lib/fetch-all";
@@ -43,6 +44,7 @@ async function smsTrimiseLuna(supabase: ReturnType<typeof createServiceClient>, 
 }
 
 export default async function AdminSmsPage() {
+  await cereAdminPagina();
   const supabase = createServiceClient();
   const thisMonth = new Date().toISOString().substring(0, 7) + "-01";
 

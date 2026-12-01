@@ -13,6 +13,19 @@ import { parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/
 
 export const TARA_IMPLICITA: CountryCode = "RO";
 
+/**
+ * Țările în care se trimit SMS-uri: România, Moldova, UE / SEE, Elveția și Marea
+ * Britanie (clienții stațiilor, inclusiv diaspora). Numerele din alte țări nu
+ * primesc SMS: destinațiile exotice cu tarif premium sunt ținta fraudelor de tip
+ * „SMS pumping”, pe costul platformei.
+ */
+export const TARI_SMS: ReadonlySet<CountryCode> = new Set<CountryCode>([
+  "RO", "MD",
+  "AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE",
+  "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "SE", "SI", "SK",
+  "IS", "LI", "NO", "CH", "GB",
+]);
+
 /** Tarile propuse in interfata; restul se pot introduce direct cu prefix international. */
 export const TARI_UZUALE: { cod: CountryCode; nume: string; prefix: string }[] = [
   { cod: "RO", nume: "România", prefix: "+40" },

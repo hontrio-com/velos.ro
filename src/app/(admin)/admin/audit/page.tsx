@@ -1,3 +1,4 @@
+import { cereAdminPagina } from "@/lib/admin-guard";
 import type { Metadata } from "next";
 import { getAuditLog } from "@/lib/actions/admin";
 import { AuditClient } from "@/components/admin/audit-client";
@@ -5,6 +6,7 @@ import { AuditClient } from "@/components/admin/audit-client";
 export const metadata: Metadata = { title: "Admin - Audit Log" };
 
 export default async function AdminAuditPage() {
+  await cereAdminPagina();
   const logs = await getAuditLog(500);
 
   return (

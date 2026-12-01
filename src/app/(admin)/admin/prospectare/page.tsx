@@ -1,3 +1,4 @@
+import { cereAdminPagina } from "@/lib/admin-guard";
 import type { Metadata } from "next";
 import { createServiceClient } from "@/lib/supabase/service";
 import { ProspectareClient } from "@/components/admin/prospectare-client";
@@ -27,6 +28,7 @@ async function fetchAllPages(supabase: any, table: string, select: string, filte
 }
 
 export default async function ProspectarePage() {
+  await cereAdminPagina();
   const supabase = createServiceClient();
 
   // Fetch statii + crm în paralel, join în cod (evită problema cache schema PostgREST)

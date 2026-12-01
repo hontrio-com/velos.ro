@@ -12,6 +12,7 @@ import { MESAJ_TRIMITERE_AMANATA } from "@/lib/sms-disponibil-shared";
 import { analizeazaSablon, SMS_MAX_SEGMENTE_SABLON } from "@/lib/sms-utils";
 import type { TipReminder } from "@/lib/remindere-generator";
 import { DEFAULT_TEMPLATES } from "@/lib/remindere-generator";
+import { destinatarSmsManual } from "@/lib/sms-destinatar";
 
 async function getContext() {
   const supabase = await createClient();
@@ -25,10 +26,12 @@ async function getContext() {
 }
 
 export async function genereazaRemindereAction() {
-  const { supabase, statie } = await getContext();
+  const { statie } = await getContext();
   if (!statie) return { error: "Stație negăsită" };
 
-  const { data, error } = await supabase.rpc("genereaza_remindere_zilnice", {
+  // Funcția SQL e executabilă doar de service_role (migrația 018): stația vine din
+  // sesiune (getStatieForUser), deci se generează doar pentru stația proprie.
+  const { data, error } = await createServiceClient().rpc("genereaza_remindere_zilnice", {
     p_statie_id: statie.id,
   });
 
@@ -133,9 +136,13 @@ export async function trimiteReminderAction(reminderId: string, mesajPersonaliza
     .update({ status: "in_trimitere", trimis_la: new Date().toISOString() })
     .eq("id", reminderId)
     .eq("statie_id", statie.id)
-    .neq("status", "in_trimitere")
+    // Doar un reminder netrimis (sau eșuat, pentru reîncercare): unul trimis deja de
+    // cron (ex. „Trimite toate” pe o listă încărcată înainte de cron) nu pleacă a doua oară.
+    .in("status", ["pending", "eroare", "anulat"])
     .select("id");
-  if (!rezervat?.length) return { success: false, error: "Reminderul se trimite deja." };
+  if (!rezervat?.length) {
+    return { success: false, error: "Reminderul a fost deja trimis, anulat sau se trimite chiar acum." };
+  }
 
   const result = await sendSms({
     telefon: client.telefon!,
@@ -385,8 +392,12 @@ export async function trimiteSmsManualAction(params: {
   const { supabase, statie, profileId } = await getContext();
   if (!statie) return { success: false, error: "Stație negăsită" };
 
+  // Doar la telefonul salvat al unui client al stației care acceptă SMS-uri.
+  const destinatar = await destinatarSmsManual(statie.id, params.clientId);
+  if ("eroare" in destinatar) return { success: false, error: destinatar.eroare };
+
   const result = await sendSms({
-    telefon: params.telefon,
+    telefon: destinatar.telefon,
     mesaj: params.mesaj,
     profileId,
     statieId: statie.id,
@@ -394,7 +405,7 @@ export async function trimiteSmsManualAction(params: {
   });
 
   if (result.success && params.vehiculId && params.tipReminder) {
-    const today = new Date().toISOString().split("T")[0];
+    const today = aziInRomania();
     await supabase.from("remindere").insert({
       statie_id: statie.id,
       vehicul_id: params.vehiculId,
@@ -421,9 +432,11 @@ export async function anuleazaReminderAction(reminderId: string) {
 
   const { error } = await supabase
     .from("remindere")
-    .update({ status: "anulat" })
+    // Anulat de operator: generatorul nu îl mai recreează în fereastra lui.
+    .update({ status: "anulat", anulat_manual: true })
     .eq("id", reminderId)
-    .eq("statie_id", statie.id);
+    .eq("statie_id", statie.id)
+    .in("status", ["pending", "eroare"]);
 
   if (error) return { error: error.message };
   revalidatePath("/remindere");
@@ -460,13 +473,20 @@ export async function retrimiteReminderAction(reminderId: string) {
   const { supabase, statie } = await getContext();
   if (!statie) return { success: false, error: "Stație negăsită" };
 
-  const { error } = await supabase
+  // Doar un reminder eșuat sau anulat: unul trimis între timp (alt tab, cron) nu
+  // se resetează la pending ca să plece a doua oară.
+  const { data: resetat, error } = await supabase
     .from("remindere")
     .update({ status: "pending", programat_la: new Date().toISOString(), eroare: null })
     .eq("id", reminderId)
-    .eq("statie_id", statie.id);
+    .eq("statie_id", statie.id)
+    .in("status", ["eroare", "anulat"])
+    .select("id");
 
   if (error) return { success: false, error: error.message };
+  if (!resetat?.length) {
+    return { success: false, error: "Reminderul a fost deja trimis sau se trimite chiar acum." };
+  }
   return trimiteReminderAction(reminderId);
 }
 
