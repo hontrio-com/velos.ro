@@ -134,7 +134,7 @@ export function SearchCommand({ open, onOpenChange, statieId = null }: SearchCom
         />
         <CommandList>
           {!loading && query.trim() && !hasResults && (
-            <CommandEmpty>Niciun rezultat pentru „{query}"</CommandEmpty>
+            <CommandEmpty>Niciun rezultat pentru „{query}”</CommandEmpty>
           )}
           {clienti.length > 0 && (
             <CommandGroup heading="Clienți">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Loader2,
@@ -218,7 +219,7 @@ export function TrimiteBulkDialog({
               <p>
                 Quota SMS epuizată pentru luna aceasta. Nu se pot trimite SMS-uri.{" "}
                 {poateCumpara && (
-                  <a href="/setari/abonament" className="underline font-medium">Upgrade plan →</a>
+                  <Link href="/setari/abonament" className="underline font-medium">Upgrade plan →</Link>
                 )}
               </p>
             )}

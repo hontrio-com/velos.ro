@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
 import { areAccesLaDate, type StareAcces } from "@/lib/acces-rute";
 import { inLimita, MESAJ_LIMITA } from "@/lib/limita-rata";
 
-let _anthropic: import("@anthropic-ai/sdk").default | null = null;
+// Clientul se creează la primul apel (cheia e citită atunci), nu la încărcarea rutei.
+let _anthropic: Anthropic | null = null;
 function getAnthropic() {
   if (!_anthropic) {
-    const Anthropic = require("@anthropic-ai/sdk").default;
     _anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   }
   return _anthropic!;

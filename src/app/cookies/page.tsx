@@ -366,7 +366,7 @@ export default function CookiesPage() {
               </p>
               <p>
                 <strong>Retragerea consimțământului:</strong> Puteți modifica preferințele în orice moment
-                accesând link-ul <strong>„Gestionează cookie-urile"</strong> din footer-ul site-ului sau
+                accesând link-ul <strong>„Gestionează cookie-urile”</strong> din footer-ul site-ului sau
                 scriind la <strong>contact@velos.ro</strong>. Retragerea nu afectează legalitatea prelucrării
                 anterioare consimțământului.
               </p>

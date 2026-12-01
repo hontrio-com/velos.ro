@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
@@ -583,7 +584,7 @@ export function ProgramareNouaDrawer({
                 <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2.5">
                   <p className="text-xs text-[#9CA3AF]">
                     Nu ai angajați adăugați. Poți gestiona echipa din secțiunea{" "}
-                    <a href="/angajati" className="text-[#1877F2] hover:underline">Angajați</a>.
+                    <Link href="/angajati" className="text-[#1877F2] hover:underline">Angajați</Link>.
                   </p>
                 </div>
               )}

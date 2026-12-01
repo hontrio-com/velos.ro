@@ -185,7 +185,7 @@ export default function TermeniPage() {
               </li>
               <li>
                 acceptă că utilizarea platformei în scop profesional exclude
-                calitatea de „consumator" în sensul OUG 34/2014, serviciile
+                calitatea de „consumator” în sensul OUG 34/2014, serviciile
                 Velos fiind destinate exclusiv activității comerciale/profesionale
                 a stațiilor ITP.
               </li>
@@ -314,8 +314,8 @@ export default function TermeniPage() {
               mai multe segmente (câte 153 de caractere) și fiecare segment consumă
               o unitate — din SMS-urile incluse în plan sau din credit, la fel cum
               facturează operatorii de telefonie. Diacriticele, emoticoanele și
-              caracterele speciale se înlocuiesc automat la trimitere (ex. „ă" devine
-              „a"), pentru ca un SMS să nu fie trimis în format Unicode, unde încap
+              caracterele speciale se înlocuiesc automat la trimitere (ex. „ă” devine
+              „a”), pentru ca un SMS să nu fie trimis în format Unicode, unde încap
               doar 70 de caractere. Lungimea mesajului se afișează înainte de
               trimitere. Creditul cumpărat nu
               expiră și se folosește după epuizarea SMS-urilor incluse în plan, dacă

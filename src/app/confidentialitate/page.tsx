@@ -127,7 +127,7 @@ export default function ConfidentialitateePage() {
                 <strong>Responsabil cu Protecția Datelor (DPO):</strong> SC VOID SFT GAMES SRL nu a desemnat un DPO
                 obligatoriu conform Art. 37 GDPR, întrucât prelucrările efectuate nu intră în categoriile care impun
                 desemnarea obligatorie. Orice solicitare privind protecția datelor poate fi adresată la adresa de
-                email <strong>contact@velos.ro</strong> cu subiectul „GDPR".
+                email <strong>contact@velos.ro</strong> cu subiectul „GDPR”.
               </p>
             </Section>
 
@@ -314,7 +314,7 @@ export default function ConfidentialitateePage() {
               </p>
               <SubSection title="6.1 Angajații și colaboratorii SC VOID SFT GAMES SRL">
                 <p>
-                  Exclusiv cei care au nevoie de acces pentru prestarea serviciilor (principiul „need to know").
+                  Exclusiv cei care au nevoie de acces pentru prestarea serviciilor (principiul „need to know”).
                   Toți sunt obligați prin clauze de confidențialitate.
                 </p>
               </SubSection>
@@ -480,7 +480,7 @@ export default function ConfidentialitateePage() {
               <SubSection title="Cum vă exercitați drepturile">
                 <p>
                   Trimiteți o cerere scrisă la <strong>contact@velos.ro</strong> cu subiectul „Cerere GDPR —
-                  [Dreptul solicitat]". Vom răspunde în termen de <strong>30 de zile calendaristice</strong>
+                  [Dreptul solicitat]”. Vom răspunde în termen de <strong>30 de zile calendaristice</strong>
                   de la primirea cererii (termen care poate fi prelungit cu maximum 60 de zile suplimentare în
                   cazuri complexe, cu notificarea dumneavoastră).
                 </p>
@@ -510,7 +510,7 @@ export default function ConfidentialitateePage() {
                 <li>Controlul accesului bazat pe roluri (RBAC) — Row Level Security (RLS) la nivel de bază de date</li>
                 <li>Backup-uri automate criptate, cu retenție de 7 zile</li>
                 <li>Monitorizare permanentă a incidentelor de securitate</li>
-                <li>Restricții de acces intern (principiul „need to know")</li>
+                <li>Restricții de acces intern (principiul „need to know”)</li>
                 <li>Evaluarea periodică a vulnerabilităților</li>
               </ul>
               <p className="mt-3">
@@ -559,9 +559,9 @@ export default function ConfidentialitateePage() {
                 Vă puteți dezabona oricând prin:
               </p>
               <ul className="list-disc pl-5 space-y-1 mt-1">
-                <li>Link-ul „Dezabonare" din orice email comercial</li>
+                <li>Link-ul „Dezabonare” din orice email comercial</li>
                 <li>Setările contului Velos → Notificări → Marketing</li>
-                <li>Email la <strong>contact@velos.ro</strong> cu subiectul „Dezabonare marketing"</li>
+                <li>Email la <strong>contact@velos.ro</strong> cu subiectul „Dezabonare marketing”</li>
               </ul>
               <p className="mt-2">
                 Dezabonarea de la comunicările de marketing nu afectează notificările tranzacționale necesare

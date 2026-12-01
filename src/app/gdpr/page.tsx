@@ -340,9 +340,9 @@ export default function GdprPage() {
               <div className="mt-2 p-4 bg-[#F0FDF4] border border-[#A7F3D0] rounded-xl">
                 <p className="font-semibold text-[#065F46] text-sm mb-1">Trimiteți cererea dumneavoastră GDPR:</p>
                 <p className="text-xs text-[#047857]">
-                  Email: <strong>contact@velos.ro</strong> &mdash; Subiect: <strong>„GDPR — [dreptul solicitat]"</strong>
+                  Email: <strong>contact@velos.ro</strong> &mdash; Subiect: <strong>„GDPR — [dreptul solicitat]”</strong>
                   <br />
-                  Exemplu: „GDPR — Drept de acces", „GDPR — Ștergere date", „GDPR — Portabilitate"
+                  Exemplu: „GDPR — Drept de acces”, „GDPR — Ștergere date”, „GDPR — Portabilitate”
                 </p>
               </div>
             </Section>

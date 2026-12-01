@@ -139,7 +139,7 @@ function SmsModal({
                   )}
                 </p>
                 <p className="text-xs text-[#9CA3AF] mt-2">
-                  Stațiile contactate au fost marcate automat cu statusul „Contactat".
+                  Stațiile contactate au fost marcate automat cu statusul „Contactat”.
                 </p>
               </div>
               <button
