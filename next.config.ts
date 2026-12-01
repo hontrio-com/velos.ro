@@ -14,9 +14,42 @@ const anteteSecuritate = [
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()" },
 ];
 
+/**
+ * Content-Security-Policy: sursele din care browserul are voie să încarce. Deocamdată
+ * doar „Report-Only” (nu blochează nimic): încălcările ajung la /api/csp-raport și în
+ * jurnalul serverului. După câteva zile fără raportări neașteptate, antetul se
+ * schimbă în „Content-Security-Policy” (blocare).
+ * - script: Next (scripturi inline, fără nonce — paginile publice rămân statice / ISR),
+ *   Google Maps (alegerea locației), Tesseract (OCR pe număr), Meta Pixel (doar cu acord);
+ * - connect: Supabase (API + realtime), încărcările directe în R2, datele OCR, Meta;
+ * - frame: harta Google din pagina stației.
+ */
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://vgjqjwympvbqssrpdzxk.supabase.co";
+const supabaseWs = supabase.replace(/^https:/, "wss:");
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://maps.googleapis.com https://maps.gstatic.com https://cdn.jsdelivr.net https://connect.facebook.net",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  `connect-src 'self' ${supabase} ${supabaseWs} https://*.r2.cloudflarestorage.com https://maps.googleapis.com https://tessdata.projectnaptha.com https://cdn.jsdelivr.net https://www.facebook.com https://connect.facebook.net`,
+  "worker-src 'self' blob: https://cdn.jsdelivr.net",
+  "frame-src https://www.google.com https://maps.google.com",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "report-uri /api/csp-raport",
+].join("; ");
+
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: anteteSecuritate }];
+    return [
+      {
+        source: "/:path*",
+        headers: [...anteteSecuritate, { key: "Content-Security-Policy-Report-Only", value: csp }],
+      },
+    ];
   },
 };
 
