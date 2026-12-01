@@ -76,13 +76,20 @@ export async function updateVehiculAction(id: string, formData: unknown) {
     observatii: parsed.data.observatii || null,
   };
 
-  const { error } = await supabase
+  const { data: actualizat, error } = await supabase
     .from("vehicule")
     .update(payload)
     .eq("id", id)
-    .eq("statie_id", statieId);
+    .eq("statie_id", statieId)
+    .select("id");
 
+  if (error?.code === "23505") {
+    return { error: "Există deja un vehicul cu acest număr de înmatriculare" };
+  }
   if (error) return { error: error.message };
+  if (!actualizat?.length) {
+    return { error: "Vehiculul nu mai e la stația activă (poate ai schimbat stația în alt tab). Reîncarcă pagina." };
+  }
 
   revalidatePath("/vehicule");
   revalidatePath(`/vehicule/${id}`);

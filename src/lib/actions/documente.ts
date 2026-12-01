@@ -9,6 +9,8 @@ function caleDocumentValida(cale: string, statieId: string, vehiculId: string): 
   return cale.startsWith(`${statieId}/${vehiculId}/`) && !cale.split("/").some((seg) => seg === ".." || seg === "");
 }
 import { redirect } from "next/navigation";
+import { z } from "zod";
+import { getStatieForUser } from "@/lib/get-user-statie";
 
 export interface DocumentRow {
   id: string;
@@ -159,20 +161,113 @@ export async function getSignedUrlAction(path: string): Promise<DocActionResult>
   return { success: true, signedUrl: data.signedUrl };
 }
 
+// Doar câmpurile din fișa vehiculului: înainte, orice coloană trimisă din browser
+// (statie_id, client_id, ...) ajungea direct în update.
+const text = (max: number) =>
+  z.string().trim().max(max, `are maximum ${max} de caractere`).nullable().optional();
+const intreg = (min: number, max: number) =>
+  z
+    .number({ error: "trebuie să fie un număr" })
+    .int("trebuie să fie un număr întreg")
+    .min(min, `minimum ${min}`)
+    .max(max, `maximum ${max}`)
+    .nullable()
+    .optional();
+const dataZi = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "dată invalidă")
+  .nullable()
+  .optional();
+
+const ETICHETE_VEHICUL: Record<string, string> = {
+  nr_inmatriculare: "Nr. înmatriculare",
+  marca: "Marca",
+  model: "Model",
+  an_fabricatie: "An fabricație",
+  serie_sasiu: "Serie șasiu",
+  vin: "VIN",
+  culoare: "Culoare",
+  tip_vehicul: "Tip vehicul",
+  combustibil: "Combustibil",
+  capacitate_cilindrica: "Capacitate cilindrică",
+  masa_maxima: "Masa maximă",
+  kilometraj: "Kilometraj",
+  expirare_itp: "Expirare ITP",
+  expirare_rca: "Expirare RCA",
+  expirare_rovinieta: "Expirare rovinietă",
+  expirare_revizie: "Expirare revizie",
+  expirare_tahograf: "Expirare tahograf",
+  expirare_iscir: "Expirare ISCIR",
+  tip_proprietar: "Tip proprietar",
+  denumire_firma: "Denumire firmă",
+  cui_firma: "CUI",
+  observatii: "Observații",
+  note_interne: "Note interne",
+};
+
+const profilVehiculSchema = z
+  .object({
+    nr_inmatriculare: z.string().trim().min(2, "e obligatoriu").max(20, "are maximum 20 de caractere"),
+    marca: text(60),
+    model: text(60),
+    an_fabricatie: intreg(1900, new Date().getFullYear() + 1),
+    serie_sasiu: text(40),
+    vin: text(40),
+    culoare: text(40),
+    tip_vehicul: text(40),
+    combustibil: text(40),
+    capacitate_cilindrica: intreg(0, 100_000),
+    masa_maxima: intreg(0, 1_000_000),
+    kilometraj: intreg(0, 10_000_000),
+    expirare_itp: dataZi,
+    expirare_rca: dataZi,
+    expirare_rovinieta: dataZi,
+    expirare_revizie: dataZi,
+    expirare_tahograf: dataZi,
+    expirare_iscir: dataZi,
+    tip_proprietar: z.enum(["persoana_fizica", "persoana_juridica"], { error: "valoare invalidă" }).nullable().optional(),
+    denumire_firma: text(200),
+    cui_firma: text(20),
+    observatii: text(5000),
+    note_interne: text(5000),
+  })
+  .strict();
+
 export async function updateVehiculProfileAction(
   vehiculId: string,
   data: Record<string, string | number | null>
 ): Promise<DocActionResult> {
+  const parsed = profilVehiculSchema.safeParse(data);
+  if (!parsed.success) {
+    const problema = parsed.error.issues[0];
+    const camp = problema ? ETICHETE_VEHICUL[String(problema.path[0])] : undefined;
+    return { success: false, error: camp ? `${camp}: ${problema!.message}` : "Date invalide" };
+  }
+
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   if (!(await areAccesActiune("vehicule"))) return { success: false, error: MESAJ_FARA_ACCES };
 
-  const { error } = await supabase
-    .from("vehicule")
-    .update({ ...data, updated_at: new Date().toISOString() })
-    .eq("id", vehiculId);
+  const statie = await getStatieForUser();
+  if (!statie) return { success: false, error: "Stație negăsită" };
 
+  const { data: actualizat, error } = await supabase
+    .from("vehicule")
+    .update({ ...parsed.data, updated_at: new Date().toISOString() })
+    .eq("id", vehiculId)
+    .eq("statie_id", statie.id)
+    .select("id");
+
+  if (error?.code === "23505") {
+    return { success: false, error: "Există deja un vehicul cu acest număr de înmatriculare la stație." };
+  }
   if (error) return { success: false, error: error.message };
+  if (!actualizat?.length) {
+    return {
+      success: false,
+      error: "Vehiculul nu mai e la stația activă (poate ai schimbat stația în alt tab). Reîncarcă pagina.",
+    };
+  }
   return { success: true };
 }

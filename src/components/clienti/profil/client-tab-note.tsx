@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, AlertCircle } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { updateNoteClientAction } from "@/lib/actions/clienti";
 
@@ -12,15 +12,25 @@ interface ClientTabNoteProps {
 
 export function ClientTabNote({ clientId, initialValue }: ClientTabNoteProps) {
   const [value, setValue] = useState(initialValue ?? "");
-  const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [eroare, setEroare] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const save = useCallback(
     async (text: string) => {
       setStatus("saving");
-      await updateNoteClientAction(clientId, text);
+      const rezultat = await updateNoteClientAction(clientId, text).catch(() => ({
+        error: "Notele nu au putut fi salvate. Verifică conexiunea.",
+      }));
+      if ("error" in rezultat && rezultat.error) {
+        // Rămâne afișat până la următoarea modificare: textul NU e salvat.
+        setEroare(rezultat.error);
+        setStatus("error");
+        return;
+      }
+      setEroare(null);
       setStatus("saved");
-      setTimeout(() => setStatus("idle"), 2000);
+      setTimeout(() => setStatus((s) => (s === "saved" ? "idle" : s)), 2000);
     },
     [clientId]
   );
@@ -43,6 +53,12 @@ export function ClientTabNote({ clientId, initialValue }: ClientTabNoteProps) {
             Salvez...
           </span>
         )}
+        {status === "error" && (
+          <span role="alert" className="flex items-center gap-1 text-xs text-red-600">
+            <AlertCircle className="h-3 w-3" />
+            Nesalvat
+          </span>
+        )}
         {status === "saved" && (
           <span className="flex items-center gap-1 text-xs text-[#15803D]">
             <Check className="h-3 w-3" />
@@ -57,7 +73,11 @@ export function ClientTabNote({ clientId, initialValue }: ClientTabNoteProps) {
         rows={10}
         className="border-[#E5E7EB] text-sm resize-none focus-visible:ring-1"
       />
-      <p className="text-[11px] text-[#9CA3AF] mt-2">Salvare automată după 1 secundă de inactivitate.</p>
+      {status === "error" && eroare ? (
+        <p className="text-xs text-red-600 mt-2">{eroare}</p>
+      ) : (
+        <p className="text-[11px] text-[#6B7280] mt-2">Salvare automată după 1 secundă de inactivitate.</p>
+      )}
     </div>
   );
 }

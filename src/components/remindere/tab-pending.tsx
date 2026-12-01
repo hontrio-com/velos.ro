@@ -61,6 +61,8 @@ export function TabPending({ remindere, isLoading, onUpdate }: TabPendingProps) 
       onUpdate();
     } else {
       toast.error(result.error ?? "Eroare");
+      // Reminderul s-a schimbat între timp (trimis / anulat): lista se reîncarcă.
+      onUpdate();
     }
   }
 

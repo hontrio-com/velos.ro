@@ -62,13 +62,17 @@ export async function updateClientAction(id: string, formData: unknown) {
   const { supabase, statieId } = await getStatieId();
   if (!statieId) return { error: "Stație negăsită" };
 
-  const { error } = await supabase
+  const { data: actualizat, error } = await supabase
     .from("clienti")
     .update(normalizeNames(parsed.data))
     .eq("id", id)
-    .eq("statie_id", statieId);
+    .eq("statie_id", statieId)
+    .select("id");
 
   if (error) return { error: error.message };
+  // 0 rânduri: clientul e la altă stație decât cea activă (comutată în alt tab) sau a
+  // fost șters. Înainte apărea „Salvat” fără să se fi scris nimic.
+  if (!actualizat?.length) return { error: "Clientul nu mai e la stația activă (poate ai schimbat stația în alt tab). Reîncarcă pagina." };
 
   revalidatePath("/clienti");
   revalidatePath(`/clienti/${id}`);
@@ -130,12 +134,18 @@ export async function updateNoteClientAction(id: string, observatii: string) {
   const { supabase, statieId } = await getStatieId();
   if (!statieId) return { error: "Stație negăsită" };
 
-  const { error } = await supabase
+  if (typeof observatii !== "string" || observatii.length > 10_000) {
+    return { error: "Notele sunt prea lungi (maximum 10.000 de caractere)." };
+  }
+
+  const { data: actualizat, error } = await supabase
     .from("clienti")
     .update({ observatii })
     .eq("id", id)
-    .eq("statie_id", statieId);
+    .eq("statie_id", statieId)
+    .select("id");
 
   if (error) return { error: error.message };
+  if (!actualizat?.length) return { error: "Clientul nu mai e la stația activă (poate ai schimbat stația în alt tab). Reîncarcă pagina." };
   return { success: true };
 }

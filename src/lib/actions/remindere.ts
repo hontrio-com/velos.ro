@@ -494,41 +494,19 @@ export async function anuleazaReminderAction(reminderId: string) {
   const { supabase, statie } = await getContext();
   if (!statie) return { error: "Stație negăsită" };
 
-  const { error } = await supabase
+  const { data: anulat, error } = await supabase
     .from("remindere")
     // Anulat de operator: generatorul nu îl mai recreează în fereastra lui.
     .update({ status: "anulat", anulat_manual: true })
     .eq("id", reminderId)
     .eq("statie_id", statie.id)
-    .in("status", ["pending", "eroare"]);
+    .in("status", ["pending", "eroare"])
+    .select("id");
 
   if (error) return { error: error.message };
-  revalidatePath("/remindere");
-  return { success: true };
-}
-
-export async function amanaReminderAction(reminderId: string, ore: number) {
-  const { supabase, statie } = await getContext();
-  if (!statie) return { error: "Stație negăsită" };
-
-  const { data: r } = await supabase
-    .from("remindere")
-    .select("programat_la")
-    .eq("id", reminderId)
-    .single();
-
-  if (!r) return { error: "Reminder negăsit" };
-
-  const newTime = new Date(r.programat_la ?? Date.now());
-  newTime.setHours(newTime.getHours() + ore);
-
-  const { error } = await supabase
-    .from("remindere")
-    .update({ programat_la: newTime.toISOString() })
-    .eq("id", reminderId)
-    .eq("statie_id", statie.id);
-
-  if (error) return { error: error.message };
+  if (!anulat?.length) {
+    return { error: "Reminderul a fost deja trimis sau anulat între timp. Reîncarcă lista." };
+  }
   revalidatePath("/remindere");
   return { success: true };
 }
