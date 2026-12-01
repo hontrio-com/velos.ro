@@ -489,7 +489,7 @@ export function StatieWizard() {
               <div className="space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Date fiscale{" "}
-                  <span className="normal-case font-normal">(optional)</span>
+                  <span className="normal-case font-normal">(opțional)</span>
                 </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
@@ -506,7 +506,7 @@ export function StatieWizard() {
                     )}
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Nr. autorizatie RAR</Label>
+                    <Label>Nr. autorizație RAR</Label>
                     <Input
                       {...pas1.register("nr_autorizatie_rar")}
                       placeholder="ITP-0000/2024"

@@ -9,7 +9,7 @@ const FEATURES = [
     bg: "#EFF6FF",
     title: "SMS Remindere Automate",
     description:
-      "Clientul tau nu va uita niciodata ca ITP-ul ii expira. Velos trimite automat un SMS personalizat cu numele lui si numarul de inmatriculare la 30, 15 si 7 zile inainte de expirare. El reactioneaza, se programeaza si revine la tine.",
+      "Clientul tău nu va uita niciodată că ITP-ul îi expiră. Velos trimite automat un SMS personalizat cu numele lui și numărul de înmatriculare la 30, 15 și 7 zile înainte de expirare. El reacționează, se programează și revine la tine.",
     tag: "Cel mai folosit",
   },
   {
@@ -18,17 +18,17 @@ const FEATURES = [
     bg: "#ECFEFF",
     title: "ITP Smart Page",
     description:
-      "Fiecare statie primeste un mini-site complet, optimizat SEO, cu URL propriu. Contine: calendar de programari sincronizat in timp real cu platforma, galerie foto, lista servicii cu preturi, locatie interactiva cu deschidere directa in Google Maps si Waze, program de lucru si date de contact. Clientii te gasesc pe Google si se programeaza instant.",
+      "Fiecare stație primește un mini-site complet, optimizat SEO, cu URL propriu. Conține: calendar de programări sincronizat în timp real cu platforma, galerie foto, listă servicii cu prețuri, locație interactivă cu deschidere directă în Google Maps și Waze, program de lucru și date de contact. Clienții te găsesc pe Google și se programează instant.",
     tag: "Mini-site inclus",
   },
   {
     icon: CalendarCheck,
     color: "#059669",
     bg: "#ECFDF5",
-    title: "Programari Online",
+    title: "Programări Online",
     description:
-      "Clientii se programeaza de pe telefon in 30 de secunde, direct din pagina ta Smart Page sau din linkul trimis prin SMS. Tu primesti notificare instantanee si calendarul se actualizeaza automat.",
-    tag: "Fara costuri extra",
+      "Clienții se programează de pe telefon în 30 de secunde, direct din pagina ta Smart Page sau din linkul trimis prin SMS. Tu primești notificare instantanee și calendarul se actualizează automat.",
+    tag: "Fără costuri extra",
   },
   {
     icon: Users,
@@ -36,35 +36,35 @@ const FEATURES = [
     bg: "#F5F3FF",
     title: "CRM Complet",
     description:
-      "Istoricul fiecarui client: vehicule, toate programarile, conversatii SMS, note interne. Tot ce ai nevoie sa stii despre un client este la un click distanta, oricand.",
+      "Istoricul fiecărui client: vehicule, toate programările, conversații SMS, note interne. Tot ce ai nevoie să știi despre un client este la un click distanță, oricând.",
     tag: "Import CSV inclus",
   },
   {
     icon: BarChart3,
     color: "#EA580C",
     bg: "#FFF7ED",
-    title: "Rapoarte si Statistici",
+    title: "Rapoarte și Statistici",
     description:
-      "Venituri per angajat, rata de revenire a clientilor, SMS-uri trimise. Decizii de business bazate pe date reale, nu pe estimari sau intuitie.",
-    tag: "Export PDF si CSV",
+      "Venituri per angajat, rata de revenire a clienților, SMS-uri trimise. Decizii de business bazate pe date reale, nu pe estimări sau intuiție.",
+    tag: "Export PDF și CSV",
   },
   {
     icon: Building2,
     color: "#6D28D9",
     bg: "#F5F3FF",
-    title: "Gestionare Multi-Statii",
+    title: "Gestionare Multi-Stații",
     description:
-      "Ai mai multe locatii? Controlezi toate statiile dintr-un singur cont. Echipe si date separate pentru fiecare locatie, un singur dashboard pentru tine.",
+      "Ai mai multe locații? Controlezi toate stațiile dintr-un singur cont. Echipe și date separate pentru fiecare locație, un singur dashboard pentru tine.",
     tag: "Dashboard centralizat",
   },
   {
     icon: Zap,
     color: "#D97706",
     bg: "#FFFBEB",
-    title: "Automatizare Totala",
+    title: "Automatizare Totală",
     description:
-      "Configurezi o singura data: template-uri SMS, orele de trimitere, planul de remindere. De atunci, platforma lucreaza complet autonom. Zero efort zilnic din partea ta.",
-    tag: "Setup o singura data",
+      "Configurezi o singură dată: template-uri SMS, orele de trimitere, planul de remindere. De atunci, platforma lucrează complet autonom. Zero efort zilnic din partea ta.",
+    tag: "Setup o singură dată",
   },
 ];
 
@@ -74,16 +74,16 @@ export default function LandingFeatures() {
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <p className="text-sm font-semibold text-[#1877F2] uppercase tracking-widest mb-3">
-            Functii
+            Funcții
           </p>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0A0F1E] leading-tight mb-5">
             Tot ce ai nevoie
             <br />
-            <span className="text-[#6B7280]">intr-un singur loc.</span>
+            <span className="text-[#6B7280]">într-un singur loc.</span>
           </h2>
           <p className="text-lg text-[#6B7280] leading-relaxed">
-            Velos nu este un simplu tool de SMS-uri. Este platforma completa care
-            transforma modul in care iti gestionezi statia ITP.
+            Velos nu este un simplu tool de SMS-uri. Este platforma completă care
+            transformă modul în care îți gestionezi stația ITP.
           </p>
         </div>
 

@@ -422,7 +422,7 @@ export function BookingMockup() {
                     </div>
                     <p className="text-xs text-[#6B7280]">Vei fi contactat dacă intervin modificări. Te așteptăm!</p>
                     <button onClick={resetDemo} className="text-xs text-[#1877F2] hover:underline flex items-center gap-1">
-                      <RotateCcw className="h-3 w-3" />Reincepe demo
+                      <RotateCcw className="h-3 w-3" />Reîncepe demo
                     </button>
                   </div>
                 )}

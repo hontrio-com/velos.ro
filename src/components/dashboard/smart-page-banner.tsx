@@ -15,10 +15,10 @@ export function SmartPageBanner({ slug }: SmartPageBannerProps) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-[#111318]">
-          Pagina ta de programari online este activa
+          Pagina ta de programări online este activă
         </p>
         <p className="text-xs text-[#6B7280] mt-0.5">
-          Clientii tai pot face programari direct de pe <span className="font-medium text-[#1877F2]">velos.ro/{slug}</span>
+          Clienții tăi pot face programări direct de pe <span className="font-medium text-[#1877F2]">velos.ro/{slug}</span>
         </p>
       </div>
       <div className="flex items-center gap-2 shrink-0">
@@ -35,7 +35,7 @@ export function SmartPageBanner({ slug }: SmartPageBannerProps) {
           className="inline-flex items-center gap-1.5 rounded-lg bg-[#1877F2] px-3 py-2 text-xs font-medium text-white hover:bg-[#1565D8] transition-colors shadow-sm"
         >
           <Calendar className="h-3.5 w-3.5" />
-          Programari
+          Programări
         </Link>
       </div>
     </div>

@@ -366,7 +366,7 @@ export default async function SmartPage({ params }: Props) {
         </div>
         <div className="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden shadow-sm">
           <iframe
-            title="Locatie statie ITP"
+            title="Locație stație ITP"
             src={mapEmbedUrl}
             width="100%"
             height="240"

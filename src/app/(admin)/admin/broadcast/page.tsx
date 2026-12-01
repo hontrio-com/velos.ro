@@ -35,7 +35,7 @@ export default async function AdminBroadcastPage() {
       <div className="mb-6">
         <h1 className="text-xl font-bold text-[#111318]">Broadcast & Notificări</h1>
         <p className="text-sm text-[#6B7280] mt-0.5">
-          Trimite notificări in-app către utilizatori. Mesajele apar în clopotelul din dashboard.
+          Trimite notificări in-app către utilizatori. Mesajele apar în clopoțelul din dashboard.
         </p>
       </div>
       <BroadcastClient planCounts={planCounts} recentBroadcasts={recentBroadcasts ?? []} />

@@ -36,7 +36,7 @@ export async function scanVehiculAction(input: ScanVehiculInput) {
 
   if (vErr || !vehicul) {
     if (vErr?.code === "23505")
-      return { success: false as const, error: "Numarul de inmatriculare este deja inregistrat" };
+      return { success: false as const, error: "Numărul de înmatriculare este deja înregistrat" };
     return { success: false as const, error: vErr?.message ?? "Eroare la creare vehicul" };
   }
 

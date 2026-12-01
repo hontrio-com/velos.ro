@@ -33,7 +33,7 @@ function downloadCsv(data: Record<string, unknown>[], filename: string) {
 export function exportCsvFinanciar(data: any[], statie: string, range: CsvRange) {
   const rows = data.map((r) => ({
     Data: fmtDate(r.data),
-    "Total programari": r.total,
+    "Total programări": r.total,
     Finalizate: r.finalizate,
     "Venit RON": r.venit,
   }));
@@ -69,17 +69,17 @@ export function exportCsvItp(data: any[], statie: string, range: CsvRange) {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function exportCsvVehicule(data: any[], statie: string, range: CsvRange) {
   const rows = data.map((v) => ({
-    "Nr. inmatriculare": v.nr_inmatriculare,
+    "Nr. înmatriculare": v.nr_inmatriculare,
     Marca: v.marca ?? "",
     Model: v.model ?? "",
     Tip: v.tip_vehicul ?? "",
     Combustibil: v.combustibil ?? "",
-    "An fabricatie": v.an_fabricatie ?? "",
+    "An fabricație": v.an_fabricatie ?? "",
     Client: v.client,
     Vizite: v.vizite,
-    "Ultima vizita": fmtDate(v.ultima_vizita),
+    "Ultima vizită": fmtDate(v.ultima_vizita),
     "Ultim rezultat": v.ultim_rezultat ?? "",
-    "Expira ITP": v.expirare_itp ? fmtDate(v.expirare_itp) : "",
+    "Expiră ITP": v.expirare_itp ? fmtDate(v.expirare_itp) : "",
   }));
   downloadCsv(rows, `vehicule-${statie}-${range.from}-${range.to}.csv`);
 }
@@ -100,7 +100,7 @@ export function exportCsvSms(data: any[], statie: string, range: CsvRange) {
 export function exportCsvAngajati(data: any[], statie: string, range: CsvRange) {
   const rows = data.map((r) => ({
     Angajat: r.nume,
-    Functie: r.functie ?? "",
+    "Funcție": r.functie ?? "",
     Email: r.email ?? "",
     Telefon: r.telefon ?? "",
     Activ: r.activ ? "Da" : "Nu",

@@ -17,27 +17,27 @@ const PLANS = [
     duration: "30 de zile gratuit",
     features: [
       "SMS-uri la cerere: 0,05 €/SMS",
-      "1 statie ITP",
-      "Programari online",
+      "1 stație ITP",
+      "Programări online",
       "CRM complet",
-      "Rapoarte de baza",
+      "Rapoarte de bază",
       "Suport prin email",
     ],
-    cta: "Incepe gratuit",
+    cta: "Începe gratuit",
     href: "/register",
     highlight: false,
   },
   {
     name: "Basic",
     price: { monthly: 149, yearly: 119 },
-    description: "Pentru statiile cu un singur punct de lucru.",
+    description: "Pentru stațiile cu un singur punct de lucru.",
     duration: null,
     features: [
-      "250 SMS-uri / luna",
-      "1 statie ITP",
-      "Programari online",
+      "250 SMS-uri / lună",
+      "1 stație ITP",
+      "Programări online",
       "CRM complet",
-      "Rapoarte de baza",
+      "Rapoarte de bază",
       "Suport prin email",
     ],
     cta: "Alege Basic",
@@ -47,15 +47,15 @@ const PLANS = [
   {
     name: "Pro",
     price: { monthly: 249, yearly: 199 },
-    description: "Cel mai ales de statiile in crestere.",
+    description: "Cel mai ales de stațiile în creștere.",
     duration: null,
     features: [
-      "500 SMS-uri / luna",
-      "3 statii ITP",
-      "Programari online",
+      "500 SMS-uri / lună",
+      "3 stații ITP",
+      "Programări online",
       "CRM complet",
       "Rapoarte avansate",
-      "Export PDF si CSV",
+      "Export PDF și CSV",
       "Suport prioritar",
     ],
     cta: "Alege Pro",
@@ -65,15 +65,15 @@ const PLANS = [
   {
     name: "Enterprise",
     price: { monthly: 499, yearly: 399 },
-    description: "Pentru retele mari cu nevoi specifice.",
+    description: "Pentru rețele mari cu nevoi specifice.",
     duration: null,
     features: [
-      "1000 SMS-uri / luna",
-      "Statii nelimitate",
-      "Programari online",
+      "1000 SMS-uri / lună",
+      "Stații nelimitate",
+      "Programări online",
       "CRM complet",
       "Rapoarte avansate",
-      "Export PDF si CSV",
+      "Export PDF și CSV",
       "Suport dedicat",
       "Onboarding personalizat",
     ],
@@ -92,12 +92,12 @@ export default function LandingPricing() {
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <p className="text-sm font-semibold text-[#1877F2] uppercase tracking-widest mb-3">
-            Preturi
+            Prețuri
           </p>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0A0F1E] leading-tight mb-5">
-            Simplu si transparent.
+            Simplu și transparent.
             <br />
-            <span className="text-[#6B7280]">Fara surprize.</span>
+            <span className="text-[#6B7280]">Fără surprize.</span>
           </h2>
           <p className="text-lg text-[#6B7280] leading-relaxed">
             Începi cu 30 de zile gratuite, fără card bancar. În perioada de probă
@@ -155,12 +155,12 @@ export default function LandingPricing() {
                     ) : (
                       <div className="flex items-end gap-1">
                         <span className="text-3xl font-bold text-[#111318]">{price} lei</span>
-                        <span className="text-sm text-[#6B7280] mb-1">/luna</span>
+                        <span className="text-sm text-[#6B7280] mb-1">/lună</span>
                       </div>
                     )}
                     {yearly && plan.price.monthly > 0 && (
                       <p className="text-xs text-[#6B7280] mt-0.5 line-through">
-                        {plan.price.monthly} lei/luna
+                        {plan.price.monthly} lei/lună
                       </p>
                     )}
                   </div>

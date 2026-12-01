@@ -37,7 +37,7 @@ export default function LandingNavbar() {
           <button
             onClick={() => setAnnouncementVisible(false)}
             className="absolute right-4 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 transition-opacity"
-            aria-label="Inchide"
+            aria-label="Închide"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -93,7 +93,7 @@ export default function LandingNavbar() {
               href="/register"
               className="inline-flex items-center gap-2 text-sm font-semibold bg-[#1877F2] hover:bg-[#1565D8] text-white px-5 py-2.5 rounded-lg transition-colors"
             >
-              Incearca gratuit
+              Încearcă gratuit
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -136,7 +136,7 @@ export default function LandingNavbar() {
                 className="text-sm font-semibold bg-[#1877F2] hover:bg-[#1565D8] text-white px-4 py-3 rounded-lg text-center transition-colors"
                 onClick={() => setMobileOpen(false)}
               >
-                Incearca gratuit
+                Încearcă gratuit
               </Link>
             </div>
           </div>

@@ -89,8 +89,8 @@ export async function sendProspectareBulkSms(
   const LIMITA_PE_TRIMITERE = 250;
   if (statieIds.length > LIMITA_PE_TRIMITERE) {
     throw new Error(
-      `Prea multe destinatii intr-o singura trimitere (${statieIds.length}). ` +
-      `Maxim ${LIMITA_PE_TRIMITERE} — trimite in transe.`
+      `Prea multe destinații într-o singură trimitere (${statieIds.length}). ` +
+      `Maxim ${LIMITA_PE_TRIMITERE} — trimite în tranșe.`
     );
   }
 
@@ -124,7 +124,7 @@ export async function sendProspectareBulkSms(
 
     const telefon = telefonE164(statie.telefon);
     if (!telefon) {
-      results.push({ statieRarId: statie.id, telefon: statie.telefon, success: false, error: "Numar invalid" });
+      results.push({ statieRarId: statie.id, telefon: statie.telefon, success: false, error: "Număr invalid" });
       continue;
     }
 

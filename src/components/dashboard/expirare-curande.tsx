@@ -42,7 +42,7 @@ function VehiculRow({ v, expired }: { v: Vehicul; expired: boolean }) {
     : zile === 0
     ? "Azi"
     : zile === 1
-    ? "Maine"
+    ? "Mâine"
     : `${zile}z`;
 
   return (
@@ -98,7 +98,7 @@ export function ExpirareCurande({
         <div className="flex items-center justify-between">
           <CardTitle className="text-base flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-amber-500" />
-            ITP Atentie
+            ITP Atenție
             {totalUrgent > 0 && (
               <Badge className="border-0 bg-red-100 text-red-700 text-xs font-medium">
                 {totalUrgent}
@@ -120,7 +120,7 @@ export function ExpirareCurande({
           <div className="flex flex-col items-center justify-center py-10 text-center px-4">
             <ShieldCheck className="h-8 w-8 text-emerald-500/40 mb-2" />
             <p className="text-sm text-muted-foreground">
-              Niciun ITP urgent in urmatoarele 30 zile
+              Niciun ITP urgent în următoarele 30 zile
             </p>
           </div>
         ) : (
@@ -145,7 +145,7 @@ export function ExpirareCurande({
                 {vehiculeExpirate.length > 0 && (
                   <li className="px-5 py-1.5 bg-amber-50">
                     <p className="text-xs font-semibold text-amber-700 uppercase tracking-wider">
-                      Expira curand ({vehiculeExpira.length})
+                      Expiră curând ({vehiculeExpira.length})
                     </p>
                   </li>
                 )}

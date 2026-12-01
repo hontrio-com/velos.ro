@@ -316,7 +316,7 @@ export function OnboardingWizard({
                     </Label>
                     {cycle === "yearly" && (
                       <span className="text-xs font-semibold text-[#059669] bg-[#ECFDF5] px-2 py-0.5 rounded-full">
-                        Economisesti ~20%
+                        Economisești ~20%
                       </span>
                     )}
                   </div>
@@ -391,10 +391,10 @@ export function OnboardingWizard({
                       </div>
                       <div className="text-left">
                         <div className="font-semibold text-[#111318]">
-                          {trialFaraSms ? `Testează gratuit ${zileText(trialZile ?? 30)}` : "Testeaza gratuit - 15 zile"}
+                          {trialFaraSms ? `Testează gratuit ${zileText(trialZile ?? 30)}` : "Testează gratuit - 15 zile"}
                         </div>
                         <div className="text-xs text-[#6B7280]">
-                          {trialFaraSms ? "Toate funcțiile, fără card · SMS-urile se cumpără separat" : "Toate functiile Pro, fara card"}
+                          {trialFaraSms ? "Toate funcțiile, fără card · SMS-urile se cumpără separat" : "Toate funcțiile Pro, fără card"}
                         </div>
                       </div>
                     </div>

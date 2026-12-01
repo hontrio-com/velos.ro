@@ -97,7 +97,7 @@ export function ReminderCard({ reminder: r, onUpdate, index }: ReminderCardProps
     daysUntil === 0
       ? "Azi"
       : daysUntil > 0
-      ? `In ${daysUntil} zile`
+      ? `În ${daysUntil} zile`
       : `Acum ${Math.abs(daysUntil)} zile`;
 
   async function marcheazaTrimis() {
@@ -120,9 +120,9 @@ export function ReminderCard({ reminder: r, onUpdate, index }: ReminderCardProps
     setLoading(true);
     const { error } = await supabase.from("remindere").delete().eq("id", r.id);
     if (error) {
-      toast.error("Eroare la stergere");
+      toast.error("Eroare la ștergere");
     } else {
-      toast.success("Reminder sters");
+      toast.success("Reminder șters");
       onUpdate();
     }
     setLoading(false);
@@ -253,7 +253,7 @@ export function ReminderCard({ reminder: r, onUpdate, index }: ReminderCardProps
                 ) : (
                   <Badge className="border-0 bg-amber-100 text-amber-700 gap-1 text-xs">
                     <Clock className="h-3 w-3" />
-                    In asteptare
+                    În așteptare
                   </Badge>
                 )}
 
