@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
+import { mesajEroare } from "@/lib/mesaj-eroare";
 
 export type SmartServicii = {
   id: string;
@@ -53,7 +54,7 @@ export async function upsertSmartPageAction(
   const { error } = await supabase
     .from("smart_page")
     .upsert({ statie_id: statieId, ...update }, { onConflict: "statie_id" });
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "smart-page") };
   revalidatePath("/[slug]", "page");
   return { success: true };
 }

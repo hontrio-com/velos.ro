@@ -15,6 +15,7 @@ import {
 import { getOwnerContext } from "@/lib/angajat-context";
 import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
 import { citesteCheiPozeActive, purjeazaChei } from "@/lib/poze-itp/server";
+import { mesajEroare } from "@/lib/mesaj-eroare";
 
 // ── Helper: log activitate angajat + email proprietar ────────────────────────
 
@@ -106,7 +107,7 @@ export async function deleteProgramareAction(
   const cheiPoze = await citesteCheiPozeActive(id);
 
   const { data: sterse, error } = await supabase.from("programari").delete().eq("id", id).select("id");
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "programari") };
   if (!sterse?.length) return { error: "Programarea nu a putut fi ștearsă (are istoric sau nu ai permisiunea)." };
 
   if (cheiPoze.length) after(() => purjeazaChei(cheiPoze));
@@ -385,7 +386,7 @@ export async function updateProgramareStatusAction(
     .update({ status: newStatus })
     .eq("id", programareId);
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "programari") };
 
   // Anulată / neprezentată: reminderul „ziua programării” netrimis nu mai pleacă.
   if (newStatus === "anulat" || newStatus === "neprezent") {
@@ -501,7 +502,7 @@ export async function saveRezultatItpAction(input: {
       { onConflict: "programare_id" }
     );
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "programari") };
 
   if ((input.rezultat === "admis" || input.rezultat === "readmis") && input.expirareNoua) {
     await supabase

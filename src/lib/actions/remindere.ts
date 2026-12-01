@@ -14,6 +14,7 @@ import type { TipReminder } from "@/lib/remindere-generator";
 import { DEFAULT_TEMPLATES } from "@/lib/remindere-generator";
 import { destinatarSmsManual } from "@/lib/sms-destinatar";
 import { cereAccesActiune } from "@/lib/acces-actiune";
+import { mesajEroare } from "@/lib/mesaj-eroare";
 
 async function getContext() {
   const supabase = await createClient();
@@ -37,7 +38,7 @@ export async function genereazaRemindereAction() {
     p_statie_id: statie.id,
   });
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "remindere") };
   revalidatePath("/remindere");
   return { success: true, data };
 }
@@ -503,7 +504,7 @@ export async function anuleazaReminderAction(reminderId: string) {
     .in("status", ["pending", "eroare"])
     .select("id");
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "remindere") };
   if (!anulat?.length) {
     return { error: "Reminderul a fost deja trimis sau anulat între timp. Reîncarcă lista." };
   }
@@ -525,7 +526,7 @@ export async function retrimiteReminderAction(reminderId: string) {
     .in("status", ["eroare", "anulat"])
     .select("id");
 
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: mesajEroare(error, "remindere") };
   if (!resetat?.length) {
     return { success: false, error: "Reminderul a fost deja trimis sau se trimite chiar acum." };
   }
@@ -556,7 +557,7 @@ export async function saveTemplateAction(tip: TipReminder, mesaj: string) {
       onConflict: "statie_id,tip",
     });
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "remindere") };
   revalidatePath("/remindere");
   return { success: true };
 }
@@ -571,7 +572,7 @@ export async function resetTemplateAction(tip: TipReminder) {
     .eq("statie_id", statie.id)
     .eq("tip", tip);
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "remindere") };
   revalidatePath("/remindere");
   return { success: true };
 }

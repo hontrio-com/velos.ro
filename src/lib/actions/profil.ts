@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { mesajEroare } from "@/lib/mesaj-eroare";
 
 export async function updateProfilAction(data: {
   full_name: string;
@@ -21,7 +22,7 @@ export async function updateProfilAction(data: {
     })
     .eq("id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "profil") };
 
   revalidatePath("/setari/profil");
   return { success: true };

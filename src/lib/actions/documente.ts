@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
+import { mesajEroare } from "@/lib/mesaj-eroare";
 
 /** Fișierul unui document stă sub „<statie>/<vehicul>/...”: altă cale nu se acceptă. */
 function caleDocumentValida(cale: string, statieId: string, vehiculId: string): boolean {
@@ -84,7 +85,7 @@ export async function saveDocumentAction(input: SaveDocumentInput): Promise<DocA
     .select("id")
     .single();
 
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: mesajEroare(error, "documente") };
   return { success: true, id: data.id };
 }
 
@@ -110,7 +111,7 @@ export async function updateDocumentAction(
     })
     .eq("id", id);
 
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: mesajEroare(error, "documente") };
   return { success: true };
 }
 
@@ -132,7 +133,7 @@ export async function deleteDocumentAction(id: string): Promise<DocActionResult>
     .delete()
     .eq("id", id);
 
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: mesajEroare(error, "documente") };
 
   // Delete from storage if path exists
   // Cu cheia de service (politicile storage nu permit ștergerea directă), doar un
@@ -157,7 +158,7 @@ export async function getSignedUrlAction(path: string): Promise<DocActionResult>
     .from("documente-vehicule")
     .createSignedUrl(path, 3600); // 1 hour
 
-  if (error || !data) return { success: false, error: error?.message };
+  if (error || !data) return { success: false, error: error ? mesajEroare(error, "documente") : "Operația nu a reușit. Încearcă din nou." };
   return { success: true, signedUrl: data.signedUrl };
 }
 
@@ -262,7 +263,7 @@ export async function updateVehiculProfileAction(
   if (error?.code === "23505") {
     return { success: false, error: "Există deja un vehicul cu acest număr de înmatriculare la stație." };
   }
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: mesajEroare(error, "documente") };
   if (!actualizat?.length) {
     return {
       success: false,

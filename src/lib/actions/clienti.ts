@@ -8,6 +8,7 @@ import { capitalizeName } from "@/lib/format-name";
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/service";
 import { caiDocumenteVehicule, stergeFisiereDocumente } from "@/lib/documente-storage";
+import { mesajEroare } from "@/lib/mesaj-eroare";
 
 /** Aplică Title Case pe nume/prenume înainte de salvare (păstrează valorile goale ca atare). */
 function normalizeNames<T extends { nume: string; prenume?: string | undefined }>(data: T): T {
@@ -46,7 +47,7 @@ export async function createClientAction(formData: unknown) {
     if (error.code === "23505") {
       return { error: "Există deja un client cu acest telefon" };
     }
-    return { error: error.message };
+    return { error: mesajEroare(error, "clienti") };
   }
 
   revalidatePath("/clienti");
@@ -69,7 +70,7 @@ export async function updateClientAction(id: string, formData: unknown) {
     .eq("statie_id", statieId)
     .select("id");
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "clienti") };
   // 0 rânduri: clientul e la altă stație decât cea activă (comutată în alt tab) sau a
   // fost șters. Înainte apărea „Salvat” fără să se fi scris nimic.
   if (!actualizat?.length) return { error: "Clientul nu mai e la stația activă (poate ai schimbat stația în alt tab). Reîncarcă pagina." };
@@ -145,7 +146,7 @@ export async function updateNoteClientAction(id: string, observatii: string) {
     .eq("statie_id", statieId)
     .select("id");
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "clienti") };
   if (!actualizat?.length) return { error: "Clientul nu mai e la stația activă (poate ai schimbat stația în alt tab). Reîncarcă pagina." };
   return { success: true };
 }

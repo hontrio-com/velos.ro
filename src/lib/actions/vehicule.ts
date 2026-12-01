@@ -7,6 +7,7 @@ import { vehiculSchema } from "@/lib/validations/vehicul";
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/service";
 import { caiDocumenteVehicule, stergeFisiereDocumente } from "@/lib/documente-storage";
+import { mesajEroare } from "@/lib/mesaj-eroare";
 
 async function getStatieId() {
   const supabase = await createClient();
@@ -48,7 +49,7 @@ export async function createVehiculAction(formData: unknown) {
     if (error.code === "23505") {
       return { error: "Există deja un vehicul cu acest număr de înmatriculare" };
     }
-    return { error: error.message };
+    return { error: mesajEroare(error, "vehicule") };
   }
 
   revalidatePath("/vehicule");
@@ -86,7 +87,7 @@ export async function updateVehiculAction(id: string, formData: unknown) {
   if (error?.code === "23505") {
     return { error: "Există deja un vehicul cu acest număr de înmatriculare" };
   }
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "vehicule") };
   if (!actualizat?.length) {
     return { error: "Vehiculul nu mai e la stația activă (poate ai schimbat stația în alt tab). Reîncarcă pagina." };
   }

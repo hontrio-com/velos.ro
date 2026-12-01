@@ -11,6 +11,7 @@ import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
 import { createServiceClient } from "@/lib/supabase/service";
 import { eroareLimitaStatii } from "@/lib/limita-statii";
 import { esteSlugRezervat, MESAJ_SLUG_OCUPAT, slugStatieSchema } from "@/lib/slug-statie";
+import { mesajEroare } from "@/lib/mesaj-eroare";
 
 // ── createStatieAction ───────────────────────────────────────────
 export async function createStatieAction(data: {
@@ -74,7 +75,7 @@ export async function createStatieAction(data: {
     .single();
 
   if (error?.code === "23505") return { error: MESAJ_SLUG_OCUPAT };
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "statii") };
 
   await supabase.from("setari_statie").insert({ statie_id: statie.id });
 
@@ -166,7 +167,7 @@ export async function updateStatieAction(
   const { error } = await (supabase.from("statii").update(updateData as any).eq("id", id) as any);
 
   if (error?.code === "23505") return { error: MESAJ_SLUG_OCUPAT };
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "statii") };
 
   revalidatePath("/setari/statii");
   revalidatePath("/[slug]", "page");
@@ -297,7 +298,7 @@ export async function deleteStatieAction(
     .eq("id", id)
     .eq("owner_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "statii") };
 
   revalidatePath("/setari/statii");
   revalidatePath("/[slug]", "page");
@@ -322,7 +323,7 @@ export async function updateTarifeAction(
       { onConflict: "statie_id" }
     );
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "statii") };
 
   revalidatePath(`/setari/statii/${statieId}`);
   revalidatePath("/[slug]", "page");
@@ -345,7 +346,7 @@ export async function updateSetariSmsAction(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     .upsert({ statie_id: statieId, ...data } as any, { onConflict: "statie_id" });
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "statii") };
 
   revalidatePath(`/setari/statii/${statieId}`);
   revalidatePath("/[slug]", "page");
@@ -424,7 +425,7 @@ export async function updateRecenziiAction(
       { onConflict: "statie_id" }
     );
 
-  if (error) return { error: error.message };
+  if (error) return { error: mesajEroare(error, "statii") };
   revalidatePath(`/setari/statii/${statieId}`);
   revalidatePath("/[slug]", "page");
   return { success: true };

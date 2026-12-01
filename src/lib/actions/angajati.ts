@@ -8,6 +8,7 @@ import type { Angajat, Permisiuni, ActionResult } from "@/lib/actions/angajati-t
 import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
 import { contDupaEmail, emailValid, normalizeazaEmail } from "@/lib/cont-email";
 import { inLimita, MESAJ_LIMITA } from "@/lib/limita-rata";
+import { mesajEroare } from "@/lib/mesaj-eroare";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers (private)
@@ -114,7 +115,7 @@ export async function createAngajatAction(
       .select("id")
       .single();
 
-    if (error) return { success: false, error: error.message };
+    if (error) return { success: false, error: mesajEroare(error, "angajati") };
 
     revalidatePath("/angajati");
     return { success: true, data: { id: data.id } };
@@ -170,7 +171,7 @@ export async function updateAngajatAction(
       .eq("id", angajatId)
       .eq("statie_id", statieId);
 
-    if (error) return { success: false, error: error.message };
+    if (error) return { success: false, error: mesajEroare(error, "angajati") };
 
     revalidatePath("/angajati");
     return { success: true };
@@ -207,7 +208,7 @@ export async function toggleAngajatActivAction(
       .eq("id", angajatId)
       .eq("statie_id", statieId);
 
-    if (error) return { success: false, error: error.message };
+    if (error) return { success: false, error: mesajEroare(error, "angajati") };
 
     revalidatePath("/angajati");
     return { success: true };
@@ -243,7 +244,7 @@ export async function deleteAngajatAction(
       .eq("id", angajatId)
       .eq("statie_id", statieId);
 
-    if (error) return { success: false, error: error.message };
+    if (error) return { success: false, error: mesajEroare(error, "angajati") };
 
     revalidatePath("/angajati");
     return { success: true };

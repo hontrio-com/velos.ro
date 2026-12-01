@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { mesajEroare } from "@/lib/mesaj-eroare";
 import { bunVenitDupaConfirmareAction } from "@/lib/actions/auth";
 import { resetPasswordSchema, type ResetPasswordInput } from "@/lib/validations/auth";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -96,7 +97,7 @@ export function ResetPasswordForm() {
 
     setSeSalveaza(false);
     if (error) {
-      setEroareServer(error.message);
+      setEroareServer(mesajEroare(error, "resetare-parola"));
       return;
     }
 
