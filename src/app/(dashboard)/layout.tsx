@@ -12,6 +12,7 @@ import { getStatieForUser } from "@/lib/get-user-statie";
 import { getInfoTrial } from "@/lib/sms-disponibil";
 import type { SubscriptionStatus } from "@/lib/stripe";
 import { stareEfectiva, areAcces } from "@/lib/acces-cont";
+import { utilizatorCurent } from "@/lib/utilizator-curent";
 
 // Routes that are accessible even when trial expired / subscription canceled
 const BILLING_EXEMPT = ["/setari/abonament", "/setari/profil", "/suspendat"];
@@ -24,14 +25,23 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([createClient(), utilizatorCurent()]);
 
   if (!user) redirect("/login");
 
-  const impersonare = await getImpersonare();
+  // Citite deodată (înainte: una după alta, ~7 drumuri la Supabase înaintea primului
+  // byte). Stațiile și stația activă se citesc din start: majoritatea conturilor sunt
+  // proprietari; pentru un angajat, citirea e ieftină și ignorată.
+  const [impersonare, { data: profileRaw }, { data: statiiProprietar }, statieActiva] = await Promise.all([
+    getImpersonare(),
+    (supabase as any)
+      .from("profiles")
+      .select("full_name, suspended_at, plan, subscription_status, trial_expires_at, onboarding_completed, role, owner_profile_id, is_admin")
+      .eq("id", user.id)
+      .single(),
+    supabase.from("statii").select("id, nume, activa").eq("owner_id", user.id).order("created_at"),
+    getStatieForUser(),
+  ]);
   const impersonareBanner = impersonare ? (
     <ImpersonationBanner
       targetEmail={impersonare.target_email}
@@ -40,12 +50,6 @@ export default async function DashboardLayout({
       expiresAt={impersonare.expires_at}
     />
   ) : null;
-
-  const { data: profileRaw } = await (supabase as any)
-    .from("profiles")
-    .select("full_name, suspended_at, plan, subscription_status, trial_expires_at, onboarding_completed, role, owner_profile_id, is_admin")
-    .eq("id", user.id)
-    .single();
 
   const profile = profileRaw as {
     full_name: string | null;
@@ -142,15 +146,9 @@ export default async function DashboardLayout({
 
   // ── Owner flow ────────────────────────────────────────────────────────────
 
-  const { data: statii } = await supabase
-    .from("statii")
-    .select("id, nume, activa")
-    .eq("owner_id", user.id)
-    .order("created_at");
-
-  // Statia efectiv folosita de paginile randate pe server — comutatorul trebuie
-  // sa arate exact statia ale carei date sunt afisate.
-  const statieActiva = await getStatieForUser();
+  // Statia efectiv folosita de paginile randate pe server (statieActiva, citita mai sus)
+  // — comutatorul trebuie sa arate exact statia ale carei date sunt afisate.
+  const statii = statiiProprietar;
 
   // Redirect to onboarding if not completed yet
   if (!profile?.onboarding_completed) redirect("/onboarding");
@@ -174,11 +172,12 @@ export default async function DashboardLayout({
   // Trial fără SMS incluse (conturi noi, migrația 012) — doar pentru textul
   // bannerului. Citire separată și tolerantă: NU în select-ul de profil de mai sus
   // (dacă migrația lipsește, acel select ar eșua → bucla /onboarding <-> /dashboard).
-  const { trialFaraSms } =
-    currentPlan === "trial" ? await getInfoTrial(user.id) : { trialFaraSms: false };
-
   // „Adaugă CUI-ul firmei": facturile se emit automat pe firmă (datele de la ANAF).
-  const bannerFacturare = await stareBannerFacturare(user.id);
+  // Cele două bannere se citesc deodată.
+  const [{ trialFaraSms }, bannerFacturare] = await Promise.all([
+    currentPlan === "trial" ? getInfoTrial(user.id) : Promise.resolve({ trialFaraSms: false }),
+    stareBannerFacturare(user.id),
+  ]);
 
   return (
     <DashboardShell

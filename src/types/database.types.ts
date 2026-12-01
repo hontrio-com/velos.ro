@@ -1545,6 +1545,10 @@ export type Database = {
         Args: { p_programare_id: string; p_detaseaza_trimise: boolean }
         Returns: undefined
       }
+      statistici_vehicule: {
+        Args: { p_statie_id: string }
+        Returns: Json
+      }
       consuma_limita: {
         Args: { p_cheie: string; p_fereastra_secunde: number; p_maxim: number }
         Returns: boolean

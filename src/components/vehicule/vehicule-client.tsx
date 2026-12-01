@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { contineNr } from "@/lib/nr-inmatriculare";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { normalizeazaNr } from "@/lib/nr-inmatriculare";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
-import { fetchAll } from "@/lib/fetch-all";
+import { useStatisticiVehicule } from "@/lib/statistici-vehicule";
 import {
   Car,
   Search,
@@ -23,7 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
-import { format, differenceInDays, parseISO } from "date-fns";
+import { format, differenceInDays, parseISO, addDays } from "date-fns";
 import { ro } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { VehiculeStats } from "./vehicule-stats";
@@ -32,16 +32,11 @@ import { VehiculFormDialog } from "./vehicul-form-dialog";
 
 type ItpFilter = "toate" | "expirati" | "expira_curand" | "valabile" | "fara_itp";
 
+/** Vehicule pe pagină: lista se încarcă din bază pe bucăți, nu toată stația odată. */
+const MARIME_PAGINA = 60;
+
 interface VehiculeClientProps {
   statieId: string;
-}
-
-function getItpStatus(expirare: string | null) {
-  if (!expirare) return "fara_itp";
-  const days = differenceInDays(parseISO(expirare), new Date());
-  if (days < 0) return "expirati";
-  if (days <= 30) return "expira_curand";
-  return "valabile";
 }
 
 function ItpBadge({ expirare }: { expirare: string | null }) {
@@ -100,52 +95,100 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
   const [drawerVehiculId, setDrawerVehiculId] = useState<string | null>(null);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const supabase = createClient();
+  const { data: statistici } = useStatisticiVehicule(statieId);
 
-  const { data: vehicule, isLoading } = useQuery({
-    queryKey: ["vehicule-list", statieId],
-    queryFn: async () => {
-      return fetchAll((from, to) =>
-        supabase
-          .from("vehicule")
-          .select(
-            `
+  // Căutarea pleacă la server după o scurtă pauză de tastare.
+  const [cautare, setCautare] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setCautare(search.trim()), 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["vehicule-list", statieId, itpFilter, cautare],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      const azi = format(new Date(), "yyyy-MM-dd");
+      const peste30 = format(addDays(new Date(), 30), "yyyy-MM-dd");
+      // Fără caracterele speciale ale filtrului PostgREST (virgula, parantezele etc.).
+      const text = cautare.replace(/[,()"*%\\]/g, " ").replace(/\s+/g, " ").trim();
+
+      // Proprietarii care se potrivesc (nume / telefon): vehiculele lor intră în rezultat.
+      let idClienti: string[] = [];
+      if (text) {
+        const cifre = text.replace(/[^0-9+]/g, "");
+        const filtre = [
+          `nume.ilike.%${text}%`,
+          `prenume.ilike.%${text}%`,
+          cifre.length >= 3 ? `telefon.ilike.%${cifre}%` : null,
+        ]
+          .filter(Boolean)
+          .join(",");
+        const { data: clienti } = await supabase.from("clienti").select("id").eq("statie_id", statieId).or(filtre).limit(200);
+        idClienti = (clienti ?? []).map((c) => c.id);
+      }
+
+      let q = supabase
+        .from("vehicule")
+        .select(
+          `
             id, nr_inmatriculare, marca, model, an_fabricatie,
             culoare, expirare_itp, created_at,
             client:clienti(id, nume, prenume, telefon)
-          `
-          )
-          .eq("statie_id", statieId)
-          .order("created_at", { ascending: false })
-          .order("id", { ascending: true })
-          .range(from, to)
-      );
+          `,
+          { count: pageParam === 0 ? "exact" : undefined }
+        )
+        .eq("statie_id", statieId);
+
+      if (itpFilter === "expirati") q = q.lt("expirare_itp", azi);
+      else if (itpFilter === "expira_curand") q = q.gte("expirare_itp", azi).lte("expirare_itp", peste30);
+      else if (itpFilter === "valabile") q = q.gt("expirare_itp", peste30);
+      else if (itpFilter === "fara_itp") q = q.is("expirare_itp", null);
+
+      if (text) {
+        const nr = normalizeazaNr(text);
+        const conditii = [
+          nr.length >= 2 ? `nr_inmatriculare.ilike.%${nr}%` : null,
+          `marca.ilike.%${text}%`,
+          `model.ilike.%${text}%`,
+          idClienti.length ? `client_id.in.(${idClienti.join(",")})` : null,
+        ]
+          .filter(Boolean)
+          .join(",");
+        q = q.or(conditii);
+      }
+
+      const de = pageParam * MARIME_PAGINA;
+      const { data: randuri, count, error } = await q
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(de, de + MARIME_PAGINA - 1);
+      if (error) throw error;
+      return { randuri: randuri ?? [], total: count ?? null };
     },
+    getNextPageParam: (ultima, toate) => (ultima.randuri.length === MARIME_PAGINA ? toate.length : undefined),
   });
+
+  const filtered = data?.pages.flatMap((pagina) => pagina.randuri);
+  const totalFiltrat = data?.pages[0]?.total ?? filtered?.length ?? 0;
 
   function invalidateAll() {
     queryClient.invalidateQueries({ queryKey: ["vehicule-list", statieId] });
     queryClient.invalidateQueries({ queryKey: ["vehicule-stats", statieId] });
   }
 
-  const filtered = vehicule?.filter((v) => {
-    // ITP filter
-    if (itpFilter !== "toate") {
-      const status = getItpStatus(v.expirare_itp);
-      if (status !== itpFilter) return false;
-    }
-    // Search filter
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return (
-      v.nr_inmatriculare.toLowerCase().includes(q) ||
-      contineNr(v.nr_inmatriculare, q) ||
-      v.marca?.toLowerCase().includes(q) ||
-      v.model?.toLowerCase().includes(q) ||
-      v.client?.nume?.toLowerCase().includes(q) ||
-      v.client?.prenume?.toLowerCase().includes(q) ||
-      v.client?.telefon?.includes(q)
-    );
-  });
+  const contorFiltru: Record<Exclude<ItpFilter, "toate">, number | undefined> = {
+    expirati: statistici?.expirati,
+    expira_curand: statistici?.expira_curand,
+    valabile: statistici?.valabile,
+    fara_itp: statistici?.fara_itp,
+  };
 
   return (
     <>
@@ -189,10 +232,8 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
                 )}
               >
                 {label}
-                {key !== "toate" && vehicule && (
-                  <span className="ml-1 opacity-60">
-                    {vehicule.filter((v) => getItpStatus(v.expirare_itp) === key).length}
-                  </span>
+                {key !== "toate" && contorFiltru[key] !== undefined && (
+                  <span className="ml-1 opacity-60">{contorFiltru[key]}</span>
                 )}
               </button>
             ))}
@@ -203,8 +244,8 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
       {/* Count */}
       <div className="flex items-center justify-between mb-3">
         <p className="text-sm font-medium text-muted-foreground">
-          {filtered?.length ?? 0}{" "}
-          {filtered?.length === 1 ? "vehicul" : "vehicule"}
+          {totalFiltrat}{" "}
+          {totalFiltrat === 1 ? "vehicul" : "vehicule"}
         </p>
       </div>
 
@@ -246,6 +287,7 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
                     <div className="flex items-center gap-1 shrink-0 ml-2">
                       <Link
                         href={`/vehicule/${v.id}`}
+                        prefetch={false}
                         onClick={(e) => e.stopPropagation()}
                         title="Deschide profil complet"
                         className="flex h-7 w-7 items-center justify-center rounded-lg text-[#9CA3AF] hover:bg-[#EFF6FF] hover:text-[#1877F2] transition-colors"
@@ -289,6 +331,14 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
               : undefined
           }
         />
+      )}
+
+      {hasNextPage && (
+        <div className="flex justify-center mt-4">
+          <Button variant="outline" size="sm" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+            {isFetchingNextPage ? "Se încarcă..." : `Încarcă mai multe (${filtered?.length ?? 0} din ${totalFiltrat})`}
+          </Button>
+        </div>
       )}
 
       {/* Drawer */}

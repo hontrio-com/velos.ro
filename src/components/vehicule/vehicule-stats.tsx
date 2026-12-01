@@ -1,49 +1,17 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
-import { fetchAll } from "@/lib/fetch-all";
-import { differenceInDays, parseISO } from "date-fns";
 import { Car, AlertTriangle, Clock, ShieldCheck } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useStatisticiVehicule } from "@/lib/statistici-vehicule";
 
 interface VehiculeStatsProps {
   statieId: string;
 }
 
 export function VehiculeStats({ statieId }: VehiculeStatsProps) {
-  const supabase = createClient();
-
-  const { data, isLoading } = useQuery({
-    queryKey: ["vehicule-stats", statieId],
-    queryFn: async () => {
-      const data = await fetchAll<{ expirare_itp: string | null }>((from, to) =>
-        supabase
-          .from("vehicule")
-          .select("expirare_itp")
-          .eq("statie_id", statieId)
-          .order("id", { ascending: true })
-          .range(from, to)
-      );
-
-      const today = new Date();
-      let expirati = 0;
-      let expiraCurand = 0;
-      let valabile = 0;
-
-      for (const v of data ?? []) {
-        if (!v.expirare_itp) continue;
-        const days = differenceInDays(parseISO(v.expirare_itp), today);
-        if (days < 0) expirati++;
-        else if (days <= 30) expiraCurand++;
-        else valabile++;
-      }
-
-      return { total: (data ?? []).length, expirati, expiraCurand, valabile };
-    },
-  });
+  const { data, isLoading } = useStatisticiVehicule(statieId);
 
   const stats = [
     {
@@ -62,7 +30,7 @@ export function VehiculeStats({ statieId }: VehiculeStatsProps) {
     },
     {
       label: "Expira in 30 zile",
-      value: data?.expiraCurand ?? 0,
+      value: data?.expira_curand ?? 0,
       icon: Clock,
       color: "text-amber-600",
       bg: "bg-amber-50",

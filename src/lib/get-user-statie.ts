@@ -4,6 +4,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { getStatieActivaId } from "@/lib/statie-activa";
 import { areAccesLaDate } from "@/lib/acces-rute";
 import { stareAccesCurenta } from "@/lib/acces-actiune";
+import { utilizatorCurent } from "@/lib/utilizator-curent";
 
 /**
  * Contul curent poate lucra cu datele stației: proprietar nesuspendat cu plan
@@ -33,15 +34,17 @@ export interface UserStatie {
  * and employees (returns their assigned station via angajati record).
  */
 export const getStatieForUser = cache(async (): Promise<UserStatie | null> => {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Independente: utilizatorul (Auth), starea accesului (RPC) și cookie-ul stației.
+  const [supabase, user, acces, statieActivaId] = await Promise.all([
+    createClient(),
+    utilizatorCurent(),
+    accesLaDate(),
+    getStatieActivaId(),
+  ]);
   if (!user) return null;
-  if (!(await accesLaDate())) return null;
+  if (!acces) return null;
 
   // Owner path — statia aleasa din comutator, daca este a lui si este activa.
-  const statieActivaId = await getStatieActivaId();
 
   if (statieActivaId) {
     const { data: aleasa } = await supabase
