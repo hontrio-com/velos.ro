@@ -23,7 +23,7 @@ export const CAMPURI_IMPORT: { camp: CampImport; eticheta: string; obligatoriu?:
   { camp: "prenume", eticheta: "Prenume", sinonime: ["prenume", "first name", "given name"] },
   { camp: "telefon", eticheta: "Telefon", obligatoriu: true, sinonime: ["telefon", "tel", "mobil", "nr telefon", "numar telefon", "phone", "mobile", "telefon mobil"] },
   { camp: "email", eticheta: "Email", sinonime: ["email", "e-mail", "mail", "adresa email"] },
-  { camp: "nr_inmatriculare", eticheta: "Nr. înmatriculare", sinonime: ["nr inmatriculare", "numar inmatriculare", "nr auto", "numar auto", "inmatriculare", "nr", "numar", "plate", "license plate"] },
+  { camp: "nr_inmatriculare", eticheta: "Nr. înmatriculare", sinonime: ["nr inmatriculare", "numar inmatriculare", "nr auto", "numar auto", "inmatriculare", "plate", "license plate"] },
   { camp: "marca", eticheta: "Marcă", sinonime: ["marca", "marcă", "make", "brand"] },
   { camp: "model", eticheta: "Model", sinonime: ["model"] },
   { camp: "expirare_itp", eticheta: "Expirare ITP", sinonime: ["expirare itp", "itp", "data itp", "valabilitate itp", "itp expira", "expira itp", "scadenta itp", "data expirare itp"] },

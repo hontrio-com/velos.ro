@@ -9,7 +9,6 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { normalizeazaTelefon, taraTelefon, TARI_SMS } from "@/lib/phone";
 import { capitalizeName } from "@/lib/format-name";
 import { inLimita, ipClient } from "@/lib/limita-rata";
-import { esteBotBlocat, MESAJ_BOT } from "@/lib/anti-bot";
 import { esteDataIso, minuteDin, oraDin, type SlotCalculat } from "@/lib/sloturi";
 import { statiePentruRezervare, sloturiPentruRezervare } from "@/lib/programare-online";
 
@@ -123,9 +122,6 @@ export async function createBookingAction(input: CreateBookingInput): Promise<Cr
     // Limitele se consumă abia acum, pentru o cerere validă: cererile greșite nu mai
     // pot „umple” limitele altora. Plafonul pe stație (40 / oră) îl aplică funcția
     // din bază, din rezervările reale (migrația 031).
-    if (await esteBotBlocat("programare-online")) {
-      return { success: false, cod: "limita", error: MESAJ_BOT };
-    }
     const ip = await ipClient();
     if (!(await inLimita(`rezervare:ip:${ip}`, 3600, 5)) || !(await inLimita(`rezervare:tel:${telefon}`, 86_400, 5))) {
       return { success: false, cod: "limita", error: MESAJ_PREA_MULTE };

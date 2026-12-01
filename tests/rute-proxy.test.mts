@@ -1,21 +1,9 @@
 // Fiecare rută din (dashboard) și (admin) trebuie tratată de proxy ca rută a aplicației
 // (altfel ar sări verificările de acces); paginile publice nu.
 import fs from "node:fs";
-import { esteRutaDashboard, esteRutaAdmin } from "@/lib/acces-rute";
+import { esteRutaAplicatie, esteRutaAutentificare, esteRutaProtejata } from "@/lib/rute-proxy";
 
 const RAD = new URL("../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
-const sursa = fs.readFileSync(RAD + "src/proxy.ts", "utf8");
-// aceeași funcție ca în proxy (proxy.ts importă next/server, deci se evaluează din text)
-const protectedRoutes = JSON.parse("[" + sursa.match(/const protectedRoutes = \[([\s\S]*?)\];/)![1].replace(/,\s*$/, "") + "]");
-const authRoutes = JSON.parse("[" + sursa.match(/const authRoutes = \[([\s\S]*?)\];/)![1] + "]");
-const esteRutaAplicatie = (cale: string) =>
-  esteRutaDashboard(cale) ||
-  esteRutaAdmin(cale) ||
-  protectedRoutes.some((r: string) => cale.startsWith(r)) ||
-  authRoutes.some((r: string) => cale.startsWith(r)) ||
-  cale.startsWith("/mfa") ||
-  cale.startsWith("/abonament-expirat") ||
-  cale.startsWith("/suspendat");
 
 let ok = 0;
 let fail = 0;
@@ -40,6 +28,14 @@ for (const c of ["/login", "/register", "/forgot-password", "/mfa", "/mfa/inrola
 for (const c of ["/", "/termeni", "/confidentialitate", "/cookies", "/gdpr", "/statie-itp-blk-ixg3", "/reset-password"]) {
   t(c, esteRutaAplicatie(c), false);
 }
+// Slug-uri publice care încep ca o rută a aplicației: pagini publice, nu rute protejate.
+for (const c of ["/programari-itp-ab12", "/vehicule-grele-x1y2", "/calendar-auto", "/admin-itp", "/loginx", "/registerpro"]) {
+  t(`${c} publica`, esteRutaAplicatie(c), false);
+  t(`${c} neprotejata`, esteRutaProtejata(c), false);
+  t(`${c} nu e autentificare`, esteRutaAutentificare(c), false);
+}
+t("/clienti/123 protejata", esteRutaProtejata("/clienti/123"), true);
+t("/login autentificare", esteRutaAutentificare("/login"), true);
 console.log(`rute proxy: ${ok} ok, ${fail} fail`);
 
 // Rulat de „npm test” (node --test): un eșec face fișierul să pice.

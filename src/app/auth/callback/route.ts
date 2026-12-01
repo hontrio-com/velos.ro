@@ -15,7 +15,8 @@ export async function GET(request: NextRequest) {
   const cookieNext = request.cookies.get(COOKIE_NEXT)?.value;
   const next =
     caleInternaSigura(searchParams.get("next")) ??
-    (code && cookieNext ? caleInternaSigura(decodeURIComponent(cookieNext)) : null) ??
+    // Next decodează deja valorile cookie-urilor (o a doua decodare putea arunca, 500).
+    (code && cookieNext ? caleInternaSigura(cookieNext) : null) ??
     "/dashboard";
 
   if (code) {

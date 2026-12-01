@@ -4,36 +4,9 @@ import { caleInternaSigura } from "@/lib/cale-sigura";
 import { IMPERSONARE_COOKIE, idSesiune, parseImpersonareCookie } from "@/lib/impersonation-shared";
 import { jurnalizeazaActiuneImpersonare } from "@/lib/jurnal-impersonare";
 import { decizieAcces, esteRutaAdmin, esteRutaDashboard, type StareAcces } from "@/lib/acces-rute";
+import { esteRutaAplicatie, esteRutaAutentificare, esteRutaProtejata } from "@/lib/rute-proxy";
 
-const protectedRoutes = [
-  "/dashboard",
-  "/programari",
-  "/clienti",
-  "/vehicule",
-  "/remindere",
-  "/mesaje",
-  "/rapoarte",
-  "/setari",
-  "/calendar",
-  "/smart-page",
-  "/admin",
-  "/onboarding",
-];
-
-const authRoutes = ["/login", "/register", "/forgot-password"];
-
-/** Rutele care au nevoie de sesiune: aplicația, autentificarea și paginile de stare a contului. */
-function esteRutaAplicatie(cale: string): boolean {
-  return (
-    esteRutaDashboard(cale) ||
-    esteRutaAdmin(cale) ||
-    protectedRoutes.some((r) => cale.startsWith(r)) ||
-    authRoutes.some((r) => cale.startsWith(r)) ||
-    cale.startsWith("/mfa") ||
-    cale.startsWith("/abonament-expirat") ||
-    cale.startsWith("/suspendat")
-  );
-}
+// Rutele (pe segmente) sunt în src/lib/rute-proxy.ts, testate în tests/rute-proxy.test.mts.
 
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
   // Paginile publice (prima pagină, paginile legale, paginile stațiilor): nicio
@@ -94,14 +67,18 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     return r;
   };
 
-  if (!userId && (protectedRoutes.some((r) => pathname.startsWith(r)) || esteRutaDashboard(pathname))) {
+  if (!userId && esteRutaProtejata(pathname)) {
     // Sesiune expirată: după autentificare, înapoi la pagina cerută (nu la Dashboard).
     const cerut = pathname === "/dashboard" ? null : caleInternaSigura(pathname + request.nextUrl.search);
     return redirectCatre(cerut ? `/login?next=${encodeURIComponent(cerut)}` : "/login");
   }
 
-  if (userId && authRoutes.some((r) => pathname.startsWith(r))) {
-    return redirectCatre("/dashboard");
+  if (userId && esteRutaAutentificare(pathname)) {
+    // Tokenul poate fi încă valid local (getClaims) pentru un cont șters / o sesiune
+    // revocată: confirmat la Auth, altfel /login și /dashboard s-ar trimite unul pe altul
+    // până la expirarea tokenului. Doar pe paginile de autentificare, deci rar.
+    const { data: confirmat } = await supabase.auth.getUser();
+    if (confirmat.user) return redirectCatre("/dashboard");
   }
 
   // Accesul pe rute (admin, plan valabil, suspendare, permisiuni de angajat) se
@@ -134,7 +111,8 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 
 export const config = {
   matcher: [
-    // Fără fișiere statice (orice cale cu extensie) și rutele care nu au nevoie de sesiune.
-    "/((?!_next/static|_next/image|favicon.ico|api/|booking/|auth/|.*\\..*).*)",
+    // Fără fișierele statice reale (după extensie) și rutele care nu au nevoie de sesiune.
+    // Înainte, orice cale cu un punct (ex. POST /clienti/a.b) sărea proxy-ul și verificările lui.
+    "/((?!_next/static|_next/image|favicon.ico|api/|auth/|.*\\.(?:ico|png|jpe?g|gif|svg|webp|avif|txt|xml|webmanifest|js|css|map|woff2?|ttf|pdf)$).*)",
   ],
 };

@@ -61,7 +61,8 @@ const PERMISIUNE_RUTA: [string, string][] = [
   ["/remindere", "remindere"],
 ];
 
-const potriveste = (cale: string, prefix: string) => cale === prefix || cale.startsWith(`${prefix}/`);
+/** Ruta e chiar prefixul sau o subpagină a lui (pe segmente: „/programari-x” nu e „/programari”). */
+export const potriveste = (cale: string, prefix: string) => cale === prefix || cale.startsWith(`${prefix}/`);
 
 export const esteRutaAdmin = (cale: string) => potriveste(cale, "/admin");
 export const esteRutaDashboard = (cale: string) => RUTE_DASHBOARD.some((r) => potriveste(cale, r));

@@ -159,7 +159,7 @@ export async function updateNoteClientAction(id: string, observatii: string) {
  */
 export async function exportClientiAction(
   cautare: string
-): Promise<{ randuri: ClientRow[] } | { error: string }> {
+): Promise<{ randuri: ClientRow[]; trunchiat: boolean } | { error: string }> {
   const { supabase, statieId } = await getStatieId();
   if (!statieId) return { error: "Stație negăsită" };
   if (!(await areAccesActiune("clienti"))) return { error: MESAJ_FARA_ACCES };
@@ -192,7 +192,7 @@ export async function exportClientiAction(
         total_cheltuit: Number(c.total_cheltuit ?? 0),
       });
     }
-    if ((data?.length ?? 0) < 200) break;
+    if ((data?.length ?? 0) < 200) return { randuri, trunchiat: false };
   }
-  return { randuri };
+  return { randuri, trunchiat: true };
 }

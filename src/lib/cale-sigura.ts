@@ -25,5 +25,8 @@ export function caleInternaSigura(cale: string | null | undefined): string | nul
   }
   if (url.origin !== BAZA) return null;
   if (EXCLUSE.some((r) => url.pathname === r || url.pathname.startsWith(`${r}/`))) return null;
-  return `${url.pathname}${url.search}${url.hash}`;
+  const rezultat = `${url.pathname}${url.search}${url.hash}`;
+  // „/.//evil.com”, „/..//evil.com”: după normalizare ar deveni „//evil.com” (alt domeniu).
+  if (rezultat.startsWith("//")) return null;
+  return rezultat;
 }

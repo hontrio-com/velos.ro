@@ -229,7 +229,10 @@ export function ClientiTable({
     try {
       const r = await exportClientiAction(cautare);
       if ("error" in r) toast.error(r.error);
-      else exportCsv(r.randuri);
+      else {
+        exportCsv(r.randuri);
+        if (r.trunchiat) toast.info("Exportul conține primii 20.000 de clienți. Restrânge căutarea pentru restul.");
+      }
     } catch {
       toast.error("Exportul nu a reușit. Verifică conexiunea și încearcă din nou.");
     } finally {

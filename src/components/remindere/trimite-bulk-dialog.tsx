@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -149,16 +150,24 @@ export function TrimiteBulkDialog({
     let incercate = 0;
     let opritDinCredit = false;
     let opritFurnizor = false;
+    let intrerupt = false;
 
     // Pe loturi de 25: o acțiune pe lot (nu una pe SMS), cu aceleași reguli de oprire.
     const lista = remindere.slice(0, deTrimis);
     trimitere: for (let i = 0; i < lista.length; i += 25) {
       // Tabul „ITP expirare" trimite vehicule: tipul și dublurile se verifică pe server.
-      const lot = await trimiteRemindereLotAction(
-        lista.slice(i, i + 25).map((r) => r.id),
-        sursa === "vehicule" ? "vehicule" : "remindere",
-        limitat
-      );
+      let lot: Awaited<ReturnType<typeof trimiteRemindereLotAction>>;
+      try {
+        lot = await trimiteRemindereLotAction(
+          lista.slice(i, i + 25).map((r) => r.id),
+          sursa === "vehicule" ? "vehicule" : "remindere",
+          limitat
+        );
+      } catch {
+        // Conexiune, timp depășit sau acces refuzat: raportul arată ce a plecat până aici.
+        intrerupt = true;
+        break;
+      }
       if (lot.length === 0) break;
       for (const result of lot) {
         incercate++;
@@ -187,6 +196,9 @@ export function TrimiteBulkDialog({
     setResults({ ok, err, sarite, ramasInAsteptare: n - incercate, opritDinCredit, opritFurnizor });
     setStep(3);
     setLoading(false);
+    if (intrerupt) {
+      toast.error("Trimiterea s-a întrerupt (conexiune sau timp depășit). Cele rămase sunt încă în așteptare: reia trimiterea.");
+    }
     queryClient.invalidateQueries({ queryKey: SMS_DISPONIBIL_KEY });
 
     if (ok > 0) onSuccess?.();

@@ -8,7 +8,8 @@ eq("detectare", detecteazaColoane(["Nume", "Prenume", "Telefon mobil", "Nr. Înm
   nr_inmatriculare: "Nr. Înmatriculare", marca: "Marcă", expirare_itp: "Data ITP",
 });
 eq("nume complet", detecteazaColoane(["Nume complet", "Tel"]), { nume: "Nume complet", telefon: "Tel" });
-eq("o coloana nu se foloseste de doua ori", detecteazaColoane(["Nr"]).nr_inmatriculare, "Nr");
+eq("Nr. (numarul randului) nu e numarul auto", detecteazaColoane(["Nr.", "Nume", "Telefon"]).nr_inmatriculare, undefined);
+eq("nr auto recunoscut", detecteazaColoane(["Nr auto"]).nr_inmatriculare, "Nr auto");
 
 // date
 eq("data RO", parseazaData("31.12.2026"), "2026-12-31");

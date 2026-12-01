@@ -17,6 +17,9 @@ eq("javascript", caleInternaSigura("javascript:alert(1)"), null);
 eq("tab eliminat de parser", caleInternaSigura("/\t/evil.com"), null);
 eq("newline", caleInternaSigura("/\n/evil.com"), null);
 eq("arond", caleInternaSigura("@evil.com"), null);
+eq("punct-slash", caleInternaSigura("/.//evil.com"), null);
+eq("punct-punct-slash", caleInternaSigura("/..//evil.com"), null);
+eq("punct codat", caleInternaSigura("/%2e//evil.com"), null);
 
 // pagini de autentificare / API: refuzate (bucle)
 eq("login", caleInternaSigura("/login?next=/x"), null);
