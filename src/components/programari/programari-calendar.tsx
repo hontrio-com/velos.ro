@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { fetchAll } from "@/lib/fetch-all";
@@ -216,6 +216,18 @@ export function ProgramariCalendar({
     },
   });
 
+  // Programul stației: calendarul arată de la cea mai devreme oră de început până la
+  // cea mai târzie oră de sfârșit (înainte: fix 08:00–19:00, iar programările din afara
+  // intervalului nu se vedeau).
+  const { data: programStatie } = useQuery({
+    queryKey: ["statie-program", statieId],
+    queryFn: async () => {
+      const { data } = await supabase.from("statii").select("program_lucru").eq("id", statieId).maybeSingle();
+      return (data?.program_lucru ?? null) as Record<string, { start: string; end: string } | null> | null;
+    },
+    staleTime: 10 * 60 * 1000,
+  });
+
   const events: CalendarEvent[] = (programari ?? []).map((p) => {
     const client = Array.isArray(p.client) ? p.client[0] : p.client;
     const vehicul = Array.isArray(p.vehicul) ? p.vehicul[0] : p.vehicul;
@@ -230,6 +242,36 @@ export function ProgramariCalendar({
       resource: { ...p, client, vehicul },
     };
   });
+
+  // Intervalul orar: programul stației + orice programare încărcată în afara lui.
+  const [oraMin, oraMax] = useMemo(() => {
+    const minute = (ora: string) => {
+      const [h, m] = ora.split(":").map(Number);
+      return h * 60 + (m || 0);
+    };
+    let inceput = 24 * 60;
+    let sfarsit = 0;
+    for (const zi of Object.values(programStatie ?? {})) {
+      if (zi?.start && zi?.end) {
+        inceput = Math.min(inceput, minute(zi.start));
+        sfarsit = Math.max(sfarsit, minute(zi.end));
+      }
+    }
+    for (const e of events) {
+      inceput = Math.min(inceput, e.start.getHours() * 60 + e.start.getMinutes());
+      sfarsit = Math.max(sfarsit, e.end.getHours() * 60 + e.end.getMinutes() || 24 * 60);
+    }
+    if (inceput >= sfarsit) {
+      inceput = 8 * 60;
+      sfarsit = 19 * 60;
+    }
+    const oraInceput = Math.floor(inceput / 60);
+    const minuteSfarsit = Math.min(Math.ceil(sfarsit / 60) * 60, 24 * 60 - 1);
+    return [
+      new Date(0, 0, 0, oraInceput, 0, 0),
+      new Date(0, 0, 0, Math.floor(minuteSfarsit / 60), minuteSfarsit % 60, 0),
+    ] as const;
+  }, [programStatie, events]);
 
   const eventStyleGetter = useCallback((event: CalendarEvent) => {
     const r = event.resource.rezultate_itp;
@@ -359,9 +401,9 @@ export function ProgramariCalendar({
         views={[Views.MONTH, Views.WEEK, Views.DAY, Views.AGENDA]}
         step={30}
         timeslots={2}
-        scrollToTime={new Date(0, 0, 0, 8, 0, 0)}
-        min={new Date(0, 0, 0, 8, 0, 0)}
-        max={new Date(0, 0, 0, 19, 0, 0)}
+        scrollToTime={oraMin}
+        min={oraMin}
+        max={oraMax}
         dayLayoutAlgorithm="no-overlap"
         formats={{
           dayHeaderFormat: (date: Date) =>
