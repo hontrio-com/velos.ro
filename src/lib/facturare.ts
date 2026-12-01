@@ -7,6 +7,7 @@ import { emiteFactura, descarcaPdfFactura, type SmartBillClientInfo } from "@/li
 import { problemaDateFacturare, PREFIX_DATE_FACTURARE } from "@/lib/validare-facturare";
 import { sendEmail } from "@/lib/resend";
 import { FacturaEmail } from "@/emails/factura";
+import { adresaPentruFactura } from "@/lib/adresa-factura";
 
 // Facturarea automată a plăților Stripe în SmartBill.
 //
@@ -130,14 +131,16 @@ async function dateFacturare(
 
   // 0. Firma confirmată de client, cu datele oficiale de la ANAF.
   if (firma) {
+    // Și pentru datele salvate înainte de normalizare (BUGBILL-24).
+    const adresaOficiala = adresaPentruFactura(firma.judet, firma.localitate);
     return {
       name: firma.denumire,
       vatCode: firma.platitor_tva ? `RO${firma.cui}` : firma.cui,
       isTaxPayer: firma.platitor_tva,
       ...(firma.nr_reg_com ? { regCom: firma.nr_reg_com } : {}),
       address: firma.adresa,
-      city: firma.localitate,
-      county: firma.judet ?? undefined,
+      city: adresaOficiala.localitate ?? firma.localitate,
+      county: adresaOficiala.judet ?? undefined,
       country: "Romania",
       email: profil?.email ?? statie?.email ?? undefined,
       numeContact: profil?.full_name || firma.denumire,

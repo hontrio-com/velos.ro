@@ -61,6 +61,15 @@ async function proceseazaAchizitieSms(supabase: Db, session: Stripe.Checkout.Ses
     return;
   }
 
+  // Doar profilurile Velos (BUGBILL-22): contul Stripe e comun cu altă afacere, iar un
+  // profil inexistent (șters după plată, alt sistem) ar face creditarea să eșueze la
+  // nesfârșit (500 → Stripe reîncearcă 3 zile și poate dezactiva endpoint-ul).
+  const { data: profilVelos } = await supabase.from("profiles").select("id").eq("id", profileId).maybeSingle();
+  if (!profilVelos) {
+    console.error("[stripe/webhook] Achiziție SMS pentru un profil inexistent, ignorată:", session.id);
+    return;
+  }
+
   const amount = (session.amount_total ?? 0) / 100;
   const paymentIntent = idStripe(session.payment_intent as string | { id: string } | null);
 
@@ -274,13 +283,10 @@ async function handleWebhook(request: NextRequest) {
     const customerId = invoice.customer;
     if (!customerId) return NextResponse.json({ received: true });
 
-    // Doar un abonament încă în curs poate fi restant: după customer.subscription.deleted
-    // (stripe_subscription_id = null) o plată eșuată livrată mai târziu nu redeschide contul.
-    await supabase
-      .from("profiles")
-      .update({ subscription_status: "past_due" } as never)
-      .eq("stripe_customer_id", customerId)
-      .not("stripe_subscription_id", "is", null);
+    // Starea se citește din Stripe (BUGBILL-09): evenimentele nu vin în ordine, iar o
+    // reîncercare reușită (invoice.paid) poate sosi înaintea plății eșuate; factura poate
+    // fi și a celeilalte afaceri de pe contul comun. Sincronizarea scrie starea reală.
+    await sincronizeazaClientStripe(supabase, customerId);
   }
 
   return NextResponse.json({ received: true });

@@ -1,5 +1,6 @@
 // Datele unei firme din registrul public ANAF al contribuabililor (serviciul
 // PlatitorTvaRest v9). Fără dependențe: se poate folosi și testa oriunde.
+import { adresaPentruFactura } from "@/lib/adresa-factura";
 
 export interface FirmaAnaf {
   /** CUI fără prefixul RO (doar cifre). */
@@ -77,7 +78,8 @@ export function firmaDinRaspunsAnaf(raspuns: unknown, cui: string): RezultatAnaf
   const strada = text(s.sdenumire_Strada);
   const numar = text(s.snumar_Strada);
   const detalii = text(s.sdetalii_Adresa);
-  const localitate = text(s.sdenumire_Localitate);
+  // Județul și localitatea în forma de pe factură (București: sectorul; diacritice cu virgulă).
+  const { judet, localitate } = adresaPentruFactura(text(s.sdenumire_Judet), text(s.sdenumire_Localitate));
   // Sediul social pe câmpuri; fără stradă (unele sate), adresa completă din datele generale.
   const adresa =
     [strada && (numar ? `${strada} nr. ${numar}` : strada), detalii].filter(Boolean).join(", ") || text(g.adresa);
@@ -97,7 +99,7 @@ export function firmaDinRaspunsAnaf(raspuns: unknown, cui: string): RezultatAnaf
       nrRegCom: text(g.nrRegCom) || null,
       adresa,
       localitate,
-      judet: text(s.sdenumire_Judet) || null,
+      judet,
       codPostal: text(s.scod_Postal) || text(g.codPostal) || null,
       platitorTva: f.inregistrare_scop_Tva?.scpTVA === true,
       inactiv: f.stare_inactiv?.statusInactivi === true,
