@@ -273,8 +273,8 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
                           >
                             {PLANS.map((p) => <option key={p} value={p}>{p}</option>)}
                           </select>
-                          <button onClick={() => setEditState(null)} className="text-[#6B7280] hover:text-[#111318]">
-                            <X className="h-3.5 w-3.5" />
+                          <button aria-label="Renunță" onClick={() => setEditState(null)} className="text-[#6B7280] hover:text-[#111318]">
+                            <X className="h-3.5 w-3.5" aria-hidden />
                           </button>
                         </div>
                       ) : (
@@ -324,8 +324,8 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
                           >
                             <Check className="h-3.5 w-3.5" />
                           </button>
-                          <button onClick={() => { setEditState(null); setCreditInput(""); }} className="text-[#6B7280] hover:text-[#111318]">
-                            <X className="h-3.5 w-3.5" />
+                          <button aria-label="Renunță" onClick={() => { setEditState(null); setCreditInput(""); }} className="text-[#6B7280] hover:text-[#111318]">
+                            <X className="h-3.5 w-3.5" aria-hidden />
                           </button>
                         </div>
                       ) : (

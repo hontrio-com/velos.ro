@@ -221,11 +221,11 @@ export function TrialBanner({ subscriptionStatus, trialEndsAt, plan, trialFaraSm
           Alege un plan <ArrowRight className="h-3 w-3" />
         </button>
         {!urgent && (
-          <button
+          <button aria-label="Ascunde"
             onClick={() => setDismissed(true)}
             className="shrink-0 text-[#6B7280] hover:text-[#6B7280] transition-colors"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden />
           </button>
         )}
       </div>

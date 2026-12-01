@@ -359,9 +359,9 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                 {logoUrl ? (
                   <div className="relative group">
                     <img src={logoUrl} alt="Logo" className="h-20 w-20 rounded-xl object-cover border border-[#E5E7EB]" />
-                    <button type="button" onClick={() => handleDeleteMedia("logo")}
+                    <button aria-label="Șterge logo-ul" type="button" onClick={() => handleDeleteMedia("logo")}
                       className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-[#DC2626] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-3.5 w-3.5" aria-hidden />
                     </button>
                   </div>
                 ) : (
@@ -398,9 +398,9 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                 <div className="relative group rounded-xl overflow-hidden border border-[#E5E7EB]">
                   <img src={bannerUrl} alt="Banner" className="w-full h-36 object-cover" />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                    <button type="button" onClick={() => handleDeleteMedia("banner")}
+                    <button aria-label="Șterge imaginea de fundal" type="button" onClick={() => handleDeleteMedia("banner")}
                       className="h-8 w-8 rounded-full bg-[#DC2626] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4" aria-hidden />
                     </button>
                   </div>
                 </div>
@@ -462,9 +462,9 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                     <div key={url} className="relative group aspect-square rounded-xl overflow-hidden border border-[#E5E7EB]">
                       <img src={url} alt="" className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                        <button type="button" onClick={() => handleDeleteGalerie(url)}
+                        <button aria-label="Șterge fotografia" type="button" onClick={() => handleDeleteGalerie(url)}
                           className="h-7 w-7 rounded-full bg-[#DC2626] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
-                          <X className="h-3.5 w-3.5" />
+                          <X className="h-3.5 w-3.5" aria-hidden />
                         </button>
                       </div>
                     </div>
@@ -510,8 +510,8 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                   <div key={s.id} className="rounded-xl border border-[#E5E7EB] p-4 bg-[#F9FAFB] space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-[#6B7280] uppercase tracking-wide">Serviciu #{i + 1}</span>
-                      <button type="button" onClick={() => removeServiciu(s.id)} className="text-[#DC2626] hover:text-[#B91C1C]">
-                        <Trash2 className="h-4 w-4" />
+                      <button aria-label="Șterge serviciul" type="button" onClick={() => removeServiciu(s.id)} className="text-[#DC2626] hover:text-[#B91C1C]">
+                        <Trash2 className="h-4 w-4" aria-hidden />
                       </button>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -583,8 +583,8 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                   <div key={q.id} className="rounded-xl border border-[#E5E7EB] p-4 bg-[#F9FAFB] space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-[#6B7280] uppercase tracking-wide">Q&A #{i + 1}</span>
-                      <button type="button" onClick={() => removeQA(q.id)} className="text-[#DC2626] hover:text-[#B91C1C]">
-                        <Trash2 className="h-4 w-4" />
+                      <button aria-label="Șterge întrebarea" type="button" onClick={() => removeQA(q.id)} className="text-[#DC2626] hover:text-[#B91C1C]">
+                        <Trash2 className="h-4 w-4" aria-hidden />
                       </button>
                     </div>
                     <div className="space-y-1.5">
@@ -643,15 +643,15 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                       <p className="text-xs text-[#6B7280]">{section.descriere}</p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
-                      <button type="button" disabled={idx === 0}
+                      <button aria-label="Mută secțiunea mai sus" type="button" disabled={idx === 0}
                         onClick={() => moveSection(idx, "up")}
                         className="h-7 w-7 flex items-center justify-center rounded-lg border border-[#E5E7EB] hover:bg-[#F3F4F6] disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
-                        <ChevronUp className="h-4 w-4 text-[#374151]" />
+                        <ChevronUp className="h-4 w-4 text-[#374151]" aria-hidden />
                       </button>
-                      <button type="button" disabled={idx === sectiuniOrdine.length - 1}
+                      <button aria-label="Mută secțiunea mai jos" type="button" disabled={idx === sectiuniOrdine.length - 1}
                         onClick={() => moveSection(idx, "down")}
                         className="h-7 w-7 flex items-center justify-center rounded-lg border border-[#E5E7EB] hover:bg-[#F3F4F6] disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
-                        <ChevronDown className="h-4 w-4 text-[#374151]" />
+                        <ChevronDown className="h-4 w-4 text-[#374151]" aria-hidden />
                       </button>
                     </div>
                   </div>

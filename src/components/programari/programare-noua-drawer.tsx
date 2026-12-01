@@ -339,12 +339,12 @@ export function ProgramareNouaDrawer({
                         : ""}
                     </p>
                   </div>
-                  <button
+                  <button aria-label="Alege alt vehicul"
                     type="button"
                     onClick={() => { setSelectedVehicul(null); setPlateSearch(""); }}
                     className="shrink-0 text-[#6B7280] hover:text-[#374151]"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-4 w-4" aria-hidden />
                   </button>
                 </div>
               ) : !showCreate ? (

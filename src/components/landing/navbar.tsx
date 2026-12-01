@@ -102,7 +102,8 @@ export default function LandingNavbar() {
           <button
             className="md:hidden text-[#374151] p-2 -mr-2 rounded-lg hover:bg-[#F9FAFB] transition-colors"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Deschide meniu"
+            aria-label={mobileOpen ? "Închide meniul" : "Deschide meniul"}
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

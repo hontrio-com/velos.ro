@@ -109,8 +109,8 @@ export function NotificationsBell() {
                   Toate citite
                 </button>
               )}
-              <button onClick={() => setOpen(false)} className="ml-2 text-[#6B7280] hover:text-[#374151]">
-                <X className="h-4 w-4" />
+              <button aria-label="Închide notificările" onClick={() => setOpen(false)} className="ml-2 text-[#6B7280] hover:text-[#374151]">
+                <X className="h-4 w-4" aria-hidden />
               </button>
             </div>
           </div>

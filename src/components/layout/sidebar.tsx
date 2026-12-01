@@ -309,12 +309,12 @@ export function Sidebar({
               priority
             />
           </Link>
-          <button
+          <button aria-label="Închide meniul"
             type="button"
             onClick={onClose}
             className="lg:hidden flex h-7 w-7 items-center justify-center rounded-lg hover:bg-muted transition-colors"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden />
           </button>
         </div>
 

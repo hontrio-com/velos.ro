@@ -116,11 +116,11 @@ function SmsModal({
                 {targets.length} stații selectate cu nr. de telefon
               </p>
             </div>
-            <button
+            <button aria-label="Închide"
               onClick={onClose}
               className="h-8 w-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:bg-[#F3F4F6] transition-colors"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
 
@@ -295,11 +295,11 @@ function CrmDrawer({
               </p>
             )}
           </div>
-          <button
+          <button aria-label="Închide"
             onClick={onClose}
             className="h-8 w-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:text-[#374151] hover:bg-[#F3F4F6] transition-colors shrink-0"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden />
           </button>
         </div>
 
@@ -642,11 +642,11 @@ export function ProspectareClient({
               <MessageSquare className="h-3.5 w-3.5" />
               Trimite SMS
             </button>
-            <button
+            <button aria-label="Golește selecția"
               onClick={clearSelection}
               className="h-7 w-7 flex items-center justify-center rounded-lg hover:bg-white/20 transition-colors"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
         </div>
@@ -783,12 +783,12 @@ export function ProspectareClient({
               disabled={safePage === 1}
               className="px-2 py-1 text-xs rounded-md border border-[#E5E7EB] disabled:opacity-40 hover:bg-[#F3F4F6] transition-colors"
             >«</button>
-            <button
+            <button aria-label="Pagina anterioară"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={safePage === 1}
               className="px-2 py-1 rounded-md border border-[#E5E7EB] disabled:opacity-40 hover:bg-[#F3F4F6] transition-colors"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
             </button>
 
             {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -813,12 +813,12 @@ export function ProspectareClient({
                 )
               )}
 
-            <button
+            <button aria-label="Pagina următoare"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={safePage === totalPages}
               className="px-2 py-1 rounded-md border border-[#E5E7EB] disabled:opacity-40 hover:bg-[#F3F4F6] transition-colors"
             >
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
             </button>
             <button
               onClick={() => setPage(totalPages)}

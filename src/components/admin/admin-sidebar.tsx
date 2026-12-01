@@ -65,12 +65,12 @@ export function AdminSidebar({ userName, userEmail, isOpen = false, onClose }: A
             </span>
           </div>
           {/* Close button — mobile only */}
-          <button
+          <button aria-label="Închide meniul"
             type="button"
             onClick={onClose}
             className="lg:hidden flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden />
           </button>
         </div>
 

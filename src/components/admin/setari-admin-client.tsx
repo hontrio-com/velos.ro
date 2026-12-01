@@ -131,18 +131,18 @@ export function SetariAdminClient({ settings }: { settings: Setting[] }) {
                         </span>
                       )}
                     </div>
-                    <button
+                    <button aria-label="Salvează"
                       onClick={() => handleSave(s.cheie)}
                       disabled={isPending}
                       className="h-8 w-8 flex items-center justify-center rounded-lg bg-[#1877F2] text-white hover:bg-[#1565D8] transition-colors"
                     >
-                      <Check className="h-3.5 w-3.5" />
+                      <Check className="h-3.5 w-3.5" aria-hidden />
                     </button>
-                    <button
+                    <button aria-label="Renunță"
                       onClick={() => { setEditKey(null); setEroare(null); }}
                       className="h-8 w-8 flex items-center justify-center rounded-lg border border-[#E5E7EB] text-[#6B7280] hover:bg-[#F9FAFB] transition-colors"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <X className="h-3.5 w-3.5" aria-hidden />
                     </button>
                   </div>
                 ) : (
@@ -153,11 +153,11 @@ export function SetariAdminClient({ settings }: { settings: Setting[] }) {
                         <span className="text-sm font-normal text-[#6B7280] ml-0.5">{meta.suffix}</span>
                       )}
                     </span>
-                    <button
+                    <button aria-label="Editează"
                       onClick={() => startEdit(s)}
                       className="h-7 w-7 flex items-center justify-center rounded-lg border border-[#E5E7EB] text-[#6B7280] hover:bg-[#F9FAFB] hover:text-[#1877F2] transition-colors"
                     >
-                      <Pencil className="h-3 w-3" />
+                      <Pencil className="h-3 w-3" aria-hidden />
                     </button>
                   </div>
                 )}

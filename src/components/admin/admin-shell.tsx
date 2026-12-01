@@ -29,7 +29,8 @@ export function AdminShell({ children, userName, userEmail }: AdminShellProps) {
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+          aria-label="Deschide meniul"
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
         >
           <Menu className="h-5 w-5" />
         </button>

@@ -336,8 +336,8 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
         <div className="bg-white border border-[#1877F2]/30 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-[#111318]">Document nou</p>
-            <button type="button" onClick={() => setForm(EMPTY_FORM)} className="text-[#6B7280] hover:text-[#374151]">
-              <X className="h-4 w-4" />
+            <button aria-label="Închide formularul" type="button" onClick={() => setForm(EMPTY_FORM)} className="text-[#6B7280] hover:text-[#374151]">
+              <X className="h-4 w-4" aria-hidden />
             </button>
           </div>
 
@@ -399,9 +399,9 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
                 {fileIcon(form.file.type)}
                 <span className="text-sm font-medium text-[#111318]">{form.file.name}</span>
                 <span className="text-xs text-[#6B7280]">({formatSize(form.file.size)})</span>
-                <button type="button" onClick={(e) => { e.stopPropagation(); setField("file", null); setOcrDone(false); }}
+                <button aria-label="Elimină fișierul" type="button" onClick={(e) => { e.stopPropagation(); setField("file", null); setOcrDone(false); }}
                   className="ml-2 text-[#6B7280] hover:text-red-600">
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-3.5 w-3.5" aria-hidden />
                 </button>
               </div>
             ) : (
@@ -517,9 +517,9 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
                         {/* Actions */}
                         <div className="flex items-center gap-1 shrink-0">
                           {doc.fisier_path && (
-                            <button type="button" onClick={() => handleDownload(doc)}
+                            <button aria-label="Descarcă documentul" type="button" onClick={() => handleDownload(doc)}
                               className="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#EFF6FF] hover:text-[#1877F2] transition-colors">
-                              <Download className="h-3.5 w-3.5" />
+                              <Download className="h-3.5 w-3.5" aria-hidden />
                             </button>
                           )}
                           <button type="button" onClick={() => handleDelete(doc)} disabled={deletingId === doc.id}

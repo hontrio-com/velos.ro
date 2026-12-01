@@ -56,9 +56,9 @@ export function SmartChatbot({ qa, accent, statieNume }: Props) {
                 <p className="text-sm font-semibold text-white truncate">{statieNume}</p>
                 <p className="text-xs text-white/70">Asistent virtual · Răspunde instant</p>
               </div>
-              <button type="button" onClick={() => setOpen(false)}
+              <button aria-label="Închide asistentul" type="button" onClick={() => setOpen(false)}
                 className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition-colors">
-                <X className="h-3.5 w-3.5 text-white" />
+                <X className="h-3.5 w-3.5 text-white" aria-hidden />
               </button>
             </div>
 
