@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -44,17 +44,18 @@ export function SearchCommand({ open, onOpenChange, statieId = null }: SearchCom
   const [clienti, setClienti] = useState<ClientResult[]>([]);
   const [vehicule, setVehicule] = useState<VehiculResult[]>([]);
   const [loading, setLoading] = useState(false);
+  // Numărul ultimei căutări: un răspuns întârziat (tastare rapidă) nu suprascrie
+  // rezultatele unei căutări mai noi.
+  const ultimaCautare = useRef(0);
 
   const search = useCallback(
     async (q: string) => {
-      if (!q.trim()) {
+      // Orice căutare nouă (inclusiv golirea câmpului) invalidează răspunsurile în curs.
+      const nrCautare = ++ultimaCautare.current;
+      if (!q.trim() || !statieId) {
         setClienti([]);
         setVehicule([]);
-        return;
-      }
-      if (!statieId) {
-        setClienti([]);
-        setVehicule([]);
+        setLoading(false);
         return;
       }
       // Fără caracterele speciale ale filtrului PostgREST (virgula, parantezele,
@@ -88,12 +89,15 @@ export function SearchCommand({ open, onOpenChange, statieId = null }: SearchCom
               .limit(5)
           : Promise.resolve({ data: [] as VehiculResult[] }),
       ]);
+      if (nrCautare !== ultimaCautare.current) return;
       setClienti(c ?? []);
       setVehicule(v ?? []);
       setLoading(false);
     },
+    // Stația activă în dependențe: cu [], căutarea rămânea pe stația de la prima
+    // randare și după comutarea stației. (supabase e același client la fiecare randare.)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [statieId]
   );
 
   useEffect(() => {

@@ -24,7 +24,8 @@ export default async function AdminBroadcastPage() {
   // Ultimele broadcast-uri din audit log
   const { data: recentBroadcasts } = await supabase
     .from("admin_audit_log")
-    .select("id, admin_email, detalii, created_at")
+    // Titlul e salvat în target_label (logAudit), nu în detalii.
+    .select("id, admin_email, target_label, detalii, created_at")
     .eq("actiune", "send_broadcast")
     .order("created_at", { ascending: false })
     .limit(10);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Send, Users, Info, AlertTriangle, CheckCircle2, Zap, Clock } from "lucide-react";
+import { Send, Info, AlertTriangle, CheckCircle2, Zap, Clock } from "lucide-react";
 import { format } from "date-fns";
 import { ro } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -28,6 +28,7 @@ interface BroadcastClientProps {
   recentBroadcasts: Array<{
     id: string;
     admin_email: string;
+    target_label: string | null;
     detalii: Json | null;
     created_at: string;
   }>;
@@ -199,7 +200,7 @@ export function BroadcastClient({ planCounts, recentBroadcasts }: BroadcastClien
                     <BIcon className="h-3 w-3" style={{ color: tipConf.color }} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-[#111318] truncate">{b.id ? (d?.titlu ?? "—") : "—"}</p>
+                    <p className="text-xs font-semibold text-[#111318] truncate">{b.target_label || d?.titlu || "—"}</p>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="text-[10px] text-[#9CA3AF]">
                         {PLAN_LABELS[d?.target ?? "all"]} · {d?.destinatari ?? 0} destinatari

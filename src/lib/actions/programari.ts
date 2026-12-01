@@ -32,25 +32,32 @@ async function logAngajatActivitate(params: {
 }) {
   const serviceClient = createServiceClient();
 
-  // Insert audit log (fire-and-forget, don't block)
-  void serviceClient
-    .from("angajat_activitati")
-    .insert({
-      angajat_id: params.angajatId,
-      statie_id: params.statieId,
-      owner_profile_id: params.ownerId,
-      actiune: params.actiune,
-      detalii: Object.fromEntries(params.detalii.map((d) => [d.label, d.value])),
-    });
-
-  // Send email to owner
-  sendAngajatActivitateEmail(params.ownerEmail, {
-    numeAngajat: params.angajatNume,
-    functieAngajat: params.angajatFunctie ?? undefined,
-    actiune: params.actiuneLabel,
-    detalii: params.detalii,
-    numeStatie: params.numeStatie,
-  }).catch(console.error);
+  // Rulează în after(): jurnalul și emailul către proprietar, ambele așteptate. Înainte,
+  // inserarea era „void builder” — un builder PostgREST neașteptat nu trimite nicio
+  // cerere, deci jurnalul nu se scria niciodată (0 rânduri în producție).
+  const [jurnal, email] = await Promise.allSettled([
+    serviceClient
+      .from("angajat_activitati")
+      .insert({
+        angajat_id: params.angajatId,
+        statie_id: params.statieId,
+        owner_profile_id: params.ownerId,
+        actiune: params.actiune,
+        detalii: Object.fromEntries(params.detalii.map((d) => [d.label, d.value])),
+      })
+      .then(({ error }) => {
+        if (error) throw new Error(error.message);
+      }),
+    sendAngajatActivitateEmail(params.ownerEmail, {
+      numeAngajat: params.angajatNume,
+      functieAngajat: params.angajatFunctie ?? undefined,
+      actiune: params.actiuneLabel,
+      detalii: params.detalii,
+      numeStatie: params.numeStatie,
+    }),
+  ]);
+  if (jurnal.status === "rejected") console.error("[angajat_activitati]", jurnal.reason);
+  if (email.status === "rejected") console.error("[email activitate angajat]", email.reason);
 }
 
 // ── deleteProgramareAction ─────────────────────────────────────────────────────
@@ -124,7 +131,7 @@ export async function deleteProgramareAction(
       const marcaModel = [vehicul?.marca, vehicul?.model].filter(Boolean).join(" ") || vehicul?.nr_inmatriculare || "";
       const dataFormatata = format(parseISO(p.data_programare + "T12:00:00"), "d MMMM yyyy", { locale: ro });
 
-      await logAngajatActivitate({
+      const activitate = {
         angajatId: ctx.angajatId,
         angajatNume: ctx.angajatNume!,
         angajatFunctie: ctx.angajatFunctie,
@@ -141,7 +148,8 @@ export async function deleteProgramareAction(
         ],
         numeStatie: statie.nume,
         ownerEmail: ownerProfile.email,
-      });
+      };
+      after(() => logAngajatActivitate(activitate));
     }
   }
 
@@ -421,7 +429,7 @@ export async function updateProgramareStatusAction(
 
     if (ownerProfile?.email) {
       const numeClient = `${client?.nume ?? ""} ${client?.prenume ?? ""}`.trim();
-      await logAngajatActivitate({
+      const activitate = {
         angajatId: ctx.angajatId,
         angajatNume: ctx.angajatNume!,
         angajatFunctie: ctx.angajatFunctie,
@@ -437,7 +445,8 @@ export async function updateProgramareStatusAction(
         ],
         numeStatie: statie.nume,
         ownerEmail: ownerProfile.email,
-      });
+      };
+      after(() => logAngajatActivitate(activitate));
     }
   }
 
@@ -539,7 +548,7 @@ export async function saveRezultatItpAction(input: {
     if (ownerProfile?.email) {
       const REZULTAT_LABELS = { admis: "Admis ✓", respins: "Respins ✗", readmis: "Readmis" };
       const numeClient = `${client?.nume ?? ""} ${client?.prenume ?? ""}`.trim();
-      await logAngajatActivitate({
+      const activitate = {
         angajatId: ctx.angajatId,
         angajatNume: ctx.angajatNume!,
         angajatFunctie: ctx.angajatFunctie,
@@ -557,7 +566,8 @@ export async function saveRezultatItpAction(input: {
         ],
         numeStatie: statie.nume,
         ownerEmail: ownerProfile.email,
-      });
+      };
+      after(() => logAngajatActivitate(activitate));
     }
   }
 
