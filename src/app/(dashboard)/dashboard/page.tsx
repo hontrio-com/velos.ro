@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getStatieForUser } from "@/lib/get-user-statie";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import {
   format,
   startOfMonth,
@@ -57,13 +58,19 @@ export default async function DashboardPage() {
   if (!user) return null;
 
   const [profileResult, statie, veziVenituri] = await Promise.all([
-    supabase.from("profiles").select("full_name, role").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name, role, plan, sms_credit, trial_fara_sms").eq("id", user.id).single(),
     getStatieForUser(),
     // Veniturile (cardul, graficul, luna trecută): doar proprietarul și angajații cu
     // permisiunea „rapoarte” (UX-29).
     areAccesActiune("rapoarte"),
   ]);
-  const profile = profileResult?.data as { full_name: string | null; role: string } | null;
+  const profile = profileResult?.data as {
+    full_name: string | null;
+    role: string;
+    plan: string | null;
+    sms_credit: number | null;
+    trial_fara_sms: boolean | null;
+  } | null;
 
   if (!statie) {
     // Employees without a station should be signed out (deactivated/removed)
@@ -95,6 +102,8 @@ export default async function DashboardPage() {
   const ago7 = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const ago30 = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
   // „Primii pași” (UX-16): doar pentru proprietar, care configurează stația.
+  // Ascunsă de proprietar (cookie, citit aici: fără clipirea unei liste ascunse).
+  const primiiPasiAscunsi = (await cookies()).get(`velos_primii_pasi_${statie.id}`)?.value === "1";
   const esteProprietar = profile?.role !== "angajat";
 
   const [
@@ -225,7 +234,10 @@ export default async function DashboardPage() {
     | null
     | undefined;
   const areProgram = Object.values(detaliiStatie?.program_lucru ?? {}).some((zi) => zi !== null);
-  const pasiConfigurare: PasConfigurare[] | null = esteProprietar
+  // SMS-uri disponibile: credit cumpărat sau un plan cu SMS-uri incluse (nu trialul fără SMS).
+  const areSms =
+    (profile?.sms_credit ?? 0) > 0 || (!!profile?.plan && profile.plan !== "trial" && !profile.trial_fara_sms);
+  const pasiConfigurare: PasConfigurare[] | null = esteProprietar && !primiiPasiAscunsi
     ? [
         {
           cheie: "statie",
@@ -255,13 +267,21 @@ export default async function DashboardPage() {
           href: "/programari",
           gata: (pasiProgramariResult?.count ?? 0) > 0,
         },
-        {
-          cheie: "sms",
-          titlu: "Pregătește SMS-urile de reamintire",
-          descriere: "Verifică mesajele din Remindere: pleacă automat înainte de expirarea ITP.",
-          href: "/remindere",
-          gata: (pasiRemindereResult?.count ?? 0) > 0,
-        },
+        areSms
+          ? {
+              cheie: "sms",
+              titlu: "Pregătește SMS-urile de reamintire",
+              descriere: "Verifică mesajele din Remindere: pleacă automat înainte de expirarea ITP.",
+              href: "/remindere",
+              gata: true,
+            }
+          : {
+              cheie: "sms",
+              titlu: "Cumpără SMS-uri pentru remindere",
+              descriere: "Reminderele de ITP pleacă automat doar cu SMS-uri disponibile în cont.",
+              href: "/setari/abonament",
+              gata: (pasiRemindereResult?.count ?? 0) > 0,
+            },
       ]
     : null;
   // Ziua (în România) a fiecărei vizite, calculată o singură dată.

@@ -9,14 +9,16 @@ import { differenceInCalendarDays, parseISO } from "date-fns";
 
 const FUS_ORAR = "Europe/Bucharest";
 
+const FORMAT_ZI = new Intl.DateTimeFormat("en-CA", {
+  timeZone: FUS_ORAR,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 /** Data de azi în România, yyyy-MM-dd. */
 export function aziInRomania(acum: number = Date.now()): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: FUS_ORAR,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(acum));
+  return FORMAT_ZI.format(new Date(acum));
 }
 
 /** Momentul (ms) la care începe o programare: data + ora, în ora României. */

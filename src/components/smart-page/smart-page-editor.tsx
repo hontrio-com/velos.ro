@@ -516,22 +516,22 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="sm:col-span-2 space-y-1.5">
-                        <Label htmlFor="smart-page-editor-denumire" className="text-xs">Denumire *</Label>
-                        <Input id="smart-page-editor-denumire" value={s.nume} onChange={(e) => updateServiciu(s.id, "nume", e.target.value)} placeholder="ex: ITP Auto" className="bg-white" />
+                        <Label htmlFor={`smart-page-editor-denumire-${s.id}`} className="text-xs">Denumire *</Label>
+                        <Input id={`smart-page-editor-denumire-${s.id}`} value={s.nume} onChange={(e) => updateServiciu(s.id, "nume", e.target.value)} placeholder="ex: ITP Auto" className="bg-white" />
                       </div>
                       <div className="space-y-1.5">
-                        <Label htmlFor="smart-page-editor-pret-lei" className="text-xs">Preț (lei)</Label>
-                        <Input id="smart-page-editor-pret-lei" type="number" value={s.pret ?? ""} onChange={(e) => updateServiciu(s.id, "pret", e.target.value ? Number(e.target.value) : undefined)} placeholder="200" className="bg-white" />
+                        <Label htmlFor={`smart-page-editor-pret-${s.id}`} className="text-xs">Preț (lei)</Label>
+                        <Input id={`smart-page-editor-pret-${s.id}`} type="number" value={s.pret ?? ""} onChange={(e) => updateServiciu(s.id, "pret", e.target.value ? Number(e.target.value) : undefined)} placeholder="200" className="bg-white" />
                       </div>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="sm:col-span-2 space-y-1.5">
-                        <Label htmlFor="smart-page-editor-descriere-scurta" className="text-xs">Descriere scurtă</Label>
-                        <Input id="smart-page-editor-descriere-scurta" value={s.descriere ?? ""} onChange={(e) => updateServiciu(s.id, "descriere", e.target.value)} placeholder="ex: Include certificat ITP" className="bg-white" />
+                        <Label htmlFor={`smart-page-editor-descriere-${s.id}`} className="text-xs">Descriere scurtă</Label>
+                        <Input id={`smart-page-editor-descriere-${s.id}`} value={s.descriere ?? ""} onChange={(e) => updateServiciu(s.id, "descriere", e.target.value)} placeholder="ex: Include certificat ITP" className="bg-white" />
                       </div>
                       <div className="space-y-1.5">
-                        <Label htmlFor="smart-page-editor-durata-min" className="text-xs">Durată (min)</Label>
-                        <Input id="smart-page-editor-durata-min" type="number" value={s.durata ?? ""} onChange={(e) => updateServiciu(s.id, "durata", e.target.value ? Number(e.target.value) : undefined)} placeholder="30" className="bg-white" />
+                        <Label htmlFor={`smart-page-editor-durata-${s.id}`} className="text-xs">Durată (min)</Label>
+                        <Input id={`smart-page-editor-durata-${s.id}`} type="number" value={s.durata ?? ""} onChange={(e) => updateServiciu(s.id, "durata", e.target.value ? Number(e.target.value) : undefined)} placeholder="30" className="bg-white" />
                       </div>
                     </div>
                   </div>
@@ -588,12 +588,12 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                       </button>
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="smart-page-editor-intrebare" className="text-xs">Întrebare</Label>
-                      <Input id="smart-page-editor-intrebare" value={q.intrebare} onChange={(e) => updateQA(q.id, "intrebare", e.target.value)} placeholder="ex: Care este prețul pentru ITP auto?" className="bg-white" />
+                      <Label htmlFor={`smart-page-editor-intrebare-${q.id}`} className="text-xs">Întrebare</Label>
+                      <Input id={`smart-page-editor-intrebare-${q.id}`} value={q.intrebare} onChange={(e) => updateQA(q.id, "intrebare", e.target.value)} placeholder="ex: Care este prețul pentru ITP auto?" className="bg-white" />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="smart-page-editor-raspuns" className="text-xs">Răspuns</Label>
-                      <Textarea id="smart-page-editor-raspuns" value={q.raspuns} onChange={(e) => updateQA(q.id, "raspuns", e.target.value)} placeholder="ex: ITP auto costă 200 lei, include toate taxele." rows={2} className="bg-white resize-none text-sm" />
+                      <Label htmlFor={`smart-page-editor-raspuns-${q.id}`} className="text-xs">Răspuns</Label>
+                      <Textarea id={`smart-page-editor-raspuns-${q.id}`} value={q.raspuns} onChange={(e) => updateQA(q.id, "raspuns", e.target.value)} placeholder="ex: ITP auto costă 200 lei, include toate taxele." rows={2} className="bg-white resize-none text-sm" />
                     </div>
                   </div>
                 ))}

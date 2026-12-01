@@ -7,7 +7,9 @@ const FOCUSABILE =
 
 /**
  * Comportamentul de dialog pentru sertarele și ferestrele construite de mână (UX-21):
- * focusul intră în panou la deschidere și revine la elementul de dinainte la închidere,
+ * focusul intră în panou la deschidere (pe elementul cu data-autofocus, altfel pe primul
+ * focusabil; nu autoFocus, care ar muta focusul înainte și ar strica revenirea) și revine
+ * la elementul de dinainte la închidere,
  * Tab rămâne în panou, Escape închide. Panoul primește separat role="dialog",
  * aria-modal="true", aria-labelledby și tabIndex={-1}.
  *
@@ -22,9 +24,17 @@ export function useDialogManual(deschis: boolean, onInchide: () => void, panou: 
     const anterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const element = panou.current;
     if (!element) return;
-    (element.querySelector<HTMLElement>(FOCUSABILE) ?? element).focus({ preventScroll: true });
+    if (!element.contains(document.activeElement)) {
+      (
+        element.querySelector<HTMLElement>("[data-autofocus]") ??
+        element.querySelector<HTMLElement>(FOCUSABILE) ??
+        element
+      ).focus({ preventScroll: true });
+    }
 
     function laTasta(e: KeyboardEvent) {
+      // Tasta tratată deja de o componentă din panou (ex. Escape care închide calendarul).
+      if (e.defaultPrevented) return;
       if (!element || !(e.target instanceof Node) || !element.contains(e.target)) return;
       if (e.key === "Escape") {
         e.preventDefault();

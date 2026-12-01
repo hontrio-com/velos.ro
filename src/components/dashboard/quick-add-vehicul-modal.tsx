@@ -117,7 +117,7 @@ export function QuickAddVehiculModal({ statieId, prefillPlate = "", onClose, onS
                 onChange={(e) => setPlate(e.target.value.toUpperCase())}
                 placeholder="B 123 ABC"
                 className="font-mono uppercase tracking-widest text-center text-base h-11"
-                autoFocus
+                data-autofocus
               />
             </div>
 

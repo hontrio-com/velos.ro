@@ -115,6 +115,17 @@ export function ClientiTable({
   const searchParams = useSearchParams();
   const [seIncarca, startTransition] = useTransition();
   const [textCautare, setTextCautare] = useState(cautare);
+  // Ultima căutare trimisă din căsuță și ultima venită de la server: o navigare din afara
+  // căsuței (meniul, înapoi) aduce altă căutare, iar căsuța o preia (altfel o readucea).
+  const [cautareCeruta, setCautareCeruta] = useState(cautare);
+  const [cautareVazuta, setCautareVazuta] = useState(cautare);
+  if (cautare !== cautareVazuta) {
+    setCautareVazuta(cautare);
+    if (cautare !== cautareCeruta) {
+      setCautareCeruta(cautare);
+      setTextCautare(cautare);
+    }
+  }
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [seExporta, setSeExporta] = useState(false);
 
@@ -127,6 +138,7 @@ export function ClientiTable({
         else params.set(k, v);
       }
       setRowSelection({});
+      if ("q" in schimbari) setCautareCeruta(schimbari.q ?? "");
       const qs = params.toString();
       startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
     },
@@ -283,9 +295,9 @@ export function ClientiTable({
     <>
       {/* Toolbar */}
       <div className="bg-white border border-[#E5E7EB] rounded-xl p-4 mb-4">
-        <div className="flex items-center gap-3">
-          {/* Search */}
-          <div className="relative flex-1 max-w-[320px]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          {/* Search: pe mobil pe toată lățimea, deasupra butoanelor */}
+          <div className="relative w-full sm:max-w-[320px] sm:flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
             <Input
               placeholder="Caută după nume, telefon, email, nr. auto..."
@@ -309,7 +321,7 @@ export function ClientiTable({
             )}
           </div>
 
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
             <Button
               variant="outline"
               size="sm"

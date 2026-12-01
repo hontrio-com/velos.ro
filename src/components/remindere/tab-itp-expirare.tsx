@@ -61,11 +61,8 @@ export function TabItpExpirare({ vehicule, statieId, isLoading, onUpdate }: TabI
           (v.client?.telefon ?? "").includes(q)
         );
       })
-      .sort((a, b) => {
-        const da = zilePanaLa(a.expirare_itp);
-        const db = zilePanaLa(b.expirare_itp);
-        return da - db;
-      });
+      // Datele ISO se sortează ca text, în aceeași ordine ca zilele rămase.
+      .sort((a, b) => (a.expirare_itp < b.expirare_itp ? -1 : a.expirare_itp > b.expirare_itp ? 1 : 0));
   }, [vehicule, search]);
 
   const trimisibile = filtered.filter(

@@ -226,11 +226,11 @@ export function Sidebar({
   // Lățimea de desktop (lg): acolo meniul e mereu vizibil. Pe server se presupune desktop.
   const esteDesktop = useSyncExternalStore(
     (anunta) => {
-      const m = window.matchMedia("(min-width: 1024px)");
+      const m = window.matchMedia("(min-width: 64rem)");
       m.addEventListener("change", anunta);
       return () => m.removeEventListener("change", anunta);
     },
-    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => window.matchMedia("(min-width: 64rem)").matches,
     () => true
   );
   const ascunsPeMobil = !isOpen && !esteDesktop;

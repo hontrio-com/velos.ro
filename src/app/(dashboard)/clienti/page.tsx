@@ -59,6 +59,18 @@ export default async function ClientiPage({ searchParams }: { searchParams: Prom
   }));
   const totalGasiti = Number(randuri?.[0]?.total ?? 0);
 
+  // Pagina cerută e după capăt (ex. după ștergerea ultimilor clienți): prima pagină, cu
+  // aceeași căutare și sortare (altfel s-ar afișa „niciun client găsit”).
+  if (!error && clienti.length === 0 && pagina > 1) {
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries(parametri)) {
+      const valoare = unu(v);
+      if (k !== "p" && valoare) params.set(k, valoare);
+    }
+    const qs = params.toString();
+    redirect(qs ? `/clienti?${qs}` : "/clienti");
+  }
+
   // KPI stats (din bază, o singură interogare)
   const stat = (statRaw ?? {}) as { total?: number; cu_sms?: number; activi_luna?: number };
   const totalClienti = stat.total ?? totalGasiti;

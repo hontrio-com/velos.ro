@@ -87,12 +87,14 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
 
   const supabase = createClient();
 
-  // La prima deschidere a listei: sare la următoarea zi cu programări dacă azi e goală.
-  // Doar când lista e afișată (nu și pe tabul „Programare nouă”, PERF-16).
-  const cautatPrimaZi = useRef(false);
+  // La deschidere: dacă azi nu are programări, lista pornește la următoarea zi care are
+  // (o singură cerere, un rând). Nu suprascrie o zi aleasă între timp de utilizator.
+  const ziAleasaDeUtilizator = useRef(false);
+  const alegeZi = (zi: string) => {
+    ziAleasaDeUtilizator.current = true;
+    setSelectedDate(zi);
+  };
   useEffect(() => {
-    if (mainTab !== "programari" || cautatPrimaZi.current) return;
-    cautatPrimaZi.current = true;
     const azi = format(new Date(), "yyyy-MM-dd");
     supabase
       .from("programari")
@@ -103,12 +105,12 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
       .limit(1)
       .single()
       .then(({ data }) => {
-        if (data?.data_programare && data.data_programare !== azi) {
+        if (!ziAleasaDeUtilizator.current && data?.data_programare && data.data_programare !== azi) {
           setSelectedDate(data.data_programare);
         }
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statieId, mainTab]);
+  }, [statieId]);
 
   const {
     data: programari,
@@ -215,7 +217,7 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
           statieId={statieId}
           clientIdInitial={clientDinLink && /^[0-9a-f-]{36}$/i.test(clientDinLink) ? clientDinLink : null}
           onCreated={(savedDate) => {
-            setSelectedDate(savedDate);
+            alegeZi(savedDate);
             invalidateAll();
           }}
         />
@@ -234,7 +236,7 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
         <div className="flex flex-col sm:flex-row gap-3">
           {/* Day navigator (only in list mode) */}
           {viewMode === "lista" && (
-            <DayNavigator date={selectedDate} onChange={setSelectedDate} />
+            <DayNavigator date={selectedDate} onChange={alegeZi} />
           )}
 
           {/* Search */}
@@ -402,7 +404,7 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
         defaultTime={newDrawerTime}
         onSuccess={(savedDate) => {
           setNewDrawerOpen(false);
-          setSelectedDate(savedDate);
+          alegeZi(savedDate);
           setViewMode("lista");
           invalidateAll();
         }}

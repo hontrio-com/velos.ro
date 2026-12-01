@@ -32,16 +32,18 @@ async function deseneazaAfis(svg: string, numeStatie: string, adresaScurta: stri
   ctx.textAlign = "center";
   ctx.fillStyle = "#111318";
   ctx.font = "bold 52px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
-  ctx.fillText(numeStatie.slice(0, 32), latime / 2, 150);
+  ctx.fillText(numeStatie, latime / 2, 150, latime - 80);
   ctx.fillStyle = "#374151";
   ctx.font = "36px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
-  ctx.fillText("Programează-te online la ITP", latime / 2, 230);
+  ctx.fillText("Programează-te online la ITP", latime / 2, 230, latime - 80);
   ctx.font = "28px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
   ctx.fillStyle = "#6B7280";
   ctx.fillText("Scanează codul cu camera telefonului", latime / 2, 280);
 
   const imagine = new Image();
-  const urlSvg = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  // Lățime și înălțime explicite: fără ele, unele browsere (Firefox) nu desenează SVG-ul.
+  const svgCuDimensiuni = svg.replace("<svg ", '<svg width="620" height="620" ');
+  const urlSvg = URL.createObjectURL(new Blob([svgCuDimensiuni], { type: "image/svg+xml" }));
   try {
     await new Promise<void>((resolve, reject) => {
       imagine.onload = () => resolve();
@@ -57,7 +59,7 @@ async function deseneazaAfis(svg: string, numeStatie: string, adresaScurta: stri
 
   ctx.fillStyle = "#1565D8";
   ctx.font = "bold 40px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
-  ctx.fillText(adresaScurta, latime / 2, 1060);
+  ctx.fillText(adresaScurta, latime / 2, 1060, latime - 80);
   ctx.fillStyle = "#6B7280";
   ctx.font = "24px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
   ctx.fillText("Programare în câteva secunde, fără apel", latime / 2, 1110);

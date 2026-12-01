@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useState } from "react";
 import { CheckCircle2, Circle, ChevronRight, X } from "lucide-react";
 
 export interface PasConfigurare {
@@ -12,34 +12,22 @@ export interface PasConfigurare {
   gata: boolean;
 }
 
-const cheieAscuns = (statieId: string) => `velos_primii_pasi_ascuns_${statieId}`;
-const EVENIMENT = "velos-primii-pasi";
-
-function abonare(anunta: () => void) {
-  window.addEventListener("storage", anunta);
-  window.addEventListener(EVENIMENT, anunta);
-  return () => {
-    window.removeEventListener("storage", anunta);
-    window.removeEventListener(EVENIMENT, anunta);
-  };
-}
+/** Cookie-ul citit de Dashboard pe server (fără clipirea unei liste deja ascunse). */
+const cookieAscuns = (statieId: string) => `velos_primii_pasi_${statieId}`;
 
 /**
  * „Primii pași” pentru o stație nouă (UX-16): ce mai e de configurat, cu progres. Dispare
- * când toți pașii sunt gata; proprietarul o poate ascunde (memorat în acest browser).
+ * când toți pașii sunt gata; proprietarul o poate ascunde (cookie, un an).
  */
 export function PrimiiPasi({ statieId, pasi }: { statieId: string; pasi: PasConfigurare[] }) {
-  const ascuns = useSyncExternalStore(
-    abonare,
-    () => window.localStorage.getItem(cheieAscuns(statieId)) === "1",
-    () => false
-  );
+  const [ascuns, setAscuns] = useState(false);
   const gata = pasi.filter((p) => p.gata).length;
   if (ascuns || gata === pasi.length) return null;
 
   function ascunde() {
-    window.localStorage.setItem(cheieAscuns(statieId), "1");
-    window.dispatchEvent(new Event(EVENIMENT));
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${cookieAscuns(statieId)}=1; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+    setAscuns(true);
   }
 
   return (
