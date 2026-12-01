@@ -352,7 +352,7 @@ export function ProgramareBookingFlow({
                 <button
                   type="button"
                   onClick={() => { setSelectedVehicul(null); setPlateSearch(""); }}
-                  className="shrink-0 text-[#9CA3AF] hover:text-[#374151]"
+                  className="shrink-0 text-[#6B7280] hover:text-[#374151]"
                   aria-label="Schimbă vehiculul"
                 >
                   <X className="h-4 w-4" />
@@ -363,7 +363,7 @@ export function ProgramareBookingFlow({
                 <div className="space-y-1.5">
                   <Label className="text-[#374151]">Vehicul</Label>
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
                     <Input
                       className="pl-9 border-[#E5E7EB] focus-visible:ring-[#1877F2]/20"
                       placeholder="Caută după nr. înmatriculare — B 123 ABC..."
@@ -372,7 +372,7 @@ export function ProgramareBookingFlow({
                       autoFocus
                     />
                     {searchLoading && (
-                      <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-[#9CA3AF]" />
+                      <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-[#6B7280]" />
                     )}
                   </div>
                 </div>
@@ -386,7 +386,7 @@ export function ProgramareBookingFlow({
                         onClick={() => chooseVehicul(v)}
                         className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-[#F9FAFB] transition-colors text-left border-b border-[#E5E7EB] last:border-0"
                       >
-                        <Car className="h-4 w-4 text-[#9CA3AF] shrink-0" />
+                        <Car className="h-4 w-4 text-[#6B7280] shrink-0" />
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-[#111318]">
                             {v.nr_inmatriculare}
@@ -439,7 +439,7 @@ export function ProgramareBookingFlow({
                   <button
                     type="button"
                     onClick={() => setShowCreate(false)}
-                    className="text-xs text-[#9CA3AF] hover:text-[#374151]"
+                    className="text-xs text-[#6B7280] hover:text-[#374151]"
                   >
                     Anulează
                   </button>
@@ -538,7 +538,7 @@ export function ProgramareBookingFlow({
                   className="border-[#E5E7EB]"
                 />
                 {suggestedPret(selectedVehicul, tarife) && (
-                  <p className="text-[11px] text-[#9CA3AF]">
+                  <p className="text-[11px] text-[#6B7280]">
                     Tarif configurat: {suggestedPret(selectedVehicul, tarife)} RON
                   </p>
                 )}

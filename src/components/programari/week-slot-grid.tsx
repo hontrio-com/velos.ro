@@ -236,7 +236,7 @@ export function WeekSlotGrid({
         <div className="flex-1 flex justify-center min-w-0">
           <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
             <PopoverTrigger className="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-[13px] font-semibold text-[#111318] hover:border-[#E5E7EB] hover:bg-[#F9FAFB] transition-colors cursor-pointer min-w-0">
-              <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" />
+              <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#6B7280]" />
               <span className="truncate">{label}</span>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="center">
@@ -260,7 +260,7 @@ export function WeekSlotGrid({
           </Popover>
         </div>
 
-        <span className="hidden md:inline text-[11px] text-[#9CA3AF] shrink-0">
+        <span className="hidden md:inline text-[11px] text-[#6B7280] shrink-0">
           {sloturiLibere} {sloturiLibere === 1 ? "loc liber" : "locuri libere"}
         </span>
       </div>

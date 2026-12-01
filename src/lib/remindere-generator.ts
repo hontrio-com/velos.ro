@@ -20,12 +20,12 @@ export const STATUS_CONFIG: Record<
   string,
   { label: string; colorClass: string; bgClass: string }
 > = {
-  pending: { label: "În așteptare", colorClass: "text-[#9CA3AF]",  bgClass: "bg-[#F7F8FA]" },
+  pending: { label: "În așteptare", colorClass: "text-[#6B7280]",  bgClass: "bg-[#F7F8FA]" },
   in_trimitere: { label: "Se trimite…", colorClass: "text-[#1877F2]", bgClass: "bg-[#EFF6FF]" },
   trimis:  { label: "Trimis",       colorClass: "text-[#1877F2]",  bgClass: "bg-[#EFF6FF]" },
   livrat:  { label: "Livrat ✓",     colorClass: "text-[#15803D]",  bgClass: "bg-[#DCFCE7]" },
   eroare:  { label: "Eroare",       colorClass: "text-red-600",    bgClass: "bg-red-50"     },
-  anulat:  { label: "Anulat",       colorClass: "text-[#9CA3AF]",  bgClass: "bg-[#F7F8FA]" },
+  anulat:  { label: "Anulat",       colorClass: "text-[#6B7280]",  bgClass: "bg-[#F7F8FA]" },
 };
 
 // Șabloanele implicite (când stația nu are unul propriu și nici nu există unul

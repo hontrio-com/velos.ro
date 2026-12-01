@@ -19,7 +19,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           ref={ref}
           type={show ? "text" : "password"}
           className={cn(
-            "flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 pr-10 text-sm text-[#111318] placeholder:text-[#9CA3AF]",
+            "flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 pr-10 text-sm text-[#111318] placeholder:text-[#6B7280]",
             "transition-all duration-150 ease-in outline-none",
             "hover:border-[#D1D5DB]",
             "focus:border-[#1877F2] focus:shadow-[0_0_0_3px_rgba(24,119,242,0.15)]",
@@ -31,7 +31,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280] transition-colors duration-150"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#6B7280] transition-colors duration-150"
           tabIndex={-1}
           aria-label={show ? "Ascunde parola" : "Arată parola"}
         >

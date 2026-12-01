@@ -49,7 +49,7 @@ export function DayNavigator({ date, onChange }: DayNavigatorProps) {
             isCurrentDay && "text-[#1877F2] border-[#1877F2]/30"
           )}
         >
-          <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" />
+          <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#6B7280]" />
           {label}
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">

@@ -39,7 +39,7 @@ const statusConfig: Record<string, { label: string; className: string }> = {
   },
   anulat: {
     label: "Anulat",
-    className: "bg-[#F7F8FA] text-[#9CA3AF]",
+    className: "bg-[#F7F8FA] text-[#6B7280]",
   },
   neprezent: {
     label: "Neprezent",
@@ -52,12 +52,12 @@ export function ClientTabProgramari({ programari }: ClientTabProgramariProps) {
     return (
       <div className="bg-white border border-[#E5E7EB] rounded-xl py-16 flex flex-col items-center justify-center text-center">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F7F8FA] mb-3">
-          <Calendar className="h-5 w-5 text-[#9CA3AF]" />
+          <Calendar className="h-5 w-5 text-[#6B7280]" />
         </div>
         <p className="text-sm font-medium text-[#374151]">
           Nicio programare înregistrată
         </p>
-        <p className="text-xs text-[#9CA3AF] mt-1">
+        <p className="text-xs text-[#6B7280] mt-1">
           Programările acestui client vor apărea aici
         </p>
       </div>
@@ -78,14 +78,14 @@ export function ClientTabProgramari({ programari }: ClientTabProgramariProps) {
     <div className="space-y-6">
       {years.map((year) => (
         <div key={year}>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF] mb-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] mb-3">
             {year}
           </p>
           <div className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden divide-y divide-[#F9FAFB]">
             {byYear[year].map((p) => {
               const status = statusConfig[p.status] ?? {
                 label: p.status,
-                className: "bg-[#F7F8FA] text-[#9CA3AF]",
+                className: "bg-[#F7F8FA] text-[#6B7280]",
               };
               return (
                 <Link
@@ -98,7 +98,7 @@ export function ClientTabProgramari({ programari }: ClientTabProgramariProps) {
                     <p className="text-lg font-semibold text-[#111318] leading-none">
                       {format(parseISO(p.data_programare + "T12:00:00"), "dd")}
                     </p>
-                    <p className="text-[10px] text-[#9CA3AF] uppercase">
+                    <p className="text-[10px] text-[#6B7280] uppercase">
                       {format(parseISO(p.data_programare + "T12:00:00"), "MMM", {
                         locale: ro,
                       })}
@@ -115,13 +115,13 @@ export function ClientTabProgramari({ programari }: ClientTabProgramariProps) {
                         {p.tip_serviciu ?? "Serviciu ITP"}
                       </p>
                       {p.ora_start && (
-                        <span className="text-xs text-[#9CA3AF] shrink-0">
+                        <span className="text-xs text-[#6B7280] shrink-0">
                           {p.ora_start.slice(0, 5)}
                         </span>
                       )}
                     </div>
                     {p.vehicul && (
-                      <p className="flex items-center gap-1 text-xs text-[#9CA3AF] mt-0.5">
+                      <p className="flex items-center gap-1 text-xs text-[#6B7280] mt-0.5">
                         <Car className="h-3 w-3" />
                         <span className="font-mono">
                           {p.vehicul.nr_inmatriculare}

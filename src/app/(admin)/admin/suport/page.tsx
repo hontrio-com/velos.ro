@@ -41,8 +41,8 @@ export default async function AdminSuportPage() {
           <p className="text-2xl font-bold text-[#1877F2] mt-1">{deschise}</p>
         </div>
         <div className="bg-white border border-[#E5E7EB] rounded-xl p-4">
-          <p className="text-xs text-[#D97706] font-medium">În lucru</p>
-          <p className="text-2xl font-bold text-[#D97706] mt-1">{inLucru}</p>
+          <p className="text-xs text-[#B45309] font-medium">În lucru</p>
+          <p className="text-2xl font-bold text-[#B45309] mt-1">{inLucru}</p>
         </div>
         <div className="bg-white border border-[#E5E7EB] rounded-xl p-4">
           <p className="text-xs text-[#059669] font-medium">Rezolvate</p>

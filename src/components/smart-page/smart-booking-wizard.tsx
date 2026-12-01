@@ -449,7 +449,7 @@ export function SmartBookingWizard({ statieId, numeStatie, programLucru, zileInc
                 aria-invalid={!!erori.observatii}
                 aria-describedby={erori.observatii ? "rezervare-observatii-eroare" : undefined}
                 placeholder="Orice informații pentru stație..." rows={3}
-                className="w-full text-base sm:text-sm rounded-xl border border-[#E5E7EB] px-3 py-2.5 outline-none resize-none text-[#111318] placeholder:text-[#9CA3AF]"
+                className="w-full text-base sm:text-sm rounded-xl border border-[#E5E7EB] px-3 py-2.5 outline-none resize-none text-[#111318] placeholder:text-[#6B7280]"
                 onFocus={(e) => { e.currentTarget.style.borderColor = accent; e.currentTarget.style.boxShadow = `0 0 0 3px ${accent}20`; }}
                 onBlur={(e) => { e.currentTarget.style.borderColor = ""; e.currentTarget.style.boxShadow = ""; valideazaCamp("observatii"); }}
               />
@@ -579,7 +579,7 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className={cn(
-          "w-full text-base sm:text-sm rounded-xl border px-3 py-2.5 outline-none text-[#111318] placeholder:text-[#9CA3AF] transition-all",
+          "w-full text-base sm:text-sm rounded-xl border px-3 py-2.5 outline-none text-[#111318] placeholder:text-[#6B7280] transition-all",
           eroare ? "border-red-400" : "border-[#E5E7EB]"
         )}
         onFocus={(e) => { e.currentTarget.style.borderColor = accent; e.currentTarget.style.boxShadow = `0 0 0 3px ${accent}20`; }}

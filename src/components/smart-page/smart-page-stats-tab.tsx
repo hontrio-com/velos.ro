@@ -18,7 +18,7 @@ const SOURCE_CONFIG: Record<string, { label: string; color: string }> = {
   whatsapp:  { label: "WhatsApp",   color: "#25D366" },
   twitter:   { label: "X / Twitter",color: "#1DA1F2" },
   direct:    { label: "Direct",     color: "#6B7280" },
-  other:     { label: "Altele",     color: "#9CA3AF" },
+  other:     { label: "Altele",     color: "#6B7280" },
 };
 
 function KpiCard({ label, value, sub }: { label: string; value: number; sub?: string }) {
@@ -26,7 +26,7 @@ function KpiCard({ label, value, sub }: { label: string; value: number; sub?: st
     <div className="bg-white border border-[#E5E7EB] rounded-xl p-4">
       <p className="text-xs text-[#6B7280] font-medium">{label}</p>
       <p className="text-2xl font-bold text-[#111318] mt-1">{value.toLocaleString("ro-RO")}</p>
-      {sub && <p className="text-[11px] text-[#9CA3AF] mt-0.5">{sub}</p>}
+      {sub && <p className="text-[11px] text-[#6B7280] mt-0.5">{sub}</p>}
     </div>
   );
 }
@@ -37,7 +37,7 @@ function PercentBar({ label, value, total, color }: { label: string; value: numb
     <div className="space-y-1">
       <div className="flex items-center justify-between text-xs">
         <span className="text-[#374151] font-medium">{label}</span>
-        <span className="text-[#6B7280]">{value} <span className="text-[#9CA3AF]">({pct}%)</span></span>
+        <span className="text-[#6B7280]">{value} <span className="text-[#6B7280]">({pct}%)</span></span>
       </div>
       <div className="h-2 bg-[#F3F4F6] rounded-full overflow-hidden">
         <div
@@ -76,7 +76,7 @@ export function SmartPageStatsTab({ statieId }: { statieId: string }) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 text-[#9CA3AF]">
+      <div className="flex items-center justify-center py-20 text-[#6B7280]">
         <Loader2 className="h-6 w-6 animate-spin" />
       </div>
     );
@@ -125,10 +125,10 @@ export function SmartPageStatsTab({ statieId }: { statieId: string }) {
       {!hasData ? (
         <div className="bg-white border border-[#E5E7EB] rounded-xl p-12 flex flex-col items-center gap-3 text-center">
           <div className="h-14 w-14 rounded-2xl bg-[#F9FAFB] flex items-center justify-center">
-            <Eye className="h-7 w-7 text-[#9CA3AF]" />
+            <Eye className="h-7 w-7 text-[#6B7280]" />
           </div>
           <p className="text-sm font-medium text-[#374151]">Nicio vizualizare încă</p>
-          <p className="text-xs text-[#9CA3AF] max-w-xs">
+          <p className="text-xs text-[#6B7280] max-w-xs">
             Activează Smart Page și distribuie link-ul pentru a vedea statisticile.
           </p>
         </div>
@@ -141,12 +141,12 @@ export function SmartPageStatsTab({ statieId }: { statieId: string }) {
               <BarChart data={chartData} barSize={18}>
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 10, fill: "#9CA3AF" }}
+                  tick={{ fontSize: 10, fill: "#6B7280" }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 10, fill: "#9CA3AF" }}
+                  tick={{ fontSize: 10, fill: "#6B7280" }}
                   axisLine={false}
                   tickLine={false}
                   width={24}
@@ -175,7 +175,7 @@ export function SmartPageStatsTab({ statieId }: { statieId: string }) {
               <div className="space-y-3">
                 {stats.bySource.length > 0 ? (
                   stats.bySource.map((s) => {
-                    const cfg = SOURCE_CONFIG[s.source] ?? { label: s.source, color: "#9CA3AF" };
+                    const cfg = SOURCE_CONFIG[s.source] ?? { label: s.source, color: "#6B7280" };
                     return (
                       <PercentBar
                         key={s.source}
@@ -187,7 +187,7 @@ export function SmartPageStatsTab({ statieId }: { statieId: string }) {
                     );
                   })
                 ) : (
-                  <p className="text-xs text-[#9CA3AF]">Nicio sursă înregistrată</p>
+                  <p className="text-xs text-[#6B7280]">Nicio sursă înregistrată</p>
                 )}
               </div>
             </div>
@@ -227,7 +227,7 @@ export function SmartPageStatsTab({ statieId }: { statieId: string }) {
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-[#9CA3AF]">Niciun dispozitiv înregistrat</p>
+                <p className="text-xs text-[#6B7280]">Niciun dispozitiv înregistrat</p>
               )}
             </div>
           </div>

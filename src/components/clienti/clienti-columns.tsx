@@ -90,7 +90,7 @@ export function getClientiColumns(callbacks: ActionsCallbacks): ColumnDef<Client
             <div className="min-w-0">
               <p className="text-sm font-medium text-[#111318] truncate">{numeFull}</p>
               {c.email && (
-                <p className="text-xs text-[#9CA3AF] truncate">{c.email}</p>
+                <p className="text-xs text-[#6B7280] truncate">{c.email}</p>
               )}
             </div>
           </div>
@@ -117,7 +117,7 @@ export function getClientiColumns(callbacks: ActionsCallbacks): ColumnDef<Client
           onClick={(e) => e.stopPropagation()}
           className="flex items-center gap-1.5 text-sm text-[#374151] hover:text-[#1877F2] transition-colors"
         >
-          <Phone className="h-3 w-3 text-[#9CA3AF]" />
+          <Phone className="h-3 w-3 text-[#6B7280]" />
           {row.original.telefon}
         </a>
       ),
@@ -164,7 +164,7 @@ export function getClientiColumns(callbacks: ActionsCallbacks): ColumnDef<Client
           <div>
             <span className="text-sm text-[#374151]">{nr_programari}</span>
             {ultima_programare && (
-              <span className="text-xs text-[#9CA3AF] ml-1.5">
+              <span className="text-xs text-[#6B7280] ml-1.5">
                 · {format(parseISO(ultima_programare + "T12:00:00"), "dd.MM.yy")}
               </span>
             )}
@@ -204,7 +204,7 @@ export function getClientiColumns(callbacks: ActionsCallbacks): ColumnDef<Client
             Activ
           </span>
         ) : (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F7F8FA] text-[#9CA3AF]">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F7F8FA] text-[#6B7280]">
             Oprit
           </span>
         ),
@@ -222,7 +222,7 @@ export function getClientiColumns(callbacks: ActionsCallbacks): ColumnDef<Client
         </button>
       ),
       cell: ({ row }) => (
-        <span className="text-xs text-[#9CA3AF]">
+        <span className="text-xs text-[#6B7280]">
           {format(parseISO(row.original.created_at), "d MMM yyyy", { locale: ro })}
         </span>
       ),

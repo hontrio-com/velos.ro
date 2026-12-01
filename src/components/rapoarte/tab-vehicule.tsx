@@ -16,7 +16,7 @@ import type { CategorieStat } from "@/lib/actions/rapoarte";
 function TrendPill({ value }: { value: number }) {
   if (value === 0)
     return (
-      <span className="flex items-center gap-0.5 text-[10px] text-[#9CA3AF]">
+      <span className="flex items-center gap-0.5 text-[10px] text-[#6B7280]">
         <Minus className="h-2.5 w-2.5" />0%
       </span>
     );
@@ -82,7 +82,7 @@ function DonutCard({
                   </div>
                   <span className="font-semibold text-[#111318] shrink-0">
                     {r.count}{" "}
-                    <span className="text-[#9CA3AF] font-normal">
+                    <span className="text-[#6B7280] font-normal">
                       ({total > 0 ? Math.round((r.count / total) * 100) : 0}%)
                     </span>
                   </span>
@@ -98,7 +98,7 @@ function DonutCard({
           </div>
         </div>
       ) : (
-        <div className="h-[140px] flex items-center justify-center text-sm text-[#9CA3AF]">{gol}</div>
+        <div className="h-[140px] flex items-center justify-center text-sm text-[#6B7280]">{gol}</div>
       )}
     </div>
   );
@@ -147,7 +147,7 @@ export function TabVehicule({ statieId, from, to }: TabVehiculeProps) {
 
   if (!data || data.lista.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 text-sm text-[#9CA3AF]">
+      <div className="flex items-center justify-center h-64 text-sm text-[#6B7280]">
         Niciun vehicul în această perioadă
       </div>
     );
@@ -225,7 +225,7 @@ export function TabVehicule({ statieId, from, to }: TabVehiculeProps) {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.marci} layout="vertical" margin={{ left: 8, right: 16, top: 4, bottom: 4 }}>
                 <CartesianGrid horizontal={false} stroke="#F3F4F6" />
-                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#9CA3AF" }} axisLine={false} tickLine={false} />
+                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#6B7280" }} axisLine={false} tickLine={false} />
                 <YAxis
                   type="category"
                   dataKey="label"
@@ -254,7 +254,7 @@ export function TabVehicule({ statieId, from, to }: TabVehiculeProps) {
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className="h-[200px] flex items-center justify-center text-sm text-[#9CA3AF]">Fără date</div>
+          <div className="h-[200px] flex items-center justify-center text-sm text-[#6B7280]">Fără date</div>
         )}
       </div>
 
@@ -265,7 +265,7 @@ export function TabVehicule({ statieId, from, to }: TabVehiculeProps) {
       <div className="bg-white border border-[#E5E7EB] rounded-xl">
         <div className="px-4 py-3 border-b border-[#E5E7EB] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-[#111318]">Vehicule la ITP</h3>
-          <span className="text-xs text-[#9CA3AF]">{data.lista.length} vehicule</span>
+          <span className="text-xs text-[#6B7280]">{data.lista.length} vehicule</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
@@ -330,7 +330,7 @@ export function TabVehicule({ statieId, from, to }: TabVehiculeProps) {
                         {v.ultim_rezultat.charAt(0).toUpperCase() + v.ultim_rezultat.slice(1)}
                       </span>
                     ) : (
-                      <span className="text-[#9CA3AF]">—</span>
+                      <span className="text-[#6B7280]">—</span>
                     )}
                   </td>
                   <td className="px-4 py-2.5 text-[#6B7280]">{fmtData(v.expirare_itp)}</td>
@@ -341,7 +341,7 @@ export function TabVehicule({ statieId, from, to }: TabVehiculeProps) {
         </div>
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-2.5 border-t border-[#E5E7EB]">
-            <span className="text-xs text-[#9CA3AF]">Pagina {page + 1} din {totalPages}</span>
+            <span className="text-xs text-[#6B7280]">Pagina {page + 1} din {totalPages}</span>
             <div className="flex gap-2">
               <button
                 onClick={() => setPage((p) => Math.max(0, p - 1))}

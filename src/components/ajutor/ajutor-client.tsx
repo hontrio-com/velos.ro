@@ -231,7 +231,7 @@ function TichetThread({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <h2 className="text-base font-bold text-[#111318] leading-tight">{tichet.titlu}</h2>
-            <p className="text-xs text-[#9CA3AF] mt-0.5">
+            <p className="text-xs text-[#6B7280] mt-0.5">
               #{tichet.id.slice(0, 8)} · {format(parseISO(tichet.created_at), "d MMM yyyy", { locale: ro })}
             </p>
           </div>
@@ -269,7 +269,7 @@ function TichetThread({
                 )}
                 <p className="whitespace-pre-wrap">{m.mesaj}</p>
               </div>
-              <p className="text-[10px] text-[#9CA3AF] px-1">
+              <p className="text-[10px] text-[#6B7280] px-1">
                 {format(parseISO(m.created_at), "d MMM, HH:mm", { locale: ro })}
               </p>
             </div>
@@ -407,13 +407,13 @@ export function AjutorClient({
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-[#111318]">Ajutor & Suport</h1>
-            <p className="text-sm text-[#9CA3AF] mt-0.5">Trimite un tichet și îți răspundem în cel mai scurt timp</p>
+            <p className="text-sm text-[#6B7280] mt-0.5">Trimite un tichet și îți răspundem în cel mai scurt timp</p>
           </div>
           <div className="flex items-center gap-2">
             {/* LIVE indicator */}
             <div className={cn(
               "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors",
-              isLive ? "bg-emerald-50 text-emerald-600" : "bg-[#F3F4F6] text-[#9CA3AF]"
+              isLive ? "bg-emerald-50 text-emerald-600" : "bg-[#F3F4F6] text-[#6B7280]"
             )}>
               <Wifi className="h-3 w-3" />
               {isLive ? "LIVE" : "..."}
@@ -451,7 +451,7 @@ export function AjutorClient({
 
         {/* Loading */}
         {loadingDetail && (
-          <div className="flex-1 flex items-center justify-center text-[#9CA3AF]">
+          <div className="flex-1 flex items-center justify-center text-[#6B7280]">
             <Loader2 className="h-6 w-6 animate-spin" />
           </div>
         )}
@@ -466,7 +466,7 @@ export function AjutorClient({
                 </div>
                 <div>
                   <p className="font-semibold text-[#111318]">Niciun tichet încă</p>
-                  <p className="text-sm text-[#9CA3AF] mt-1">Ai o întrebare sau o problemă? Deschide primul tichet.</p>
+                  <p className="text-sm text-[#6B7280] mt-1">Ai o întrebare sau o problemă? Deschide primul tichet.</p>
                 </div>
                 <Button
                   onClick={() => setView("new")}
@@ -502,7 +502,7 @@ export function AjutorClient({
                         <div className="flex items-center gap-2 mt-1 flex-wrap">
                           <CategorieBadge categorie={t.categorie} />
                           <StatusBadge status={t.status} />
-                          <span className="text-[11px] text-[#9CA3AF]">
+                          <span className="text-[11px] text-[#6B7280]">
                             {format(parseISO(t.updated_at), "d MMM yyyy", { locale: ro })}
                           </span>
                         </div>
@@ -512,7 +512,7 @@ export function AjutorClient({
                         {hasUnread && (
                           <span className="h-2.5 w-2.5 rounded-full bg-[#1877F2]" />
                         )}
-                        <div className="text-[#9CA3AF] group-hover:text-[#1877F2] transition-colors">
+                        <div className="text-[#6B7280] group-hover:text-[#1877F2] transition-colors">
                           <ArrowLeft className="h-4 w-4 rotate-180" />
                         </div>
                       </div>

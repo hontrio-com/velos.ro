@@ -48,7 +48,7 @@ export function ClientTabNote({ clientId, initialValue }: ClientTabNoteProps) {
       <div className="flex items-center justify-between mb-3">
         <p className="text-sm font-medium text-[#111318]">Note interne</p>
         {status === "saving" && (
-          <span className="flex items-center gap-1 text-xs text-[#9CA3AF]">
+          <span className="flex items-center gap-1 text-xs text-[#6B7280]">
             <Loader2 className="h-3 w-3 animate-spin" />
             Salvez...
           </span>

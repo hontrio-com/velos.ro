@@ -20,6 +20,7 @@ import {
 import type { SmartPageData, SmartServicii, ChatbotQA } from "@/lib/actions/smart-page";
 import { SmartPageStatsTab } from "./smart-page-stats-tab";
 import { cn } from "@/lib/utils";
+import { accentAccesibil, normalizeazaHex } from "@/lib/contrast";
 
 const TABS = [
   { id: "prezentare", label: "Prezentare", icon: Globe },
@@ -256,7 +257,7 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
               <Textarea value={seoDes} onChange={(e) => setSeoDes(e.target.value)}
                 placeholder={`Programare ITP online la ${statieNume}. Rapid, simplu, fără așteptare.`}
                 rows={3} maxLength={160} />
-              <p className="text-xs text-[#9CA3AF]">{seoDes.length}/160 caractere · Apare în Google</p>
+              <p className="text-xs text-[#6B7280]">{seoDes.length}/160 caractere · Apare în Google</p>
             </div>
 
             <Button className="bg-[#1877F2] hover:bg-[#1565D8] text-white gap-2 w-full sm:w-auto"
@@ -291,27 +292,36 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                   ))}
                 </div>
               </div>
-              <div className="rounded-xl p-3 flex items-center gap-3" style={{ backgroundColor: `${culoare}15` }}>
+              {/* Previzualizarea folosește culoarea afișată efectiv pe pagina publică. */}
+              <div className="rounded-xl p-3 flex items-center gap-3" style={{ backgroundColor: `${accentAccesibil(culoare)}15` }}>
                 <div className="h-8 w-8 rounded-lg flex items-center justify-center text-white text-xs font-bold"
-                  style={{ backgroundColor: culoare }}>
+                  style={{ backgroundColor: accentAccesibil(culoare) }}>
                   {statieNume.slice(0, 2).toUpperCase()}
                 </div>
-                <p className="text-xs" style={{ color: culoare }}>Butonul principal și accentele paginii</p>
+                <p className="text-xs" style={{ color: accentAccesibil(culoare) }}>Butonul principal și accentele paginii</p>
               </div>
+              {normalizeazaHex(culoare) === null ? (
+                <p className="text-xs text-red-600">Culoare invalidă: folosește formatul #RRGGBB (ex. #1877F2).</p>
+              ) : accentAccesibil(culoare) !== normalizeazaHex(culoare) ? (
+                <p className="text-xs text-[#6B7280]">
+                  Pe pagină, culoarea apare puțin mai închisă ({accentAccesibil(culoare)}), ca textul alb de pe
+                  butoane să fie ușor de citit.
+                </p>
+              ) : null}
             </div>
 
             <div className="space-y-2">
               <Label>Tagline / Slogan</Label>
               <Input value={tagline} onChange={(e) => setTagline(e.target.value)}
                 placeholder="Programare ITP online, rapidă și ușoară" maxLength={100} />
-              <p className="text-xs text-[#9CA3AF]">Apare sub numele stației în hero</p>
+              <p className="text-xs text-[#6B7280]">Apare sub numele stației în hero</p>
             </div>
 
             <div className="space-y-2">
-              <Label>WhatsApp <span className="text-[#9CA3AF] font-normal text-xs">(opțional)</span></Label>
+              <Label>WhatsApp <span className="text-[#6B7280] font-normal text-xs">(opțional)</span></Label>
               <Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)}
                 placeholder="+40712345678" type="tel" />
-              <p className="text-xs text-[#9CA3AF]">Afișează buton verde WhatsApp în header</p>
+              <p className="text-xs text-[#6B7280]">Afișează buton verde WhatsApp în header</p>
             </div>
 
             <Button className="bg-[#1877F2] hover:bg-[#1565D8] text-white gap-2 w-full sm:w-auto"
@@ -335,7 +345,7 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
             <div className="space-y-3">
               <div>
                 <Label>Logo stație</Label>
-                <p className="text-xs text-[#9CA3AF] mt-0.5">Apare în header-ul paginii publice</p>
+                <p className="text-xs text-[#6B7280] mt-0.5">Apare în header-ul paginii publice</p>
               </div>
               <div className="flex items-center gap-4">
                 {logoUrl ? (
@@ -363,7 +373,7 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                     {uploadingLogo ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
                     {logoUrl ? "Schimbă logo" : "Încarcă logo"}
                   </Button>
-                  <p className="text-xs text-[#9CA3AF] mt-1">PNG, JPG, WebP · max 5MB</p>
+                  <p className="text-xs text-[#6B7280] mt-1">PNG, JPG, WebP · max 5MB</p>
                 </div>
               </div>
             </div>
@@ -374,7 +384,7 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
             <div className="space-y-3">
               <div>
                 <Label>Banner hero</Label>
-                <p className="text-xs text-[#9CA3AF] mt-0.5">Imagine de fundal în secțiunea hero. Dacă nu e setat, se folosește gradient din culoarea accentului.</p>
+                <p className="text-xs text-[#6B7280] mt-0.5">Imagine de fundal în secțiunea hero. Dacă nu e setat, se folosește gradient din culoarea accentului.</p>
               </div>
               {bannerUrl ? (
                 <div className="relative group rounded-xl overflow-hidden border border-[#E5E7EB]">
@@ -389,7 +399,7 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
               ) : (
                 <div className="w-full h-28 rounded-xl border-2 border-dashed border-[#E5E7EB] flex flex-col items-center justify-center gap-2 bg-[#F9FAFB]">
                   <ImageIcon className="h-7 w-7 text-[#D1D5DB]" />
-                  <p className="text-xs text-[#9CA3AF]">Niciun banner setat</p>
+                  <p className="text-xs text-[#6B7280]">Niciun banner setat</p>
                 </div>
               )}
               <input ref={bannerInputRef} type="file" accept="image/*" className="hidden"
@@ -412,7 +422,7 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
               <div className="flex items-center justify-between">
                 <div>
                   <Label>Galerie foto ({galerie.length} imagini)</Label>
-                  <p className="text-xs text-[#9CA3AF] mt-0.5">Fotografii din interiorul/exteriorul stației</p>
+                  <p className="text-xs text-[#6B7280] mt-0.5">Fotografii din interiorul/exteriorul stației</p>
                 </div>
                 <input ref={galerieInputRef} type="file" accept="image/*" multiple className="hidden"
                   onChange={async (e) => {
@@ -455,9 +465,9 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                   <button type="button" onClick={() => galerieInputRef.current?.click()}
                     className="aspect-square rounded-xl border-2 border-dashed border-[#E5E7EB] flex flex-col items-center justify-center gap-1 hover:bg-[#F9FAFB] transition-colors">
                     {uploadingGalerie
-                      ? <Loader2 className="h-5 w-5 text-[#9CA3AF] animate-spin" />
-                      : <Plus className="h-5 w-5 text-[#9CA3AF]" />}
-                    <span className="text-[10px] text-[#9CA3AF]">Adaugă</span>
+                      ? <Loader2 className="h-5 w-5 text-[#6B7280] animate-spin" />
+                      : <Plus className="h-5 w-5 text-[#6B7280]" />}
+                    <span className="text-[10px] text-[#6B7280]">Adaugă</span>
                   </button>
                 </div>
               )}
@@ -622,7 +632,7 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-[#111318]">{section.label}</p>
-                      <p className="text-xs text-[#9CA3AF]">{section.descriere}</p>
+                      <p className="text-xs text-[#6B7280]">{section.descriere}</p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <button type="button" disabled={idx === 0}
@@ -646,11 +656,11 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                 return (
                   <div key={section.id} className="flex items-center gap-3 rounded-xl border border-dashed border-[#E5E7EB] bg-[#F9FAFB] px-3 py-3 opacity-50">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F3F4F6] shrink-0">
-                      <Icon className="h-4 w-4 text-[#9CA3AF]" />
+                      <Icon className="h-4 w-4 text-[#6B7280]" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-[#6B7280]">{section.label}</p>
-                      <p className="text-xs text-[#9CA3AF]">Dezactivată</p>
+                      <p className="text-xs text-[#6B7280]">Dezactivată</p>
                     </div>
                     <button type="button" onClick={() => toggleSection(section.id)}
                       className="text-xs text-[#1877F2] font-medium hover:underline shrink-0">

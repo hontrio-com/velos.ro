@@ -657,13 +657,13 @@ export default function ConfidentialitateePage() {
                   { label: "Poștă", value: "Strada Progresului, Nr. 2", note: "SC VOID SFT GAMES SRL" },
                 ].map((item) => (
                   <div key={item.label} className="border border-[#E5E7EB] rounded-xl p-4 bg-[#F9FAFB] text-center">
-                    <p className="text-xs font-semibold text-[#9CA3AF] uppercase tracking-widest mb-1">{item.label}</p>
+                    <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-widest mb-1">{item.label}</p>
                     <p className="font-semibold text-[#111318] text-sm">{item.value}</p>
                     <p className="text-xs text-[#6B7280] mt-0.5">{item.note}</p>
                   </div>
                 ))}
               </div>
-              <p className="mt-4 text-xs text-[#9CA3AF]">
+              <p className="mt-4 text-xs text-[#6B7280]">
                 SC VOID SFT GAMES SRL &mdash; CUI 43474393 &mdash; Strada Progresului, Nr. 2, România
               </p>
             </Section>

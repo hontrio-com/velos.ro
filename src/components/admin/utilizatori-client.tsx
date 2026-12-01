@@ -189,7 +189,7 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
           <input
             type="text"
             placeholder="Caută după email sau nume..."
@@ -231,7 +231,7 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
             <tbody>
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="text-center py-8 text-[#9CA3AF] text-sm">
+                  <td colSpan={7} className="text-center py-8 text-[#6B7280] text-sm">
                     Niciun utilizator găsit
                   </td>
                 </tr>
@@ -254,7 +254,7 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
                             {user.full_name || user.email}
                           </p>
                           {user.full_name && (
-                            <p className="text-xs text-[#9CA3AF] truncate max-w-[180px]">{user.email}</p>
+                            <p className="text-xs text-[#6B7280] truncate max-w-[180px]">{user.email}</p>
                           )}
                         </div>
                       </div>
@@ -273,7 +273,7 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
                           >
                             {PLANS.map((p) => <option key={p} value={p}>{p}</option>)}
                           </select>
-                          <button onClick={() => setEditState(null)} className="text-[#9CA3AF] hover:text-[#111318]">
+                          <button onClick={() => setEditState(null)} className="text-[#6B7280] hover:text-[#111318]">
                             <X className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -289,7 +289,7 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
                           >
                             {user.plan}
                           </span>
-                          <ChevronDown className="h-3 w-3 text-[#9CA3AF] opacity-0 group-hover:opacity-100" />
+                          <ChevronDown className="h-3 w-3 text-[#6B7280] opacity-0 group-hover:opacity-100" />
                         </button>
                       )}
                     </td>
@@ -324,7 +324,7 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
                           >
                             <Check className="h-3.5 w-3.5" />
                           </button>
-                          <button onClick={() => { setEditState(null); setCreditInput(""); }} className="text-[#9CA3AF] hover:text-[#111318]">
+                          <button onClick={() => { setEditState(null); setCreditInput(""); }} className="text-[#6B7280] hover:text-[#111318]">
                             <X className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -334,10 +334,10 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
                           className="flex items-center gap-1 group text-sm"
                           title="Click pentru a modifica credite"
                         >
-                          <span className={cn("font-medium", user.sms_credit > 0 ? "text-[#1877F2]" : "text-[#9CA3AF]")}>
+                          <span className={cn("font-medium", user.sms_credit > 0 ? "text-[#1877F2]" : "text-[#6B7280]")}>
                             {user.sms_credit}
                           </span>
-                          <ChevronDown className="h-3 w-3 text-[#9CA3AF] opacity-0 group-hover:opacity-100" />
+                          <ChevronDown className="h-3 w-3 text-[#6B7280] opacity-0 group-hover:opacity-100" />
                         </button>
                       )}
                       {msg && (
@@ -351,7 +351,7 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
                       <span className="text-sm text-[#374151]">
                         {user.smsTrimise}
                         {user.smsLimita > 0 && (
-                          <span className="text-[#9CA3AF]">
+                          <span className="text-[#6B7280]">
                             {user.smsIncluse !== user.smsTrimise && ` · incluse ${user.smsIncluse ?? 0}`} / {user.smsLimita === 9999 ? "∞" : user.smsLimita}
                           </span>
                         )}
@@ -361,7 +361,7 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
 
                     <td className="px-4 py-3 text-sm text-[#374151]">{user.statiiCount}</td>
 
-                    <td className="px-4 py-3 text-xs text-[#9CA3AF]">
+                    <td className="px-4 py-3 text-xs text-[#6B7280]">
                       {format(new Date(user.created_at), "d MMM yyyy", { locale: ro })}
                     </td>
 
@@ -420,7 +420,7 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
         </div>
       </div>
 
-      <p className="text-xs text-[#9CA3AF]">
+      <p className="text-xs text-[#6B7280]">
         {filtered.length} din {initialUsers.length} utilizatori
       </p>
       {dialogConfirmare}

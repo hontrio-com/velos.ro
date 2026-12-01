@@ -97,7 +97,7 @@ function NavItemLink({
       <Icon
         className={cn(
           "h-4 w-4 shrink-0",
-          isActive ? "text-[#1877F2]" : "text-[#9CA3AF]"
+          isActive ? "text-[#1877F2]" : "text-[#6B7280]"
         )}
       />
       <span>{item.label}</span>
@@ -159,7 +159,7 @@ function StatieSwitcher({
           animate={{ rotate: open ? 180 : 0 }}
           transition={{ duration: 0.15 }}
         >
-          <ChevronDown className="h-3.5 w-3.5 text-[#9CA3AF] shrink-0" />
+          <ChevronDown className="h-3.5 w-3.5 text-[#6B7280] shrink-0" />
         </motion.div>
       </PopoverTrigger>
       <PopoverContent className="w-[196px] p-1" align="start">
@@ -316,7 +316,7 @@ export function Sidebar({
             return (
               <div key={gi} className={gi > 0 ? "mt-4" : ""}>
                 {group.label && (
-                  <p className="px-3 mb-1 text-[10px] font-medium text-[#9CA3AF] uppercase tracking-wider">
+                  <p className="px-3 mb-1 text-[10px] font-medium text-[#6B7280] uppercase tracking-wider">
                     {group.label}
                   </p>
                 )}

@@ -240,7 +240,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
 
         {/* Stare */}
         <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">Stare</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">Stare</p>
           <div className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3.5">
             <div className="flex items-center gap-3">
               <div className={cn(
@@ -271,7 +271,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
 
         {/* Identitate */}
         <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">Identitate</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">Identitate</p>
           <div className="space-y-2">
             <Label>Logo statie</Label>
             <div className="flex justify-start">
@@ -309,7 +309,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
 
         {/* Contact */}
         <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">Contact</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">Contact</p>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Telefon <span className="text-destructive">*</span></Label>
@@ -336,7 +336,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
 
         {/* Date fiscale */}
         <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
             Date fiscale <span className="normal-case font-normal">(optional)</span>
           </p>
           <div className="grid grid-cols-2 gap-4">
@@ -464,7 +464,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
 
             {/* Toggleuri remindere ITP */}
             <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">Reminder ITP expirat</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">Reminder ITP expirat</p>
               {[
                 { key: "reminder_30_zile", label: "Cu 30 de zile înainte" },
                 { key: "reminder_15_zile", label: "Cu 15 zile înainte" },
@@ -487,7 +487,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
 
             {/* Toggleuri programare */}
             <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">Reminder programare</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">Reminder programare</p>
               {[
                 { key: "reminder_ziua_programarii", label: "Cu o zi înainte de programare (trimis în jur de 10:00, pentru programările de a doua zi)" },
               ].map(({ key, label }) => (
@@ -561,7 +561,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
 
             {googleReviewUrl && (
               <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF] mb-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] mb-2">
                   Previzualizare SMS
                 </p>
                 <p className="text-sm text-[#374151] leading-relaxed">

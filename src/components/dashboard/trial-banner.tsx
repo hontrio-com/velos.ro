@@ -54,13 +54,13 @@ export function TrialBanner({ subscriptionStatus, trialEndsAt, plan, trialFaraSm
   if (subscriptionStatus === "canceled") {
     return (
       <div className="mb-4 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] px-4 py-3 flex items-center gap-3">
-        <AlertTriangle className="h-4 w-4 text-[#EA580C] shrink-0" />
-        <p className="text-sm text-[#EA580C] flex-1">
+        <AlertTriangle className="h-4 w-4 text-[#C2410C] shrink-0" />
+        <p className="text-sm text-[#C2410C] flex-1">
           <strong>Abonament anulat.</strong> Reactivează pentru a continua să folosești platforma.
         </p>
         <button
           onClick={() => router.push("/setari/abonament")}
-          className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-[#EA580C] hover:underline"
+          className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-[#C2410C] hover:underline"
         >
           Reactivează <ArrowRight className="h-3 w-3" />
         </button>
@@ -113,13 +113,13 @@ export function TrialBanner({ subscriptionStatus, trialEndsAt, plan, trialFaraSm
           <Clock
             className={cn(
               "h-4 w-4 shrink-0 mt-0.5",
-              urgent ? "text-[#DC2626]" : warning ? "text-[#EA580C]" : "text-[#1877F2]"
+              urgent ? "text-[#DC2626]" : warning ? "text-[#C2410C]" : "text-[#1877F2]"
             )}
           />
           <p
             className={cn(
               "text-sm",
-              urgent ? "text-[#DC2626]" : warning ? "text-[#EA580C]" : "text-[#1E40AF]"
+              urgent ? "text-[#DC2626]" : warning ? "text-[#C2410C]" : "text-[#1E40AF]"
             )}
           >
             {zileRamaseNou === 0 ? (
@@ -162,7 +162,7 @@ export function TrialBanner({ subscriptionStatus, trialEndsAt, plan, trialFaraSm
               type="button"
               onClick={() => setDismissed(true)}
               aria-label="Închide"
-              className="absolute top-3 right-3 sm:static text-[#9CA3AF] hover:text-[#6B7280] transition-colors"
+              className="absolute top-3 right-3 sm:static text-[#6B7280] hover:text-[#6B7280] transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
@@ -191,13 +191,13 @@ export function TrialBanner({ subscriptionStatus, trialEndsAt, plan, trialFaraSm
         <Clock
           className={cn(
             "h-4 w-4 shrink-0",
-            urgent ? "text-[#DC2626]" : warning ? "text-[#EA580C]" : "text-[#1877F2]"
+            urgent ? "text-[#DC2626]" : warning ? "text-[#C2410C]" : "text-[#1877F2]"
           )}
         />
         <p
           className={cn(
             "text-sm flex-1",
-            urgent ? "text-[#DC2626]" : warning ? "text-[#EA580C]" : "text-[#1E40AF]"
+            urgent ? "text-[#DC2626]" : warning ? "text-[#C2410C]" : "text-[#1E40AF]"
           )}
         >
           {daysLeft === 0 ? (
@@ -223,7 +223,7 @@ export function TrialBanner({ subscriptionStatus, trialEndsAt, plan, trialFaraSm
         {!urgent && (
           <button
             onClick={() => setDismissed(true)}
-            className="shrink-0 text-[#9CA3AF] hover:text-[#6B7280] transition-colors"
+            className="shrink-0 text-[#6B7280] hover:text-[#6B7280] transition-colors"
           >
             <X className="h-4 w-4" />
           </button>

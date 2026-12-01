@@ -189,7 +189,7 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
             "flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors",
             mainTab === "rezervare"
               ? "bg-white shadow-sm text-[#111318]"
-              : "text-[#9CA3AF] hover:text-[#374151]"
+              : "text-[#6B7280] hover:text-[#374151]"
           )}
         >
           <CalendarPlus className="h-3.5 w-3.5" />
@@ -201,7 +201,7 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
             "flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors",
             mainTab === "programari"
               ? "bg-white shadow-sm text-[#111318]"
-              : "text-[#9CA3AF] hover:text-[#374151]"
+              : "text-[#6B7280] hover:text-[#374151]"
           )}
         >
           <LayoutList className="h-3.5 w-3.5" />
@@ -240,7 +240,7 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
           {/* Search */}
           {viewMode === "lista" && (
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
               <Input
                 placeholder="Caută client, telefon, nr. înmatriculare..."
                 value={search}
@@ -259,7 +259,7 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
                   "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
                   viewMode === "lista"
                     ? "bg-white shadow-sm text-[#111318]"
-                    : "text-[#9CA3AF] hover:text-[#374151]"
+                    : "text-[#6B7280] hover:text-[#374151]"
                 )}
               >
                 <LayoutList className="h-3.5 w-3.5" />
@@ -271,7 +271,7 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
                   "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
                   viewMode === "calendar"
                     ? "bg-white shadow-sm text-[#111318]"
-                    : "text-[#9CA3AF] hover:text-[#374151]"
+                    : "text-[#6B7280] hover:text-[#374151]"
                 )}
               >
                 <CalendarDays className="h-3.5 w-3.5" />
@@ -315,7 +315,7 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
                     "px-3 py-1 rounded-full text-xs font-medium border transition-all",
                     statusFilter === s
                       ? activeClass
-                      : "bg-transparent text-[#9CA3AF] border-[#E5E7EB] hover:border-[#E5E7EB] hover:text-[#374151]"
+                      : "bg-transparent text-[#6B7280] border-[#E5E7EB] hover:border-[#E5E7EB] hover:text-[#374151]"
                   )}
                 >
                   {STATUS_FILTER_LABELS[s]}

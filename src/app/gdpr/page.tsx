@@ -596,7 +596,7 @@ export default function GdprPage() {
             </Section>
 
             {/* Footer info */}
-            <div className="mt-6 pt-6 border-t border-[#E5E7EB] text-xs text-[#9CA3AF] text-center">
+            <div className="mt-6 pt-6 border-t border-[#E5E7EB] text-xs text-[#6B7280] text-center">
               SC VOID SFT GAMES SRL &mdash; CUI 43474393 &mdash; Strada Progresului, Nr. 2, România
               &mdash; contact@velos.ro &mdash; 0757 941 553
             </div>

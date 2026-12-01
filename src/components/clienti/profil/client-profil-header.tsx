@@ -63,7 +63,7 @@ export function ClientProfilHeader({ client, stats, statieId }: ClientProfilHead
   return (
     <>
       {/* Breadcrumb */}
-      <div className="flex items-center gap-1.5 text-sm text-[#9CA3AF] mb-4">
+      <div className="flex items-center gap-1.5 text-sm text-[#6B7280] mb-4">
         <Link href="/clienti" className="hover:text-[#374151] flex items-center gap-1 transition-colors">
           <ChevronLeft className="h-3.5 w-3.5" />
           Clienți
@@ -107,7 +107,7 @@ export function ClientProfilHeader({ client, stats, statieId }: ClientProfilHead
                   </a>
                 )}
                 {client.adresa && (
-                  <span className="flex items-center gap-1.5 text-xs text-[#9CA3AF]">
+                  <span className="flex items-center gap-1.5 text-xs text-[#6B7280]">
                     <MapPin className="h-3 w-3" />
                     {client.adresa}
                   </span>
@@ -119,11 +119,11 @@ export function ClientProfilHeader({ client, stats, statieId }: ClientProfilHead
                     SMS activ
                   </span>
                 ) : (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F7F8FA] text-[#9CA3AF]">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F7F8FA] text-[#6B7280]">
                     SMS oprit
                   </span>
                 )}
-                <span className="text-xs text-[#9CA3AF]">
+                <span className="text-xs text-[#6B7280]">
                   Client din {new Date(client.created_at).toLocaleDateString("ro-RO", { day: "numeric", month: "long", year: "numeric" })}
                 </span>
               </div>
@@ -152,7 +152,7 @@ export function ClientProfilHeader({ client, stats, statieId }: ClientProfilHead
               ].map(({ value, label }) => (
                 <div key={label} className="px-4 py-2.5 text-center">
                   <p className="text-xl font-semibold text-[#111318] leading-none">{value}</p>
-                  <p className="text-[11px] text-[#9CA3AF] mt-0.5">{label}</p>
+                  <p className="text-[11px] text-[#6B7280] mt-0.5">{label}</p>
                 </div>
               ))}
             </div>

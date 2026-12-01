@@ -95,22 +95,22 @@ export function DateRangePicker({ className }: DateRangePickerProps) {
         )}
       >
         <CalendarDays className="h-3.5 w-3.5 text-[#6B7280] shrink-0" />
-        <span className={cn("flex-1 text-left", displayRange ? "text-[#111318]" : "text-[#9CA3AF]")}>
+        <span className={cn("flex-1 text-left", displayRange ? "text-[#111318]" : "text-[#6B7280]")}>
           {displayRange ?? "Selectează perioada..."}
         </span>
         {days && (
-          <span className="text-[10px] text-[#9CA3AF] shrink-0">{days}z</span>
+          <span className="text-[10px] text-[#6B7280] shrink-0">{days}z</span>
         )}
         {displayRange ? (
           <span
             role="button"
             onClick={handleClear}
-            className="h-4 w-4 rounded flex items-center justify-center text-[#9CA3AF] hover:text-[#111318] hover:bg-[#F7F8FA] shrink-0"
+            className="h-4 w-4 rounded flex items-center justify-center text-[#6B7280] hover:text-[#111318] hover:bg-[#F7F8FA] shrink-0"
           >
             <X className="h-3 w-3" />
           </span>
         ) : (
-          <ChevronDown className="h-3.5 w-3.5 text-[#9CA3AF] shrink-0" />
+          <ChevronDown className="h-3.5 w-3.5 text-[#6B7280] shrink-0" />
         )}
       </PopoverTrigger>
 

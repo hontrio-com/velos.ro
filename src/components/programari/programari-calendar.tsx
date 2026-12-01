@@ -58,7 +58,7 @@ const STATUS_COLORS: Record<string, { bg: string; border: string; text: string }
   finalizat:  { bg: "#DCFCE7", border: "#16A34A", text: "#15803D" },
   admis:      { bg: "#DCFCE7", border: "#16A34A", text: "#15803D" },
   respins:    { bg: "#FEF2F2", border: "#EF4444", text: "#DC2626" },
-  anulat:     { bg: "#F9FAFB", border: "#D1D5DB", text: "#9CA3AF" },
+  anulat:     { bg: "#F9FAFB", border: "#D1D5DB", text: "#6B7280" },
   neprezent:  { bg: "#FEF2F2", border: "#EF4444", text: "#DC2626" },
 };
 
@@ -397,7 +397,7 @@ export function ProgramariCalendar({
         }
         .rbc-wrapper .rbc-agenda-view table.rbc-agenda-table tbody > tr:hover { background: #F9FAFB; cursor: pointer; }
         .rbc-wrapper .rbc-agenda-date-cell, .rbc-wrapper .rbc-agenda-time-cell { white-space: nowrap; color: #6B7280; }
-        .rbc-wrapper .rbc-agenda-empty { padding: 32px; text-align: center; color: #9CA3AF; font-size: 13px; }
+        .rbc-wrapper .rbc-agenda-empty { padding: 32px; text-align: center; color: #6B7280; font-size: 13px; }
       `}</style>
       <TypedCalendar
         localizer={localizer}

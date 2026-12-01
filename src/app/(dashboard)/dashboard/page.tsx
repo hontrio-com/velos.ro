@@ -389,7 +389,7 @@ export default async function DashboardPage() {
               ))}
             </div>
             {finalizateLunaPre > 0 && (
-              <p className="text-xs text-[#9CA3AF] mt-3 text-center">
+              <p className="text-xs text-[#6B7280] mt-3 text-center">
                 Luna trecută: {finalizateLunaPre} finalizate
                 {veziVenituri ? ` · ${venitLunaPre.toLocaleString("ro-RO")} RON` : ""}
               </p>

@@ -86,7 +86,7 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
       {/* Filters */}
       <div className="p-4 border-b border-[#E5E7EB] flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
           <Input
             placeholder="Caută email, referință Stripe, nr. factură..."
             value={search}
@@ -139,7 +139,7 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
 
       {/* Table */}
       {filtered.length === 0 ? (
-        <div className="py-16 flex flex-col items-center gap-2 text-[#9CA3AF]">
+        <div className="py-16 flex flex-col items-center gap-2 text-[#6B7280]">
           <Receipt className="h-8 w-8" />
           <p className="text-sm">Nicio factură găsită</p>
         </div>
@@ -178,7 +178,7 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
                       <p className="text-[#111318] font-medium truncate max-w-[200px]">
                         {row.profiles?.full_name ?? "—"}
                       </p>
-                      <p className="text-xs text-[#9CA3AF] truncate max-w-[200px]">
+                      <p className="text-xs text-[#6B7280] truncate max-w-[200px]">
                         {row.profiles?.email ?? "—"}
                       </p>
                     </td>
@@ -205,9 +205,9 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
                           {row.smartbill_serie}-{row.smartbill_numar}
                         </span>
                       ) : (
-                        <span className="text-[#9CA3AF]">—</span>
+                        <span className="text-[#6B7280]">—</span>
                       )}
-                      <p className="text-[10px] text-[#9CA3AF] font-mono mt-0.5 max-w-[160px] truncate">
+                      <p className="text-[10px] text-[#6B7280] font-mono mt-0.5 max-w-[160px] truncate">
                         {row.referinta}
                       </p>
                     </td>
@@ -220,7 +220,7 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
                           {retryResult.msg}
                         </div>
                       ) : inCurs ? (
-                        <div className="flex items-center gap-1.5 text-[#D97706]">
+                        <div className="flex items-center gap-1.5 text-[#B45309]">
                           <RefreshCw className="h-4 w-4" />
                           <span className="text-xs font-semibold">Se emite…</span>
                         </div>
@@ -230,7 +230,7 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
                             <XCircle className="h-4 w-4 shrink-0" />
                             <span className="text-xs font-semibold">Eroare</span>
                           </div>
-                          <p className="text-[10px] text-[#9CA3AF] max-w-[180px] break-words">{row.eroare}</p>
+                          <p className="text-[10px] text-[#6B7280] max-w-[180px] break-words">{row.eroare}</p>
                         </div>
                       ) : (
                         <div className="flex flex-col gap-0.5">
@@ -238,7 +238,7 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
                             <CheckCircle2 className="h-4 w-4" />
                             <span className="text-xs font-semibold">Emisă</span>
                           </div>
-                          <p className={cn("text-[10px]", row.trimisa_la ? "text-[#9CA3AF]" : "text-[#D97706]")}>
+                          <p className={cn("text-[10px]", row.trimisa_la ? "text-[#6B7280]" : "text-[#B45309]")}>
                             {trimitere
                               ? trimitere.msg
                               : row.trimisa_la

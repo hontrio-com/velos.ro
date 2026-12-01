@@ -65,7 +65,7 @@ export function ClientTabMesaje({
     <div className="space-y-4">
       {/* Send box */}
       <div className="bg-white border border-[#E5E7EB] rounded-xl p-4 space-y-3">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
           Trimite SMS manual
         </p>
         <Textarea
@@ -98,12 +98,12 @@ export function ClientTabMesaje({
       {mesaje.length === 0 ? (
         <div className="bg-white border border-[#E5E7EB] rounded-xl py-14 flex flex-col items-center justify-center text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F7F8FA] mb-3">
-            <MessageSquare className="h-5 w-5 text-[#9CA3AF]" />
+            <MessageSquare className="h-5 w-5 text-[#6B7280]" />
           </div>
           <p className="text-sm font-medium text-[#374151]">
             Niciun mesaj în istoric
           </p>
-          <p className="text-xs text-[#9CA3AF] mt-1">
+          <p className="text-xs text-[#6B7280] mt-1">
             Mesajele SMS trimise/primite vor apărea aici
           </p>
         </div>
@@ -132,7 +132,7 @@ export function ClientTabMesaje({
                     {m.mesaj}
                   </p>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="text-xs text-[#9CA3AF]">
+                    <span className="text-xs text-[#6B7280]">
                       {format(parseISO(m.created_at), "d MMM yyyy, HH:mm", {
                         locale: ro,
                       })}
@@ -145,7 +145,7 @@ export function ClientTabMesaje({
                           ? "text-[#15803D]"
                           : m.status === "eroare"
                           ? "text-red-500"
-                          : "text-[#9CA3AF]"
+                          : "text-[#6B7280]"
                       )}
                     >
                       {m.status}

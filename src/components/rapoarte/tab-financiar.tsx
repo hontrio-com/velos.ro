@@ -18,7 +18,7 @@ function fmtRon(v: number) {
 }
 
 function TrendPill({ value }: { value: number }) {
-  if (value === 0) return <span className="flex items-center gap-0.5 text-[10px] text-[#9CA3AF]"><Minus className="h-2.5 w-2.5" />0%</span>;
+  if (value === 0) return <span className="flex items-center gap-0.5 text-[10px] text-[#6B7280]"><Minus className="h-2.5 w-2.5" />0%</span>;
   const up = value > 0;
   return (
     <span className={cn("flex items-center gap-0.5 text-[10px] font-medium", up ? "text-[#15803D]" : "text-red-600")}>
@@ -102,7 +102,7 @@ export function TabFinanciar({ statieId, from, to }: TabFinanciarProps) {
 
   if (!data) {
     return (
-      <div className="flex items-center justify-center h-64 text-sm text-[#9CA3AF]">
+      <div className="flex items-center justify-center h-64 text-sm text-[#6B7280]">
         Nicio activitate în această perioadă
       </div>
     );
@@ -146,15 +146,15 @@ export function TabFinanciar({ statieId, from, to }: TabFinanciarProps) {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#9CA3AF" }} tickLine={false} axisLine={false} interval={tickInterval} />
-                <YAxis tick={{ fontSize: 11, fill: "#9CA3AF" }} tickLine={false} axisLine={false} tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v)} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#6B7280" }} tickLine={false} axisLine={false} interval={tickInterval} />
+                <YAxis tick={{ fontSize: 11, fill: "#6B7280" }} tickLine={false} axisLine={false} tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v)} />
                 <Tooltip content={(p) => <ChartTip active={p.active} payload={p.payload} label={p.label} />} cursor={{ stroke: "#F3F4F6" }} />
                 <Area type="monotone" dataKey="venit" name="Venit" stroke="#1877F2" strokeWidth={2} fill="url(#venGrad)" dot={false} activeDot={{ r: 4 }} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         ) : (
-          <div className="h-[220px] flex items-center justify-center text-sm text-[#9CA3AF]">
+          <div className="h-[220px] flex items-center justify-center text-sm text-[#6B7280]">
             Niciun venit înregistrat
           </div>
         )}
@@ -169,7 +169,7 @@ export function TabFinanciar({ statieId, from, to }: TabFinanciarProps) {
             <div className="h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.tipVehicul} layout="vertical" margin={{ top: 0, right: 60, left: 0, bottom: 0 }}>
-                  <XAxis type="number" tick={{ fontSize: 10, fill: "#9CA3AF" }} tickLine={false} axisLine={false} tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v)} />
+                  <XAxis type="number" tick={{ fontSize: 10, fill: "#6B7280" }} tickLine={false} axisLine={false} tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v)} />
                   <YAxis type="category" dataKey="tip" tick={{ fontSize: 11, fill: "#374151" }} tickLine={false} axisLine={false} width={90} />
                   <Tooltip content={(p) => <ChartTip active={p.active} payload={p.payload} label={p.label} />} cursor={{ fill: "#F7F8FA" }} />
                   <Bar dataKey="venit" name="Venit" radius={[0, 4, 4, 0]}>

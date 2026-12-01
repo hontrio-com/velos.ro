@@ -59,7 +59,7 @@ const statusMeta = {
 function RelativeTime({ dateStr }: { dateStr: string }) {
   const date = new Date(dateStr);
   const text = formatDistanceToNow(date, { addSuffix: true, locale: ro });
-  return <span className="text-xs text-[#9CA3AF]">{text}</span>;
+  return <span className="text-xs text-[#6B7280]">{text}</span>;
 }
 
 export function ActivitateRecenta({ items }: ActivitateRecentaProps) {
@@ -73,7 +73,7 @@ export function ActivitateRecenta({ items }: ActivitateRecentaProps) {
       <CardContent className="p-0">
         {items.length === 0 ? (
           <div className="py-10 text-center px-4">
-            <p className="text-sm text-[#9CA3AF]">Nicio activitate recentă</p>
+            <p className="text-sm text-[#6B7280]">Nicio activitate recentă</p>
           </div>
         ) : (
           <div className="relative">

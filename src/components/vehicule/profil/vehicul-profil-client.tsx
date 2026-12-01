@@ -76,7 +76,7 @@ function StatusPill({ label, date }: { label: string; date: string | null }) {
     curand: "bg-amber-100 text-amber-700",
     urgent: "bg-orange-100 text-orange-700",
     expirat: "bg-red-100 text-red-700",
-    lipsa: "bg-[#F7F8FA] text-[#9CA3AF]",
+    lipsa: "bg-[#F7F8FA] text-[#6B7280]",
   };
   const icons = {
     ok: ShieldCheck,
@@ -118,7 +118,7 @@ export function VehiculProfilClient({ vehicul, userStatii }: Props) {
   return (
     <div className="px-4 lg:px-6 py-4 space-y-5 max-w-5xl">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-sm text-[#9CA3AF]">
+      <div className="flex items-center gap-2 text-sm text-[#6B7280]">
         <Link href="/vehicule" className="hover:text-[#374151] flex items-center gap-1 transition-colors">
           <ChevronLeft className="h-3.5 w-3.5" />
           Vehicule
@@ -161,14 +161,14 @@ export function VehiculProfilClient({ vehicul, userStatii }: Props) {
               >
                 <User className="h-3.5 w-3.5" />
                 {numeClient}
-                <span className="text-[#9CA3AF]">·</span>
+                <span className="text-[#6B7280]">·</span>
                 <span>{vehicul.client.telefon}</span>
                 <ExternalLink className="h-3 w-3 opacity-50" />
               </Link>
             )}
 
             {/* Meta */}
-            <div className="flex flex-wrap gap-3 mt-3 text-xs text-[#9CA3AF]">
+            <div className="flex flex-wrap gap-3 mt-3 text-xs text-[#6B7280]">
               {vehicul.tip_vehicul && <span className="capitalize">{vehicul.tip_vehicul}</span>}
               {vehicul.combustibil && <span>· {vehicul.combustibil}</span>}
               {vehicul.capacitate_cilindrica && <span>· {vehicul.capacitate_cilindrica} cc</span>}

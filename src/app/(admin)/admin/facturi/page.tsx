@@ -108,7 +108,7 @@ export default async function AdminFacturiPage() {
               <p className="text-lg font-bold text-[#111318]">{sumaLunaEUR.toFixed(2)} EUR</p>
             )}
             {sumaLunaRON === 0 && sumaLunaEUR === 0 && (
-              <p className="text-lg font-bold text-[#9CA3AF]">—</p>
+              <p className="text-lg font-bold text-[#6B7280]">—</p>
             )}
           </div>
         </div>

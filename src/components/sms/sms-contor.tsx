@@ -13,14 +13,14 @@ export function SmsContor({ text, nota }: { text: string; nota?: string }) {
 
   return (
     <div className="space-y-1">
-      <div className="flex justify-between gap-2 text-[10px] text-[#9CA3AF]">
+      <div className="flex justify-between gap-2 text-[10px] text-[#6B7280]">
         <span>
           {chars} caractere{nota ? ` · ${nota}` : ""}
         </span>
         <span
           className={cn(
             "font-medium shrink-0",
-            preaLung ? "text-red-600" : smsCount > 1 ? "text-amber-600" : "text-[#9CA3AF]"
+            preaLung ? "text-red-600" : smsCount > 1 ? "text-amber-600" : "text-[#6B7280]"
           )}
         >
           {smsCount === 1 ? "1 SMS" : `${smsCount} SMS-uri`} · {remaining} rămase

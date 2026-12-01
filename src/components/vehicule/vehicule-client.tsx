@@ -304,7 +304,7 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
                         prefetch={false}
                         onClick={(e) => e.stopPropagation()}
                         title="Deschide profil complet"
-                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#9CA3AF] hover:bg-[#EFF6FF] hover:text-[#1877F2] transition-colors"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-[#6B7280] hover:bg-[#EFF6FF] hover:text-[#1877F2] transition-colors"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                       </Link>

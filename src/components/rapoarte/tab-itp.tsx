@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { useRaportItp } from "@/hooks/use-rapoarte";
 
 function TrendPill({ value }: { value: number }) {
-  if (value === 0) return <span className="flex items-center gap-0.5 text-[10px] text-[#9CA3AF]"><Minus className="h-2.5 w-2.5" />0%</span>;
+  if (value === 0) return <span className="flex items-center gap-0.5 text-[10px] text-[#6B7280]"><Minus className="h-2.5 w-2.5" />0%</span>;
   const up = value > 0;
   return (
     <span className={cn("flex items-center gap-0.5 text-[10px] font-medium", up ? "text-[#15803D]" : "text-red-600")}>
@@ -56,7 +56,7 @@ export function TabItp({ statieId, from, to }: TabItpProps) {
 
   if (!data) {
     return (
-      <div className="flex items-center justify-center h-64 text-sm text-[#9CA3AF]">
+      <div className="flex items-center justify-center h-64 text-sm text-[#6B7280]">
         Nicio inspecție în această perioadă
       </div>
     );
@@ -144,7 +144,7 @@ export function TabItp({ statieId, from, to }: TabItpProps) {
                       <span className="font-medium text-[#374151]">{r.label}</span>
                     </div>
                     <span className="font-semibold text-[#111318]">
-                      {r.count} <span className="text-[#9CA3AF] font-normal">
+                      {r.count} <span className="text-[#6B7280] font-normal">
                         ({data.kpi.total > 0 ? Math.round((r.count / data.kpi.total) * 100) : 0}%)
                       </span>
                     </span>
@@ -157,13 +157,13 @@ export function TabItp({ statieId, from, to }: TabItpProps) {
                   </div>
                 </div>
               ))}
-              <p className="text-xs text-[#9CA3AF] pt-1">
+              <p className="text-xs text-[#6B7280] pt-1">
                 Rată admitere: <span className="font-semibold text-[#111318]">{data.kpi.rata_admitere}%</span>
               </p>
             </div>
           </div>
         ) : (
-          <div className="h-[160px] flex items-center justify-center text-sm text-[#9CA3AF]">
+          <div className="h-[160px] flex items-center justify-center text-sm text-[#6B7280]">
             Nicio inspecție înregistrată
           </div>
         )}
@@ -173,7 +173,7 @@ export function TabItp({ statieId, from, to }: TabItpProps) {
       <div className="bg-white border border-[#E5E7EB] rounded-xl">
         <div className="px-4 py-3 border-b border-[#E5E7EB] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-[#111318]">Lista inspecții</h3>
-          <span className="text-xs text-[#9CA3AF]">{data.lista.length} inspecții</span>
+          <span className="text-xs text-[#6B7280]">{data.lista.length} inspecții</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
@@ -209,18 +209,18 @@ export function TabItp({ statieId, from, to }: TabItpProps) {
                       {r.rezultat.charAt(0).toUpperCase() + r.rezultat.slice(1)}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-[#9CA3AF]">{r.inspector ?? "—"}</td>
+                  <td className="px-4 py-2.5 text-[#6B7280]">{r.inspector ?? "—"}</td>
                 </tr>
               ))}
               {paginated.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-8 text-center text-[#9CA3AF]">Nicio inspecție</td></tr>
+                <tr><td colSpan={5} className="px-4 py-8 text-center text-[#6B7280]">Nicio inspecție</td></tr>
               )}
             </tbody>
           </table>
         </div>
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-2.5 border-t border-[#E5E7EB]">
-            <span className="text-xs text-[#9CA3AF]">Pagina {page + 1} din {totalPages}</span>
+            <span className="text-xs text-[#6B7280]">Pagina {page + 1} din {totalPages}</span>
             <div className="flex gap-2">
               <button
                 onClick={() => setPage((p) => Math.max(0, p - 1))}

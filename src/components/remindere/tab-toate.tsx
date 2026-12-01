@@ -128,7 +128,7 @@ export function TabToate({ remindere, isLoading, onUpdate }: TabToateProps) {
               {format(parseISO(row.original.programat_la), "d MMM yyyy HH:mm", { locale: ro })}
             </span>
           ) : (
-            <span className="text-xs text-[#9CA3AF]">—</span>
+            <span className="text-xs text-[#6B7280]">—</span>
           ),
       },
       {
@@ -219,7 +219,7 @@ export function TabToate({ remindere, isLoading, onUpdate }: TabToateProps) {
   return (
     <div className="space-y-3">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
         <Input
           placeholder="Caută client, telefon, nr. înmatriculare..."
           value={globalFilter}
@@ -249,7 +249,7 @@ export function TabToate({ remindere, isLoading, onUpdate }: TabToateProps) {
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="py-10 text-center text-sm text-[#9CA3AF]"
+                  className="py-10 text-center text-sm text-[#6B7280]"
                 >
                   Niciun reminder găsit
                 </td>

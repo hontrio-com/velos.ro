@@ -32,7 +32,7 @@ export function BannerDateFacturare({ facturiBlocate }: { facturiBlocate: number
       )}
     >
       <div className="flex items-start gap-3 flex-1">
-        <Building2 className={cn("h-4 w-4 shrink-0 mt-0.5", urgent ? "text-[#D97706]" : "text-[#1877F2]")} />
+        <Building2 className={cn("h-4 w-4 shrink-0 mt-0.5", urgent ? "text-[#B45309]" : "text-[#1877F2]")} />
         <p className={cn("text-sm", urgent ? "text-[#92400E]" : "text-[#1E3A8A]")}>
           {urgent
             ? `${

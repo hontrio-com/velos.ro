@@ -311,7 +311,7 @@ export function AngajatDrawer({
               <p className="font-semibold text-[#111318] text-sm">
                 {isEdit ? "Editează angajat" : "Angajat nou"}
               </p>
-              <p className="text-xs text-[#9CA3AF]">
+              <p className="text-xs text-[#6B7280]">
                 {isEdit ? angajat!.nume : statieNume}
               </p>
             </div>
@@ -396,7 +396,7 @@ export function AngajatDrawer({
                 <p className="text-sm font-medium text-[#111318]">
                   Angajat activ
                 </p>
-                <p className="text-xs text-[#9CA3AF] mt-0.5">
+                <p className="text-xs text-[#6B7280] mt-0.5">
                   Poate fi atribuit la programări
                 </p>
               </div>
@@ -466,7 +466,7 @@ export function AngajatDrawer({
                       <p className="text-sm font-medium text-[#111318]">
                         Creează cont de acces
                       </p>
-                      <p className="text-xs text-[#9CA3AF] mt-0.5">
+                      <p className="text-xs text-[#6B7280] mt-0.5">
                         Angajatul va putea intra în platformă
                       </p>
                     </div>
@@ -484,7 +484,7 @@ export function AngajatDrawer({
                           Email cont{" "}
                           <span className="text-red-500">*</span>
                           {form.email && !contEmail && (
-                            <span className="ml-1 text-[#9CA3AF]">
+                            <span className="ml-1 text-[#6B7280]">
                               (preluat din câmpul de mai sus)
                             </span>
                           )}
@@ -630,7 +630,7 @@ function PermisiuniEditor({
             >
               {label}
             </p>
-            <p className="text-xs text-[#9CA3AF]">{desc}</p>
+            <p className="text-xs text-[#6B7280]">{desc}</p>
           </div>
         </label>
       ))}

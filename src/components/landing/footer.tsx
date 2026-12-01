@@ -154,10 +154,10 @@ export default function LandingFooter() {
 
         {/* Bottom bar */}
         <div className="pt-6 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-[#9CA3AF]">
+          <p className="text-xs text-[#6B7280]">
             &copy; {new Date().getFullYear()} Velos SRL. Toate drepturile rezervate.
           </p>
-          <p className="text-xs text-[#9CA3AF]">
+          <p className="text-xs text-[#6B7280]">
             Made in Romania by{" "}
             <a
               href="https://inovex.ro"

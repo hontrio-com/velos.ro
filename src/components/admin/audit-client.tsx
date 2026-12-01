@@ -53,7 +53,7 @@ export function AuditClient({ logs }: { logs: LogEntry[] }) {
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
           <input
             type="text"
             placeholder="Caută după admin, acțiune sau target..."
@@ -90,7 +90,7 @@ export function AuditClient({ logs }: { logs: LogEntry[] }) {
             <tbody>
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="text-center py-10 text-[#9CA3AF]">
+                  <td colSpan={5} className="text-center py-10 text-[#6B7280]">
                     Nicio înregistrare găsită
                   </td>
                 </tr>
@@ -112,11 +112,11 @@ export function AuditClient({ logs }: { logs: LogEntry[] }) {
                       <td className="px-3 py-3">
                         {hasDetails && (
                           isExpanded
-                            ? <ChevronDown className="h-3.5 w-3.5 text-[#9CA3AF]" />
-                            : <ChevronRight className="h-3.5 w-3.5 text-[#9CA3AF]" />
+                            ? <ChevronDown className="h-3.5 w-3.5 text-[#6B7280]" />
+                            : <ChevronRight className="h-3.5 w-3.5 text-[#6B7280]" />
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#9CA3AF] whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs text-[#6B7280] whitespace-nowrap">
                         {format(new Date(log.created_at), "d MMM yyyy HH:mm", { locale: ro })}
                       </td>
                       <td className="px-4 py-3 text-xs text-[#374151] truncate max-w-[140px]">
@@ -134,7 +134,7 @@ export function AuditClient({ logs }: { logs: LogEntry[] }) {
                         <div>
                           <p className="text-xs text-[#374151] truncate max-w-[160px]">{log.target_label ?? "—"}</p>
                           {log.target_type && (
-                            <p className="text-[10px] text-[#9CA3AF]">{log.target_type}</p>
+                            <p className="text-[10px] text-[#6B7280]">{log.target_type}</p>
                           )}
                         </div>
                       </td>
@@ -146,7 +146,7 @@ export function AuditClient({ logs }: { logs: LogEntry[] }) {
                           <div className="flex flex-wrap gap-x-6 gap-y-1.5">
                             {Object.entries(log.detalii).map(([k, v]) => (
                               <div key={k}>
-                                <span className="text-[10px] text-[#9CA3AF] uppercase tracking-wide">{k}</span>
+                                <span className="text-[10px] text-[#6B7280] uppercase tracking-wide">{k}</span>
                                 <p className="text-xs font-medium text-[#374151]">
                                   {v === null ? "—" : String(v)}
                                 </p>
@@ -164,7 +164,7 @@ export function AuditClient({ logs }: { logs: LogEntry[] }) {
         </div>
       </div>
 
-      <p className="text-xs text-[#9CA3AF]">{filtered.length} din {logs.length} înregistrări</p>
+      <p className="text-xs text-[#6B7280]">{filtered.length} din {logs.length} înregistrări</p>
     </div>
   );
 }

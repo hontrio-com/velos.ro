@@ -12,7 +12,7 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { cn } from "@/lib/utils";
 
 const inputClass = cn(
-  "flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111318] placeholder:text-[#9CA3AF]",
+  "flex h-10 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111318] placeholder:text-[#6B7280]",
   "transition-all duration-150 outline-none",
   "hover:border-[#D1D5DB]",
   "focus:border-[#1877F2] focus:shadow-[0_0_0_3px_rgba(24,119,242,0.15)]"

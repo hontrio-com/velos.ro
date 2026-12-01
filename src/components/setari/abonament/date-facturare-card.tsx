@@ -121,7 +121,7 @@ export function DateFacturareCard({
       <div className="px-5 py-4">
         {!date && facturiBlocate > 0 && (
           <div className="mb-4 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] px-3 py-2.5 flex items-start gap-2">
-            <AlertTriangle className="h-4 w-4 text-[#D97706] shrink-0 mt-0.5" />
+            <AlertTriangle className="h-4 w-4 text-[#B45309] shrink-0 mt-0.5" />
             <p className="text-xs text-[#92400E]">
               {facturiBlocate === 1
                 ? "O factură pentru plata ta așteaptă datele firmei."

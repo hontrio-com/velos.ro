@@ -107,14 +107,14 @@ export default function LandingPricing() {
 
         {/* Toggle */}
         <div className="flex items-center justify-center gap-3 mb-12">
-          <span className={`text-sm font-medium ${!yearly ? "text-[#111318]" : "text-[#9CA3AF]"}`}>
+          <span className={`text-sm font-medium ${!yearly ? "text-[#111318]" : "text-[#6B7280]"}`}>
             Lunar
           </span>
           <Switch
             checked={yearly}
             onCheckedChange={(checked) => setYearly(checked as boolean)}
           />
-          <span className={`text-sm font-medium ${yearly ? "text-[#111318]" : "text-[#9CA3AF]"}`}>
+          <span className={`text-sm font-medium ${yearly ? "text-[#111318]" : "text-[#6B7280]"}`}>
             Anual
           </span>
           {yearly && (
@@ -146,7 +146,7 @@ export default function LandingPricing() {
                   )}
                   <div>
                     <h3 className="text-base font-bold text-[#111318] mb-1">{plan.name}</h3>
-                    <p className="text-xs text-[#9CA3AF] leading-relaxed">{plan.description}</p>
+                    <p className="text-xs text-[#6B7280] leading-relaxed">{plan.description}</p>
                   </div>
 
                   <div>
@@ -155,11 +155,11 @@ export default function LandingPricing() {
                     ) : (
                       <div className="flex items-end gap-1">
                         <span className="text-3xl font-bold text-[#111318]">{price} lei</span>
-                        <span className="text-sm text-[#9CA3AF] mb-1">/luna</span>
+                        <span className="text-sm text-[#6B7280] mb-1">/luna</span>
                       </div>
                     )}
                     {yearly && plan.price.monthly > 0 && (
-                      <p className="text-xs text-[#9CA3AF] mt-0.5 line-through">
+                      <p className="text-xs text-[#6B7280] mt-0.5 line-through">
                         {plan.price.monthly} lei/luna
                       </p>
                     )}
@@ -192,7 +192,7 @@ export default function LandingPricing() {
           })}
         </div>
 
-        <p className="text-center text-sm text-[#9CA3AF] mt-8">
+        <p className="text-center text-sm text-[#6B7280] mt-8">
           Prețurile abonamentelor sunt în lei. SMS-urile cumpărate separat se
           plătesc în euro. Poți anula oricând.
         </p>

@@ -130,7 +130,7 @@ export function AngajatiClient({ statieId, statieNume }: Props) {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-[#111318]">Angajați</h1>
-          <p className="text-sm text-[#9CA3AF] mt-0.5">{statieNume}</p>
+          <p className="text-sm text-[#6B7280] mt-0.5">{statieNume}</p>
         </div>
         <Button
           size="sm"
@@ -163,7 +163,7 @@ export function AngajatiClient({ statieId, statieNume }: Props) {
             label: "Inactivi",
             value: inactivi,
             icon: UserX,
-            color: "#9CA3AF",
+            color: "#6B7280",
             bg: "#F9FAFB",
           },
         ].map(({ label, value, icon: Icon, color, bg }) => (
@@ -208,7 +208,7 @@ export function AngajatiClient({ statieId, statieNume }: Props) {
             <p className="text-sm font-semibold text-[#111318]">
               Niciun angajat adăugat
             </p>
-            <p className="text-xs text-[#9CA3AF] mt-1">
+            <p className="text-xs text-[#6B7280] mt-1">
               Adaugă primul angajat pentru a-l atribui la programări.
             </p>
           </div>
@@ -264,7 +264,7 @@ export function AngajatiClient({ statieId, statieNume }: Props) {
                         "px-2 py-0.5 rounded-full text-[10px] font-semibold",
                         a.activ
                           ? "bg-[#DCFCE7] text-[#15803D]"
-                          : "bg-[#F7F8FA] text-[#9CA3AF]"
+                          : "bg-[#F7F8FA] text-[#6B7280]"
                       )}
                     >
                       {a.activ ? "Activ" : "Inactiv"}

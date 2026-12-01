@@ -109,7 +109,7 @@ export function NotificationsBell() {
                   Toate citite
                 </button>
               )}
-              <button onClick={() => setOpen(false)} className="ml-2 text-[#9CA3AF] hover:text-[#374151]">
+              <button onClick={() => setOpen(false)} className="ml-2 text-[#6B7280] hover:text-[#374151]">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -120,7 +120,7 @@ export function NotificationsBell() {
             {notificari.length === 0 && (
               <div className="px-4 py-8 text-center">
                 <Bell className="h-8 w-8 text-[#E5E7EB] mx-auto mb-2" />
-                <p className="text-sm text-[#9CA3AF]">Nicio notificare</p>
+                <p className="text-sm text-[#6B7280]">Nicio notificare</p>
               </div>
             )}
             {notificari.map((n) => {
@@ -154,7 +154,7 @@ export function NotificationsBell() {
                       )}
                     </div>
                     <p className="text-[11px] text-[#6B7280] mt-0.5 line-clamp-2">{n.mesaj}</p>
-                    <p className="text-[10px] text-[#9CA3AF] mt-1">
+                    <p className="text-[10px] text-[#6B7280] mt-1">
                       {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: ro })}
                     </p>
                   </div>

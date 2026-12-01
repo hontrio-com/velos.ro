@@ -147,7 +147,7 @@ export function ReconcilierePlati() {
 
       {plati && (
         plati.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-[#9CA3AF]">Nicio plată Velos în perioada aleasă.</p>
+          <p className="px-4 py-6 text-sm text-[#6B7280]">Nicio plată Velos în perioada aleasă.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -172,9 +172,9 @@ export function ReconcilierePlati() {
                       <td className="px-4 py-2.5 text-[#374151] max-w-[200px] truncate">{p.email ?? "—"}</td>
                       <td className="px-4 py-2.5 text-[#374151] min-w-[220px]">
                         {p.descriere}
-                        <p className="text-[10px] text-[#9CA3AF] font-mono">{p.referinta}</p>
+                        <p className="text-[10px] text-[#6B7280] font-mono">{p.referinta}</p>
                         {p.tip === "sms_purchase" && (
-                          <p className={p.creditat ? "text-[10px] text-[#059669]" : "text-[10px] text-[#D97706]"}>
+                          <p className={p.creditat ? "text-[10px] text-[#059669]" : "text-[10px] text-[#B45309]"}>
                             {p.creditat ? "credit SMS dat" : "credit SMS nedat — verifică înainte de a-l da manual"}
                           </p>
                         )}
@@ -190,10 +190,10 @@ export function ReconcilierePlati() {
                         ) : emisa ? (
                           <span className="inline-flex items-center gap-1 text-xs font-medium text-[#059669]">
                             <CheckCircle2 className="h-3.5 w-3.5" /> {p.factura?.numar ?? "Emisă"}
-                            {!p.factura?.trimisaLa && <span className="text-[#D97706]"> · netrimisă</span>}
+                            {!p.factura?.trimisaLa && <span className="text-[#B45309]"> · netrimisă</span>}
                           </span>
                         ) : inCurs ? (
-                          <span className="text-xs font-medium text-[#D97706]">Se emite…</span>
+                          <span className="text-xs font-medium text-[#B45309]">Se emite…</span>
                         ) : neconfirmata ? (
                           <span className="inline-flex items-start gap-1 text-xs text-[#B45309]">
                             <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" /> De verificat în SmartBill
@@ -203,7 +203,7 @@ export function ReconcilierePlati() {
                             <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" /> {p.factura.eroare}
                           </span>
                         ) : (
-                          <span className="text-xs font-medium text-[#D97706]">Lipsește</span>
+                          <span className="text-xs font-medium text-[#B45309]">Lipsește</span>
                         )}
                       </td>
                       <td className="px-4 py-2.5">

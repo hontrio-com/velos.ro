@@ -11,7 +11,7 @@ interface ReminderStatusBadgeProps {
 export function ReminderStatusBadge({ status, className }: ReminderStatusBadgeProps) {
   const cfg = STATUS_CONFIG[status] ?? {
     label: status,
-    colorClass: "text-[#9CA3AF]",
+    colorClass: "text-[#6B7280]",
     bgClass: "bg-[#F7F8FA]",
   };
 

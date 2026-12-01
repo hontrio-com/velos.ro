@@ -75,7 +75,7 @@ export function SetariAdminClient({ settings }: { settings: Setting[] }) {
                   <p className="text-sm font-semibold text-[#111318]">
                     {meta?.label ?? s.cheie}
                   </p>
-                  <code className="text-[10px] text-[#9CA3AF] bg-[#F3F4F6] px-1.5 py-0.5 rounded font-mono">
+                  <code className="text-[10px] text-[#6B7280] bg-[#F3F4F6] px-1.5 py-0.5 rounded font-mono">
                     {s.cheie}
                   </code>
                   {wasSaved && (
@@ -90,7 +90,7 @@ export function SetariAdminClient({ settings }: { settings: Setting[] }) {
                     {s.descriere}
                   </p>
                 )}
-                <p className="text-[10px] text-[#9CA3AF] mt-1">
+                <p className="text-[10px] text-[#6B7280] mt-1">
                   Actualizat: {format(new Date(s.updated_at), "d MMM yyyy HH:mm", { locale: ro })}
                 </p>
                 {eroareRand && (
@@ -126,7 +126,7 @@ export function SetariAdminClient({ settings }: { settings: Setting[] }) {
                         className="w-24 border border-[#1877F2]/60 rounded-lg px-2 py-1.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1877F2]/20 text-right pr-8"
                       />
                       {meta?.suffix && (
-                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-[#9CA3AF]">
+                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-[#6B7280]">
                           {meta.suffix}
                         </span>
                       )}

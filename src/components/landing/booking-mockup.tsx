@@ -185,7 +185,7 @@ export function BookingMockup() {
         <span className="h-3 w-3 rounded-full bg-[#FCD34D]" />
         <span className="h-3 w-3 rounded-full bg-[#86EFAC]" />
         <div className="flex-1 mx-3 bg-white border border-[#E5E7EB] rounded-md px-3 py-1.5 text-center">
-          <span className="text-[11px] text-[#9CA3AF] font-mono">velos.ro/itp/auto-test-cluj</span>
+          <span className="text-[11px] text-[#6B7280] font-mono">velos.ro/itp/auto-test-cluj</span>
         </div>
         {revealed && step === 4 && (
           <button onClick={resetDemo} className="flex items-center gap-1 text-[10px] text-[#6B7280] hover:text-[#111318] transition-colors">
@@ -244,7 +244,7 @@ export function BookingMockup() {
             {/* ── PROGRAMARE ──────────────────────────────────── */}
             <div className="bg-white border border-[#E5E7EB] rounded-xl p-4 space-y-2">
               <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                <span className="text-[11px] text-[#9CA3AF]">Program:</span>
+                <span className="text-[11px] text-[#6B7280]">Program:</span>
                 {openDays.map(z => (
                   <span key={z} className="px-1.5 py-0.5 bg-[#EFF6FF] text-[#1877F2] text-[10px] font-semibold rounded">{z}</span>
                 ))}
@@ -265,11 +265,11 @@ export function BookingMockup() {
                         <div key={s.n} className="flex items-center gap-2 flex-1">
                           <div className={cn(
                             "flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold shrink-0 transition-colors",
-                            done ? "bg-[#1877F2] text-white" : active ? "bg-[#EFF6FF] text-[#1877F2] border-2 border-[#1877F2]" : "bg-[#F7F8FA] text-[#9CA3AF]"
+                            done ? "bg-[#1877F2] text-white" : active ? "bg-[#EFF6FF] text-[#1877F2] border-2 border-[#1877F2]" : "bg-[#F7F8FA] text-[#6B7280]"
                           )}>
                             {done ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-3.5 w-3.5" />}
                           </div>
-                          <span className={cn("text-xs font-medium hidden sm:block", active ? "text-[#1877F2]" : done ? "text-[#374151]" : "text-[#9CA3AF]")}>
+                          <span className={cn("text-xs font-medium hidden sm:block", active ? "text-[#1877F2]" : done ? "text-[#374151]" : "text-[#6B7280]")}>
                             {s.label}
                           </span>
                           {i < STEPS.length - 1 && <div className={cn("flex-1 h-px", done ? "bg-[#1877F2]" : "bg-[#E5E7EB]")} />}
@@ -294,7 +294,7 @@ export function BookingMockup() {
                       </div>
                       <div className="grid grid-cols-7 mb-2">
                         {["Lu","Ma","Mi","Jo","Vi","Sâ","Du"].map(z => (
-                          <div key={z} className="text-center text-[11px] font-medium text-[#9CA3AF] py-1">{z}</div>
+                          <div key={z} className="text-center text-[11px] font-medium text-[#6B7280] py-1">{z}</div>
                         ))}
                       </div>
                       <div className="grid grid-cols-7 gap-0.5">
@@ -375,7 +375,7 @@ export function BookingMockup() {
                         <label className="block text-xs font-medium text-[#374151] mb-1.5">Observații (opțional)</label>
                         <textarea value={form.observatii} onChange={e => setField("observatii", e.target.value)}
                           placeholder="Orice informații suplimentare..." rows={3}
-                          className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] focus:ring-2 focus:ring-[#1877F2]/20 resize-none text-[#111318] placeholder:text-[#9CA3AF]" />
+                          className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] focus:ring-2 focus:ring-[#1877F2]/20 resize-none text-[#111318] placeholder:text-[#6B7280]" />
                       </div>
                     </div>
                     <div className="flex gap-3">
@@ -420,7 +420,7 @@ export function BookingMockup() {
                       <p className="text-xs text-[#6B7280]"><span className="font-medium text-[#374151]">Ora:</span> {form.slot}</p>
                       <p className="text-xs text-[#6B7280]"><span className="font-medium text-[#374151]">Vehicul:</span> {form.nrInmatriculare}</p>
                     </div>
-                    <p className="text-xs text-[#9CA3AF]">Vei fi contactat dacă intervin modificări. Te așteptăm!</p>
+                    <p className="text-xs text-[#6B7280]">Vei fi contactat dacă intervin modificări. Te așteptăm!</p>
                     <button onClick={resetDemo} className="text-xs text-[#1877F2] hover:underline flex items-center gap-1">
                       <RotateCcw className="h-3 w-3" />Reincepe demo
                     </button>
@@ -432,7 +432,7 @@ export function BookingMockup() {
 
             {/* ── SERVICII ──────────────────────────────────────── */}
             <div>
-              <p className="text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-widest mb-2 px-1">Servicii și prețuri</p>
+              <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-widest mb-2 px-1">Servicii și prețuri</p>
               <div className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
                 {SERVICII.map((s, i) => (
                   <div key={s.nume} className={cn("flex items-center justify-between px-4 py-3", i !== SERVICII.length - 1 && "border-b border-[#F3F4F6]")}>
@@ -442,7 +442,7 @@ export function BookingMockup() {
                       </div>
                       <div>
                         <p className="text-xs font-semibold text-[#111318]">{s.nume}</p>
-                        <p className="text-[10px] text-[#9CA3AF]">{s.durata}</p>
+                        <p className="text-[10px] text-[#6B7280]">{s.durata}</p>
                       </div>
                     </div>
                     <span className="text-sm font-bold text-[#1877F2]">{s.pret}</span>
@@ -453,11 +453,11 @@ export function BookingMockup() {
 
             {/* ── GALERIE ───────────────────────────────────────── */}
             <div>
-              <p className="text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-widest mb-2 px-1">Galerie foto</p>
+              <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-widest mb-2 px-1">Galerie foto</p>
               <div className="grid grid-cols-3 gap-2">
                 {GALERIE_BG.map((bg, i) => (
                   <div key={i} className={cn("rounded-xl aspect-square flex items-center justify-center border border-[#E5E7EB]", bg)}>
-                    <ImageIcon className="h-5 w-5 text-[#9CA3AF]" />
+                    <ImageIcon className="h-5 w-5 text-[#6B7280]" />
                   </div>
                 ))}
               </div>
@@ -465,7 +465,7 @@ export function BookingMockup() {
 
             {/* ── LOCATIE ───────────────────────────────────────── */}
             <div>
-              <p className="text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-widest mb-2 px-1">Locație</p>
+              <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-widest mb-2 px-1">Locație</p>
               <div className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
                 {/* Fake map */}
                 <div className="h-32 bg-[#F1F5F9] flex items-center justify-center relative">
@@ -491,7 +491,7 @@ export function BookingMockup() {
                       {PROGRAM_DISPLAY.map(p => (
                         <p key={p.zi} className="text-xs">
                           <span className="text-[#374151]">{p.zi}: </span>
-                          <span className={p.inchis ? "text-[#9CA3AF]" : "font-medium text-[#111318]"}>{p.ore}</span>
+                          <span className={p.inchis ? "text-[#6B7280]" : "font-medium text-[#111318]"}>{p.ore}</span>
                         </p>
                       ))}
                     </div>
@@ -505,14 +505,14 @@ export function BookingMockup() {
 
             {/* ── CONTACT ───────────────────────────────────────── */}
             <div>
-              <p className="text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-widest mb-2 px-1">Contact</p>
+              <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-widest mb-2 px-1">Contact</p>
               <div className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
                 <a href={`tel:${STATIE.telefon}`} className="flex items-center gap-3 px-4 py-3 border-b border-[#F3F4F6] hover:bg-[#F9FAFB] transition-colors">
                   <div className="h-8 w-8 rounded-lg bg-[#EFF6FF] flex items-center justify-center shrink-0">
                     <Phone className="h-4 w-4 text-[#1877F2]" />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#9CA3AF]">Telefon</p>
+                    <p className="text-[10px] text-[#6B7280]">Telefon</p>
                     <p className="text-xs font-semibold text-[#1877F2]">{STATIE.telefon}</p>
                   </div>
                 </a>
@@ -521,14 +521,14 @@ export function BookingMockup() {
                     <Mail className="h-4 w-4 text-[#1877F2]" />
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#9CA3AF]">Email</p>
+                    <p className="text-[10px] text-[#6B7280]">Email</p>
                     <p className="text-xs font-semibold text-[#1877F2]">{STATIE.email}</p>
                   </div>
                 </a>
               </div>
             </div>
 
-            <p className="text-center text-[11px] text-[#9CA3AF] pb-2">
+            <p className="text-center text-[11px] text-[#6B7280] pb-2">
               Powered by <span className="font-semibold">VELOS.RO</span>
             </p>
 
@@ -573,8 +573,8 @@ function Field({ label, value, onChange, placeholder, type = "text", hint }: {
     <div>
       <label className="block text-xs font-medium text-[#374151] mb-1.5">{label}</label>
       <input type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-        className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] focus:ring-2 focus:ring-[#1877F2]/20 text-[#111318] placeholder:text-[#9CA3AF]" />
-      {hint && <p className="text-[11px] text-[#9CA3AF] mt-1">{hint}</p>}
+        className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] focus:ring-2 focus:ring-[#1877F2]/20 text-[#111318] placeholder:text-[#6B7280]" />
+      {hint && <p className="text-[11px] text-[#6B7280] mt-1">{hint}</p>}
     </div>
   );
 }

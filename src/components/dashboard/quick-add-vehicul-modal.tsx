@@ -93,10 +93,10 @@ export function QuickAddVehiculModal({ statieId, prefillPlate = "", onClose, onS
               </div>
               <div>
                 <p className="text-sm font-semibold text-[#111318]">Adăugare rapidă vehicul</p>
-                <p className="text-xs text-[#9CA3AF]">Câmpuri esențiale — detalii mai târziu</p>
+                <p className="text-xs text-[#6B7280]">Câmpuri esențiale — detalii mai târziu</p>
               </div>
             </div>
-            <button type="button" onClick={onClose} className="text-[#9CA3AF] hover:text-[#374151] transition-colors">
+            <button type="button" onClick={onClose} className="text-[#6B7280] hover:text-[#374151] transition-colors">
               <X className="h-4 w-4" />
             </button>
           </div>

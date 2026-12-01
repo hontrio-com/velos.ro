@@ -111,7 +111,7 @@ export function RemindereStats({ statieId }: RemindereStatsProps) {
               Cumpără SMS-uri
             </button>
           ) : (
-            <p className="mt-2 text-[10px] text-[#9CA3AF] leading-tight">
+            <p className="mt-2 text-[10px] text-[#6B7280] leading-tight">
               {sms.subscriptionStatus === "trial" ? "Trialul nu include SMS-uri" : "Planul nu include SMS-uri"}
             </p>
           )}
@@ -127,7 +127,7 @@ export function RemindereStats({ statieId }: RemindereStatsProps) {
               {quota ? (
                 <p className="text-xl font-bold text-[#111318] leading-tight">
                   {quota.trimise}
-                  <span className="text-sm font-normal text-[#9CA3AF]">
+                  <span className="text-sm font-normal text-[#6B7280]">
                     /{quota.limita === 9999 ? "∞" : quota.limita}
                   </span>
                 </p>

@@ -29,7 +29,7 @@ const STATUS_CONFIG = {
   curand:  { label: "Expiră curând", icon: Clock,  className: "bg-amber-100 text-amber-700",  bar: "#F59E0B" },
   urgent:  { label: "Urgent!", icon: AlertTriangle, className: "bg-orange-100 text-orange-700", bar: "#EA580C" },
   expirat: { label: "Expirat", icon: XCircle,      className: "bg-red-100 text-red-700",       bar: "#DC2626" },
-  lipsa:   { label: "Lipsă", icon: Info,           className: "bg-[#F7F8FA] text-[#9CA3AF]",  bar: "#E5E7EB" },
+  lipsa:   { label: "Lipsă", icon: Info,           className: "bg-[#F7F8FA] text-[#6B7280]",  bar: "#E5E7EB" },
 };
 
 function ExpiryCard({ label, date, tip }: ExpiryItem) {
@@ -85,7 +85,7 @@ function ExpiryCard({ label, date, tip }: ExpiryItem) {
           </div>
         </>
       ) : (
-        <p className="text-xs text-[#9CA3AF]">Dată necompletată — editează profilul vehiculului</p>
+        <p className="text-xs text-[#6B7280]">Dată necompletată — editează profilul vehiculului</p>
       )}
     </div>
   );
@@ -138,13 +138,13 @@ export function VehiculTabExpirari({ vehicul }: Props) {
         ].map(({ label, count, color, bg }) => (
           <div key={label} className="bg-white border border-[#E5E7EB] rounded-xl p-3 text-center">
             <p className="text-2xl font-bold" style={{ color }}>{count}</p>
-            <p className="text-[11px] text-[#9CA3AF] mt-0.5">{label}</p>
+            <p className="text-[11px] text-[#6B7280] mt-0.5">{label}</p>
           </div>
         ))}
       </div>
 
       {/* Legends */}
-      <div className="flex items-center gap-3 text-[11px] text-[#9CA3AF]">
+      <div className="flex items-center gap-3 text-[11px] text-[#6B7280]">
         {[
           { color: "#1877F2", label: "Documente legale" },
           { color: "#7C3AED", label: "Tehnice" },
@@ -166,7 +166,7 @@ export function VehiculTabExpirari({ vehicul }: Props) {
 
       {/* Hint */}
       <div className="bg-white border border-[#E5E7EB] rounded-xl px-4 py-3 flex items-start gap-2">
-        <Info className="h-3.5 w-3.5 text-[#9CA3AF] mt-0.5 shrink-0" />
+        <Info className="h-3.5 w-3.5 text-[#6B7280] mt-0.5 shrink-0" />
         <p className="text-xs text-[#6B7280]">
           Datele de expirare se setează din tabul <strong>Profil</strong>. Remindere automate se configurează din modulul <strong>Remindere</strong>.
         </p>

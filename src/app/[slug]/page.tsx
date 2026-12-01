@@ -9,6 +9,7 @@ import {
   CheckCircle2, Layers, Star, Images,
 } from "lucide-react";
 import { SmartBookingWizard } from "@/components/smart-page/smart-booking-wizard";
+import { accentAccesibil } from "@/lib/contrast";
 import { SmartChatbot } from "@/components/smart-page/smart-chatbot";
 import { SmartGallery } from "@/components/smart-page/smart-gallery";
 import { SmartPageTracker } from "@/components/smart-page/smart-page-tracker";
@@ -150,7 +151,9 @@ export default async function SmartPage({ params }: Props) {
     );
   }
 
-  const accent = smartPage?.culoare_primara ?? "#1877F2";
+  // Culoarea stației, închisă doar cât e nevoie pentru contrast AA cu textul alb al
+  // butoanelor (o stație folosea un verde cu 3,3:1); o culoare invalidă = cea implicită.
+  const accent = accentAccesibil(smartPage?.culoare_primara);
   const tagline = smartPage?.tagline ?? "Programare ITP online, rapidă și ușoară";
   const whatsappNr = smartPage?.whatsapp_nr;
   const servicii = (smartPage?.servicii ?? []) as SmartPageData["servicii"];
@@ -317,7 +320,7 @@ export default async function SmartPage({ params }: Props) {
                     <p className="text-xs text-[#6B7280] mt-0.5">{s.descriere}</p>
                   )}
                   {s.durata && (
-                    <p className="text-xs text-[#9CA3AF] mt-1 flex items-center gap-1">
+                    <p className="text-xs text-[#6B7280] mt-1 flex items-center gap-1">
                       <Clock className="h-3 w-3" />~{s.durata} min
                     </p>
                   )}
@@ -463,7 +466,7 @@ export default async function SmartPage({ params }: Props) {
               <div className="min-w-0">
                 <p className="text-sm font-bold text-[#111318] truncate">{statie.nume}</p>
                 {locationShort && (
-                  <p className="text-[11px] text-[#9CA3AF] truncate hidden sm:block">{locationShort}</p>
+                  <p className="text-[11px] text-[#6B7280] truncate hidden sm:block">{locationShort}</p>
                 )}
               </div>
             </div>
@@ -581,10 +584,10 @@ export default async function SmartPage({ params }: Props) {
               )}
               <div>
                 <p className="text-sm font-semibold text-[#111318]">{statie.nume}</p>
-                {locationShort && <p className="text-xs text-[#9CA3AF]">{locationShort}</p>}
+                {locationShort && <p className="text-xs text-[#6B7280]">{locationShort}</p>}
               </div>
             </div>
-            <p className="text-xs text-[#9CA3AF]">
+            <p className="text-xs text-[#6B7280]">
               Powered by{" "}
               <Link href="/" className="font-semibold hover:text-[#374151] transition-colors">
                 VELOS.RO

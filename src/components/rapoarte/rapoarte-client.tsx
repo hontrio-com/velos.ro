@@ -169,7 +169,7 @@ export function RapoarteClient({
       {/* Header row */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs text-[#9CA3AF]">
+          <p className="text-xs text-[#6B7280]">
             {format(parseISO(from), "d MMM yyyy", { locale: ro })} —{" "}
             {format(parseISO(to), "d MMM yyyy", { locale: ro })} · {days} zile · {statieNume}
           </p>

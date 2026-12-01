@@ -372,7 +372,7 @@ export async function getRaportProgramariAction(
   const STATUS_CONFIG = [
     { status: "finalizat", label: "Finalizat", color: "#16A34A" },
     { status: "in_lucru", label: "În lucru", color: "#1877F2" },
-    { status: "programat", label: "Programat", color: "#9CA3AF" },
+    { status: "programat", label: "Programat", color: "#6B7280" },
     { status: "neprezent", label: "Neprezent", color: "#EA580C" },
     { status: "anulat", label: "Anulat", color: "#DC2626" },
   ];

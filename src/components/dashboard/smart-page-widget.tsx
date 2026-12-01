@@ -36,7 +36,7 @@ export function SmartPageWidget({ slug, totalToday, total7d, total30d, byDay7 }:
           </div>
           <div>
             <p className="text-sm font-semibold text-[#111318]">Smart Page</p>
-            <p className="text-[11px] text-[#9CA3AF]">velos.ro/{slug}</p>
+            <p className="text-[11px] text-[#6B7280]">velos.ro/{slug}</p>
           </div>
         </div>
         <Link
@@ -57,7 +57,7 @@ export function SmartPageWidget({ slug, totalToday, total7d, total30d, byDay7 }:
         ].map(({ label, value }) => (
           <div key={label} className="bg-[#F7F8FA] rounded-lg px-3 py-2.5 text-center">
             <p className="text-lg font-bold text-[#111318] leading-none">{value.toLocaleString("ro-RO")}</p>
-            <p className="text-[10px] text-[#9CA3AF] mt-0.5">{label}</p>
+            <p className="text-[10px] text-[#6B7280] mt-0.5">{label}</p>
           </div>
         ))}
       </div>
@@ -65,7 +65,7 @@ export function SmartPageWidget({ slug, totalToday, total7d, total30d, byDay7 }:
       {/* Sparkline */}
       {total7d > 0 ? (
         <div>
-          <p className="text-[10px] text-[#9CA3AF] mb-1.5 flex items-center gap-1">
+          <p className="text-[10px] text-[#6B7280] mb-1.5 flex items-center gap-1">
             <TrendingUp className="h-3 w-3" />
             Ultimele 7 zile
           </p>
@@ -84,7 +84,7 @@ export function SmartPageWidget({ slug, totalToday, total7d, total30d, byDay7 }:
           </ResponsiveContainer>
         </div>
       ) : (
-        <p className="text-xs text-[#9CA3AF] text-center py-2">
+        <p className="text-xs text-[#6B7280] text-center py-2">
           Nicio vizualizare în ultimele 7 zile
         </p>
       )}

@@ -61,7 +61,7 @@ export function ClientTabDetalii({ client }: ClientTabDetaliiProps) {
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="bg-white border border-[#E5E7EB] rounded-xl p-5 space-y-5">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
           Informații principale
         </p>
 
@@ -124,7 +124,7 @@ export function ClientTabDetalii({ client }: ClientTabDetaliiProps) {
         <div className="flex items-center justify-between rounded-xl border border-[#E5E7EB] px-4 py-3">
           <div>
             <p className="text-sm font-medium text-[#111318]">Remindere SMS</p>
-            <p className="text-xs text-[#9CA3AF] mt-0.5">
+            <p className="text-xs text-[#6B7280] mt-0.5">
               Notificări automate pentru ITP
             </p>
           </div>
@@ -138,7 +138,7 @@ export function ClientTabDetalii({ client }: ClientTabDetaliiProps) {
         </div>
 
         <div className="flex items-center justify-between pt-1">
-          <p className="text-xs text-[#9CA3AF]">
+          <p className="text-xs text-[#6B7280]">
             Client din{" "}
             {new Date(client.created_at).toLocaleDateString("ro-RO", {
               day: "numeric",

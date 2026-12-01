@@ -63,14 +63,14 @@ export function ProfilForm({ initialData }: ProfilFormProps) {
             Email
           </Label>
           <div className="relative">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
             <Input
               value={initialData.email}
               disabled
-              className="pl-9 bg-white text-[#9CA3AF]"
+              className="pl-9 bg-white text-[#6B7280]"
             />
           </div>
-          <p className="text-xs text-[#9CA3AF]">Emailul nu poate fi modificat</p>
+          <p className="text-xs text-[#6B7280]">Emailul nu poate fi modificat</p>
         </div>
 
         {/* Full name */}
@@ -79,7 +79,7 @@ export function ProfilForm({ initialData }: ProfilFormProps) {
             Nume complet
           </Label>
           <div className="relative">
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
             <Input
               id="full_name"
               {...register("full_name")}
@@ -98,7 +98,7 @@ export function ProfilForm({ initialData }: ProfilFormProps) {
             Număr de telefon
           </Label>
           <div className="relative">
-            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
             <Input
               id="phone"
               {...register("phone")}

@@ -241,7 +241,7 @@ export function AbonamentClient({
       )}
       {smsAchizitieNeconfirmata === "in_asteptare" && (
         <div className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-4 py-3 flex items-center gap-3">
-          <Clock className="h-5 w-5 text-[#D97706] shrink-0" />
+          <Clock className="h-5 w-5 text-[#B45309] shrink-0" />
           <p className="text-sm text-[#92400E]">
             Plata este în curs de procesare. Creditul SMS apare automat în cont după confirmarea plății (la plata prin debit direct poate dura câteva zile lucrătoare).
           </p>
@@ -249,7 +249,7 @@ export function AbonamentClient({
       )}
       {smsAchizitieNeconfirmata === "neconfirmata" && (
         <div className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-4 py-3 flex items-center gap-3">
-          <AlertTriangle className="h-5 w-5 text-[#D97706] shrink-0" />
+          <AlertTriangle className="h-5 w-5 text-[#B45309] shrink-0" />
           <p className="text-sm text-[#92400E]">
             Nu am putut confirma încă plata. Dacă ai plătit, creditul SMS apare automat în cont în câteva minute.
           </p>
@@ -257,7 +257,7 @@ export function AbonamentClient({
       )}
       {abonamentNeconfirmat === "in_asteptare" && (
         <div className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-4 py-3 flex items-center gap-3">
-          <Clock className="h-5 w-5 text-[#D97706] shrink-0" />
+          <Clock className="h-5 w-5 text-[#B45309] shrink-0" />
           <p className="text-sm text-[#92400E]">
             Plata este în curs de confirmare. Abonamentul se activează automat imediat ce banca o confirmă.
           </p>
@@ -265,7 +265,7 @@ export function AbonamentClient({
       )}
       {abonamentNeconfirmat === "neconfirmat" && (
         <div className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-4 py-3 flex items-center gap-3">
-          <AlertTriangle className="h-5 w-5 text-[#D97706] shrink-0" />
+          <AlertTriangle className="h-5 w-5 text-[#B45309] shrink-0" />
           <p className="text-sm text-[#92400E]">
             Nu am putut confirma încă plata. Dacă ai plătit, abonamentul se activează automat în câteva
             minute — reîncarcă pagina sau scrie-ne la support@velos.ro.
@@ -274,7 +274,7 @@ export function AbonamentClient({
       )}
       {wasCanceled && (
         <div className="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] px-4 py-3 flex items-center gap-3">
-          <AlertTriangle className="h-5 w-5 text-[#EA580C] shrink-0" />
+          <AlertTriangle className="h-5 w-5 text-[#C2410C] shrink-0" />
           <p className="text-sm text-[#92400E]">Plata a fost anulata. Poti alege un plan oricand.</p>
         </div>
       )}
@@ -382,9 +382,9 @@ export function AbonamentClient({
 
       {/* Billing toggle */}
       <div className="flex items-center gap-3">
-        <span className={cn("text-sm font-medium", !yearly ? "text-[#111318]" : "text-[#9CA3AF]")}>Lunar</span>
+        <span className={cn("text-sm font-medium", !yearly ? "text-[#111318]" : "text-[#6B7280]")}>Lunar</span>
         <Switch checked={yearly} onCheckedChange={setYearly} />
-        <span className={cn("text-sm font-medium", yearly ? "text-[#111318]" : "text-[#9CA3AF]")}>Anual</span>
+        <span className={cn("text-sm font-medium", yearly ? "text-[#111318]" : "text-[#6B7280]")}>Anual</span>
         {yearly && (
           <Badge variant="secondary" className="text-[#059669] bg-[#059669]/10 border-0 text-xs">
             {trialNou ? "Economisești ~20%" : "2 luni gratuit"}
@@ -430,16 +430,16 @@ export function AbonamentClient({
 
                 <div>
                   <h3 className="text-base font-bold text-[#111318] mb-1">{plan.name}</h3>
-                  <p className="text-xs text-[#9CA3AF] leading-relaxed">{plan.description}</p>
+                  <p className="text-xs text-[#6B7280] leading-relaxed">{plan.description}</p>
                 </div>
 
                 <div>
                   <div className="flex items-end gap-1">
                     <span className="text-3xl font-bold text-[#111318]">{price} lei</span>
-                    <span className="text-sm text-[#9CA3AF] mb-1">/luna</span>
+                    <span className="text-sm text-[#6B7280] mb-1">/luna</span>
                   </div>
                   {yearly && plan.price.monthly > 0 && (
-                    <p className="text-xs text-[#9CA3AF] mt-0.5 line-through">{plan.price.monthly} lei/luna</p>
+                    <p className="text-xs text-[#6B7280] mt-0.5 line-through">{plan.price.monthly} lei/luna</p>
                   )}
                 </div>
 
@@ -466,7 +466,7 @@ export function AbonamentClient({
         })}
       </div>
 
-      <p className="text-sm text-[#9CA3AF]">
+      <p className="text-sm text-[#6B7280]">
         Prețurile abonamentelor sunt în lei și sunt finale: furnizorul nu este plătitor de TVA.
         Creditul SMS se plătește în euro. Factura se emite automat la fiecare plată. Poți anula oricând.
       </p>
@@ -510,7 +510,7 @@ export function AbonamentClient({
           </p>
         </div>
         {facturi.length === 0 ? (
-          <p className="px-5 py-6 text-sm text-[#9CA3AF]">Nu ai încă nicio factură.</p>
+          <p className="px-5 py-6 text-sm text-[#6B7280]">Nu ai încă nicio factură.</p>
         ) : (
           <ul className="divide-y divide-[#F3F4F6]">
             {facturi.map((f) => (
@@ -543,7 +543,7 @@ export function AbonamentClient({
                     Așteaptă datele firmei
                   </a>
                 ) : (
-                  <span className="text-xs text-[#9CA3AF] whitespace-nowrap">Se emite…</span>
+                  <span className="text-xs text-[#6B7280] whitespace-nowrap">Se emite…</span>
                 )}
               </li>
             ))}

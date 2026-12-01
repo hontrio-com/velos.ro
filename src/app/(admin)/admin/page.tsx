@@ -33,7 +33,7 @@ function StatCard({
         </div>
       </div>
       <p className="text-2xl font-bold text-[#111318]">{value}</p>
-      {subtitle && <p className="text-xs text-[#9CA3AF] mt-0.5">{subtitle}</p>}
+      {subtitle && <p className="text-xs text-[#6B7280] mt-0.5">{subtitle}</p>}
     </div>
   );
   return href ? <Link href={href}>{inner}</Link> : inner;
@@ -191,7 +191,7 @@ export default async function AdminOverviewPage() {
                   {PLAN_LABELS[plan]}
                 </p>
                 <p className="text-2xl font-bold text-[#111318] mt-1">{count}</p>
-                <p className="text-xs text-[#9CA3AF]">{pct}% din total</p>
+                <p className="text-xs text-[#6B7280]">{pct}% din total</p>
               </div>
             );
           })}
@@ -216,7 +216,7 @@ export default async function AdminOverviewPage() {
               <div key={u.id} className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6] last:border-0">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-[#111318] truncate">{u.full_name || u.email}</p>
-                  <p className="text-xs text-[#9CA3AF] truncate">{u.email}</p>
+                  <p className="text-xs text-[#6B7280] truncate">{u.email}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 ml-2">
                   <span
@@ -225,7 +225,7 @@ export default async function AdminOverviewPage() {
                   >
                     {PLAN_LABELS[u.plan]}
                   </span>
-                  <span className="text-[10px] text-[#9CA3AF]">
+                  <span className="text-[10px] text-[#6B7280]">
                     {format(new Date(u.created_at), "d MMM", { locale: ro })}
                   </span>
                 </div>
@@ -247,7 +247,7 @@ export default async function AdminOverviewPage() {
           </div>
           <div className="space-y-2">
             {recentPayments?.length === 0 && (
-              <p className="text-sm text-[#9CA3AF] text-center py-4">Nicio plată încă</p>
+              <p className="text-sm text-[#6B7280] text-center py-4">Nicio plată încă</p>
             )}
             {recentPayments?.map((p) => {
               const profile = Array.isArray(p.profiles) ? p.profiles[0] : p.profiles;
@@ -257,11 +257,11 @@ export default async function AdminOverviewPage() {
                     <p className="text-sm font-medium text-[#111318] truncate">
                       {profile?.full_name || profile?.email || "—"}
                     </p>
-                    <p className="text-xs text-[#9CA3AF]">{p.cantitate} SMS-uri</p>
+                    <p className="text-xs text-[#6B7280]">{p.cantitate} SMS-uri</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0 ml-2">
                     <span className="text-sm font-bold text-[#059669]">€{Number(p.pret_total).toFixed(2)}</span>
-                    <span className="text-[10px] text-[#9CA3AF]">
+                    <span className="text-[10px] text-[#6B7280]">
                       {format(new Date(p.created_at ?? 0), "d MMM", { locale: ro })}
                     </span>
                   </div>

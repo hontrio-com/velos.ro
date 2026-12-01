@@ -112,7 +112,7 @@ export function GraficLunar({ data, lunaLabel }: GraficLunarProps) {
             />
             <XAxis
               dataKey="zi"
-              tick={{ fontSize: 11, fill: "#9CA3AF" }}
+              tick={{ fontSize: 11, fill: "#6B7280" }}
               axisLine={false}
               tickLine={false}
               interval={4}

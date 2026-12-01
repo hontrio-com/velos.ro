@@ -125,7 +125,7 @@ export async function ContSmsoCard() {
           <p className="text-lg font-bold text-[#111318]">
             {sender?.pricePerMessage != null ? sender.pricePerMessage.toLocaleString("ro-RO") : "—"}
           </p>
-          {sender && <p className="text-[10px] text-[#9CA3AF]">sender {sender.name} (id {sender.id})</p>}
+          {sender && <p className="text-[10px] text-[#6B7280]">sender {sender.name} (id {sender.id})</p>}
         </div>
         <div>
           <p className="text-[11px] text-[#6B7280]">Ultimul SMS trimis cu succes</p>
@@ -133,7 +133,7 @@ export async function ContSmsoCard() {
             {ultimul?.created_at ? dataOra(ultimul.created_at) : "niciunul"}
           </p>
           {zileDeLaUltimul != null && zileDeLaUltimul > 0 && (
-            <p className="text-[10px] text-[#9CA3AF]">acum {zileDeLaUltimul} zile</p>
+            <p className="text-[10px] text-[#6B7280]">acum {zileDeLaUltimul} zile</p>
           )}
         </div>
         <div>
@@ -141,7 +141,7 @@ export async function ContSmsoCard() {
           <p className="text-sm font-semibold text-[#111318]">
             {luniaAceasta.mesaje.toLocaleString("ro-RO")} mesaje · {luniaAceasta.segmente.toLocaleString("ro-RO")} segmente
           </p>
-          <p className="text-[10px] text-[#9CA3AF]">SMSO facturează pe segment</p>
+          <p className="text-[10px] text-[#6B7280]">SMSO facturează pe segment</p>
         </div>
       </div>
 
@@ -168,7 +168,7 @@ export async function ContSmsoCard() {
       )}
 
       {cont.eroare && <p className="text-[10px] text-red-600">Nu am putut citi contul SMSO: {cont.eroare}</p>}
-      <p className="text-[10px] text-[#9CA3AF]">
+      <p className="text-[10px] text-[#6B7280]">
         Creditul și prețul sunt afișate exact cum le raportează SMSO (unitatea nu e documentată în API).
       </p>
     </div>

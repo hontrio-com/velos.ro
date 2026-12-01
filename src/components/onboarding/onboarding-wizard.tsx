@@ -106,7 +106,7 @@ export function OnboardingWizard({
           className="h-8 w-auto object-contain"
           priority
         />
-        <span className="text-xs text-[#9CA3AF]">{userEmail}</span>
+        <span className="text-xs text-[#6B7280]">{userEmail}</span>
       </div>
 
       {/* Progress */}
@@ -122,7 +122,7 @@ export function OnboardingWizard({
                       ? "bg-[#1877F2] text-white"
                       : i === step
                       ? "bg-[#1877F2] text-white ring-4 ring-[#BFDBFE]"
-                      : "bg-white border border-[#E5E7EB] text-[#9CA3AF]"
+                      : "bg-white border border-[#E5E7EB] text-[#6B7280]"
                   )}
                 >
                   {i < step ? <Check className="h-3.5 w-3.5" /> : i + 1}
@@ -130,7 +130,7 @@ export function OnboardingWizard({
                 <span
                   className={cn(
                     "text-xs font-medium hidden sm:block",
-                    i <= step ? "text-[#111318]" : "text-[#9CA3AF]"
+                    i <= step ? "text-[#111318]" : "text-[#6B7280]"
                   )}
                 >
                   {label}
@@ -177,7 +177,7 @@ export function OnboardingWizard({
                       <div key={f.label} className="bg-[#F7F8FA] rounded-xl p-3 text-center flex flex-col items-center gap-1">
                         <div className="w-9 h-9 rounded-lg bg-[#EFF6FF] flex items-center justify-center mb-0.5">{f.icon}</div>
                         <div className="text-xs font-semibold text-[#111318]">{f.label}</div>
-                        <div className="text-xs text-[#9CA3AF]">{f.desc}</div>
+                        <div className="text-xs text-[#6B7280]">{f.desc}</div>
                       </div>
                     ))}
                   </div>
@@ -299,7 +299,7 @@ export function OnboardingWizard({
                   <div className="flex items-center gap-3 mb-6">
                     <Label
                       htmlFor="cycle-switch"
-                      className={cn("text-sm font-medium cursor-pointer", cycle === "monthly" ? "text-[#111318]" : "text-[#9CA3AF]")}
+                      className={cn("text-sm font-medium cursor-pointer", cycle === "monthly" ? "text-[#111318]" : "text-[#6B7280]")}
                     >
                       Lunar
                     </Label>
@@ -310,7 +310,7 @@ export function OnboardingWizard({
                     />
                     <Label
                       htmlFor="cycle-switch"
-                      className={cn("text-sm font-medium cursor-pointer", cycle === "yearly" ? "text-[#111318]" : "text-[#9CA3AF]")}
+                      className={cn("text-sm font-medium cursor-pointer", cycle === "yearly" ? "text-[#111318]" : "text-[#6B7280]")}
                     >
                       Anual
                     </Label>
@@ -355,7 +355,7 @@ export function OnboardingWizard({
                           </div>
                           <div className="mb-3">
                             <span className="text-2xl font-bold text-[#111318]">{price}</span>
-                            <span className="text-xs text-[#9CA3AF] ml-1">RON/lună</span>
+                            <span className="text-xs text-[#6B7280] ml-1">RON/lună</span>
                           </div>
                           <ul className="space-y-1.5">
                             {PLAN_FEATURES[planId].map((f) => (
@@ -393,7 +393,7 @@ export function OnboardingWizard({
                         <div className="font-semibold text-[#111318]">
                           {trialFaraSms ? `Testează gratuit ${zileText(trialZile ?? 30)}` : "Testeaza gratuit - 15 zile"}
                         </div>
-                        <div className="text-xs text-[#9CA3AF]">
+                        <div className="text-xs text-[#6B7280]">
                           {trialFaraSms ? "Toate funcțiile, fără card · SMS-urile se cumpără separat" : "Toate functiile Pro, fara card"}
                         </div>
                       </div>

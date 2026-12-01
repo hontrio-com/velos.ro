@@ -100,7 +100,7 @@ export default async function SmartPageDashboard() {
                           )}
                         </div>
                         {location && <p className="text-xs text-[#6B7280]">{location}</p>}
-                        <p className="text-xs text-[#9CA3AF] font-mono mt-0.5">velos.ro/{statie.slug}</p>
+                        <p className="text-xs text-[#6B7280] font-mono mt-0.5">velos.ro/{statie.slug}</p>
                       </div>
                     </div>
 

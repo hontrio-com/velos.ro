@@ -36,7 +36,7 @@ const STATUS_CONFIG = {
   in_lucru:   { label: "În lucru",   color: "#F59E0B" },
   finalizat:  { label: "Finalizat",  color: "#16A34A" },
   anulat:     { label: "Anulat",     color: "#DC2626" },
-  neprezent:  { label: "Neprezent",  color: "#9CA3AF" },
+  neprezent:  { label: "Neprezent",  color: "#6B7280" },
 };
 
 const ITP_CONFIG = {
@@ -209,11 +209,11 @@ export function VehiculTabIstoric({ vehiculId, statieId, nrInmatriculare, userSt
     return (
       <div className="bg-white border border-[#E5E7EB] rounded-xl py-16 flex flex-col items-center text-center gap-3">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F7F8FA]">
-          <History className="h-6 w-6 text-[#9CA3AF]" />
+          <History className="h-6 w-6 text-[#6B7280]" />
         </div>
         <div>
           <p className="text-sm font-semibold text-[#111318]">Niciun eveniment înregistrat</p>
-          <p className="text-xs text-[#9CA3AF] mt-1">
+          <p className="text-xs text-[#6B7280] mt-1">
             Programările, rezultatele ITP și documentele vor apărea aici cronologic.
           </p>
         </div>
@@ -235,11 +235,11 @@ export function VehiculTabIstoric({ vehiculId, statieId, nrInmatriculare, userSt
         <div key={monthKey}>
           {/* Month header */}
           <div className="flex items-center gap-3 mb-3">
-            <p className="text-xs font-semibold text-[#9CA3AF] uppercase tracking-wider">
+            <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
               {format(parseISO(monthKey + "-01"), "MMMM yyyy", { locale: ro })}
             </p>
             <div className="flex-1 h-px bg-[#F7F8FA]" />
-            <span className="text-xs text-[#9CA3AF]">{evs.length}</span>
+            <span className="text-xs text-[#6B7280]">{evs.length}</span>
           </div>
 
           {/* Events */}
@@ -283,7 +283,7 @@ export function VehiculTabIstoric({ vehiculId, statieId, nrInmatriculare, userSt
                             {ev.badge}
                           </span>
                         )}
-                        <span className="text-[11px] text-[#9CA3AF]">
+                        <span className="text-[11px] text-[#6B7280]">
                           {format(parseISO(ev.date + "T12:00:00"), "d MMM", { locale: ro })}
                         </span>
                       </div>

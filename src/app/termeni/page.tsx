@@ -250,7 +250,7 @@ export default function TermeniPage() {
                   <tr className="border-b border-[#F3F4F6]">
                     <td className="px-4 py-3 font-medium text-[#111318]">Trial</td>
                     <td className="px-4 py-3 text-[#059669] font-semibold">Gratuit, 30 de zile*</td>
-                    <td className="px-4 py-3 text-[#9CA3AF]">—</td>
+                    <td className="px-4 py-3 text-[#6B7280]">—</td>
                     <td className="px-4 py-3">Fără SMS incluse*</td>
                     <td className="px-4 py-3">1 stație</td>
                   </tr>

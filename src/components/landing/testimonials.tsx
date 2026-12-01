@@ -87,7 +87,7 @@ export default function LandingTestimonials() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-[#111318]">{t.name}</p>
-                    <p className="text-xs text-[#9CA3AF]">
+                    <p className="text-xs text-[#6B7280]">
                       {t.role}, {t.company} &middot; {t.city}
                     </p>
                   </div>

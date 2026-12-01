@@ -92,13 +92,13 @@ export function Header({ userEmail, userName, onMenuToggle, role = "owner", stat
             onClick={() => setSearchOpen(true)}
             className={cn(
               "hidden sm:flex items-center gap-2 h-[34px] w-[280px] px-3 rounded-lg",
-              "border border-[#E5E7EB] bg-[#F9FAFB] text-[#9CA3AF] text-[13px]",
+              "border border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280] text-[13px]",
               "hover:border-[#D1D5DB] transition-colors"
             )}
           >
             <Search className="h-3.5 w-3.5 shrink-0" />
             <span className="flex-1 text-left">Caută client, vehicul...</span>
-            <span className="flex items-center justify-center px-1.5 py-0.5 rounded bg-[#F7F8FA] text-[#9CA3AF] text-[11px] font-mono leading-none">
+            <span className="flex items-center justify-center px-1.5 py-0.5 rounded bg-[#F7F8FA] text-[#6B7280] text-[11px] font-mono leading-none">
               ⌘K
             </span>
           </button>
@@ -134,7 +134,7 @@ export function Header({ userEmail, userName, onMenuToggle, role = "owner", stat
               <span className="text-sm font-medium text-[#374151] hidden md:block max-w-[120px] truncate">
                 {displayName}
               </span>
-              <ChevronDown className="h-3 w-3 text-[#9CA3AF] hidden md:block" />
+              <ChevronDown className="h-3 w-3 text-[#6B7280] hidden md:block" />
             </DropdownMenuTrigger>
 
             <DropdownMenuContent align="end" className="w-56 p-1">
@@ -145,7 +145,7 @@ export function Header({ userEmail, userName, onMenuToggle, role = "owner", stat
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-[#111318] truncate">{userName || displayName}</p>
-                  <p className="text-xs text-[#9CA3AF] truncate">{userEmail}</p>
+                  <p className="text-xs text-[#6B7280] truncate">{userEmail}</p>
                 </div>
               </div>
 

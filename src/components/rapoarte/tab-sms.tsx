@@ -74,12 +74,12 @@ function QuotaCard({ luna, trimise, limita }: { luna: string; trimise: number; l
     <div className="bg-white border border-[#E5E7EB] rounded-xl p-3">
       <p className="text-xs font-medium text-[#111318] mb-1 capitalize">{monthLabel}</p>
       <p className="text-sm font-bold text-[#111318]">
-        {trimise}<span className="text-xs font-normal text-[#9CA3AF]"> / {limita === 9999 ? "∞" : limita}</span>
+        {trimise}<span className="text-xs font-normal text-[#6B7280]"> / {limita === 9999 ? "∞" : limita}</span>
       </p>
       <div className="mt-2 h-1.5 bg-[#F7F8FA] rounded-full overflow-hidden">
         <div className="h-full rounded-full" style={{ width: `${Math.min(pct, 100)}%`, background: color }} />
       </div>
-      <p className="text-[10px] text-[#9CA3AF] mt-1">{Math.round(pct)}% utilizat</p>
+      <p className="text-[10px] text-[#6B7280] mt-1">{Math.round(pct)}% utilizat</p>
     </div>
   );
 }
@@ -119,7 +119,7 @@ export function TabSms({ statieId, profileId, from, to }: TabSmsProps) {
 
   if (!data) {
     return (
-      <div className="flex items-center justify-center h-64 text-sm text-[#9CA3AF]">
+      <div className="flex items-center justify-center h-64 text-sm text-[#6B7280]">
         Nicio activitate SMS în această perioadă
       </div>
     );
@@ -180,8 +180,8 @@ export function TabSms({ statieId, profileId, from, to }: TabSmsProps) {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#9CA3AF" }} tickLine={false} axisLine={false} interval={tickInterval} />
-                  <YAxis tick={{ fontSize: 11, fill: "#9CA3AF" }} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#6B7280" }} tickLine={false} axisLine={false} interval={tickInterval} />
+                  <YAxis tick={{ fontSize: 11, fill: "#6B7280" }} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip content={(p) => <ChartTip active={p.active} payload={p.payload} label={p.label} />} />
                   <Area type="monotone" dataKey="livrate" name="Livrate" stroke="#16A34A" strokeWidth={2} fill="url(#livGrad)" dot={false} />
                   <Area type="monotone" dataKey="erori" name="Erori" stroke="#DC2626" strokeWidth={1.5} fill="url(#errGrad)" dot={false} />
@@ -190,7 +190,7 @@ export function TabSms({ statieId, profileId, from, to }: TabSmsProps) {
             </div>
           </>
         ) : (
-          <div className="h-[200px] flex items-center justify-center text-sm text-[#9CA3AF]">Niciun SMS trimis</div>
+          <div className="h-[200px] flex items-center justify-center text-sm text-[#6B7280]">Niciun SMS trimis</div>
         )}
       </div>
 
@@ -202,7 +202,7 @@ export function TabSms({ statieId, profileId, from, to }: TabSmsProps) {
             <div className="h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.tipDist} layout="vertical" margin={{ top: 0, right: 50, left: 0, bottom: 0 }}>
-                  <XAxis type="number" tick={{ fontSize: 10, fill: "#9CA3AF" }} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <XAxis type="number" tick={{ fontSize: 10, fill: "#6B7280" }} tickLine={false} axisLine={false} allowDecimals={false} />
                   <YAxis type="category" dataKey="label" tick={{ fontSize: 10, fill: "#374151" }} tickLine={false} axisLine={false} width={130} />
                   <Tooltip content={(p) => <ChartTip active={p.active} payload={p.payload} label={p.label} />} cursor={{ fill: "#F7F8FA" }} />
                   <Bar dataKey="count" name="SMS" radius={[0, 4, 4, 0]}>
@@ -253,7 +253,7 @@ export function TabSms({ statieId, profileId, from, to }: TabSmsProps) {
                   <p className="text-xs text-[#6B7280] mb-1">Luna curentă</p>
                   <p className="text-lg font-bold text-[#111318]">
                     {data.quota.trimise}
-                    <span className="text-sm font-normal text-[#9CA3AF]"> / {data.quota.limita === 9999 ? "∞" : data.quota.limita}</span>
+                    <span className="text-sm font-normal text-[#6B7280]"> / {data.quota.limita === 9999 ? "∞" : data.quota.limita}</span>
                   </p>
                   <p className="text-xs text-[#6B7280]">
                     {data.quota.ramase} rămase
@@ -267,7 +267,7 @@ export function TabSms({ statieId, profileId, from, to }: TabSmsProps) {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-[#9CA3AF]">Fără istoric disponibil</p>
+                <p className="text-xs text-[#6B7280]">Fără istoric disponibil</p>
               )}
             </>
           )}
@@ -291,7 +291,7 @@ export function TabSms({ statieId, profileId, from, to }: TabSmsProps) {
       <div className="bg-white border border-[#E5E7EB] rounded-xl">
         <div className="px-4 py-3 border-b border-[#E5E7EB] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-[#111318]">Log SMS</h3>
-          <span className="text-xs text-[#9CA3AF]">{data.lista.length} mesaje</span>
+          <span className="text-xs text-[#6B7280]">{data.lista.length} mesaje</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
@@ -327,14 +327,14 @@ export function TabSms({ statieId, profileId, from, to }: TabSmsProps) {
                 </tr>
               ))}
               {paginated.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-8 text-center text-[#9CA3AF]">Niciun SMS</td></tr>
+                <tr><td colSpan={5} className="px-4 py-8 text-center text-[#6B7280]">Niciun SMS</td></tr>
               )}
             </tbody>
           </table>
         </div>
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-2.5 border-t border-[#E5E7EB]">
-            <span className="text-xs text-[#9CA3AF]">Pagina {page + 1} din {totalPages}</span>
+            <span className="text-xs text-[#6B7280]">Pagina {page + 1} din {totalPages}</span>
             <div className="flex gap-2">
               <button onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0} className="px-2 py-1 text-xs rounded border border-[#E5E7EB] disabled:opacity-40 hover:bg-[#F9FAFB]">←</button>
               <button onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))} disabled={page === totalPages - 1} className="px-2 py-1 text-xs rounded border border-[#E5E7EB] disabled:opacity-40 hover:bg-[#F9FAFB]">→</button>

@@ -330,7 +330,7 @@ export function TrimiteBulkDialog({
                     ? "text-[#1877F2]"
                     : step > nr
                     ? "text-[#15803D]"
-                    : "text-[#9CA3AF]"
+                    : "text-[#6B7280]"
                 )}
               >
                 <span
@@ -340,7 +340,7 @@ export function TrimiteBulkDialog({
                       ? "bg-[#1877F2] text-white"
                       : step > nr
                       ? "bg-[#15803D] text-white"
-                      : "bg-[#F7F8FA] text-[#9CA3AF]"
+                      : "bg-[#F7F8FA] text-[#6B7280]"
                   )}
                 >
                   {step > nr ? "✓" : nr}
@@ -415,7 +415,7 @@ export function TrimiteBulkDialog({
                 rows={4}
                 className="text-sm resize-none bg-[#F9FAFB]"
               />
-              <p className="text-[10px] text-[#9CA3AF]">
+              <p className="text-[10px] text-[#6B7280]">
                 Fiecare destinatar primește șablonul stației cu datele lui (nume, număr, dată).
                 Șablonul se modifică din Remindere → Șabloane.
               </p>

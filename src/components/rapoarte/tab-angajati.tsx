@@ -30,7 +30,7 @@ export function TabAngajati({ statieId, from, to }: TabAngajatiProps) {
         </div>
         <div>
           <p className="text-sm font-semibold text-[#111318]">Niciun angajat configurat</p>
-          <p className="text-xs text-[#9CA3AF] mt-1">
+          <p className="text-xs text-[#6B7280] mt-1">
             Adaugă angajați din <strong>Angajați</strong> pentru a urmări performanța individuală.
           </p>
         </div>
@@ -85,11 +85,11 @@ export function TabAngajati({ statieId, from, to }: TabAngajatiProps) {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-[#111318] truncate">{a.nume}</p>
                   {a.functie && <p className="text-xs text-[#6B7280] mt-0.5">{a.functie}</p>}
-                  {a.telefon && <p className="text-[11px] text-[#9CA3AF] font-mono mt-0.5">{a.telefon}</p>}
+                  {a.telefon && <p className="text-[11px] text-[#6B7280] font-mono mt-0.5">{a.telefon}</p>}
                 </div>
                 <span className={cn(
                   "px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0",
-                  a.activ ? "bg-[#DCFCE7] text-[#15803D]" : "bg-[#F7F8FA] text-[#9CA3AF]"
+                  a.activ ? "bg-[#DCFCE7] text-[#15803D]" : "bg-[#F7F8FA] text-[#6B7280]"
                 )}>
                   {a.activ ? "Activ" : "Inactiv"}
                 </span>
@@ -99,17 +99,17 @@ export function TabAngajati({ statieId, from, to }: TabAngajatiProps) {
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#F9FAFB]">
                 <div className="text-center">
                   <p className="text-base font-bold text-[#111318]">{a.programari_total}</p>
-                  <p className="text-[10px] text-[#9CA3AF]">programări</p>
+                  <p className="text-[10px] text-[#6B7280]">programări</p>
                 </div>
                 <div className="text-center border-x border-[#E5E7EB]">
                   <p className="text-base font-bold text-[#111318]">{a.programari_finalizate}</p>
-                  <p className="text-[10px] text-[#9CA3AF]">finalizate</p>
+                  <p className="text-[10px] text-[#6B7280]">finalizate</p>
                 </div>
                 <div className="text-center">
                   <p className="text-base font-bold text-[#111318]">
                     {rataFinalizare !== null ? `${rataFinalizare}%` : "—"}
                   </p>
-                  <p className="text-[10px] text-[#9CA3AF]">rata</p>
+                  <p className="text-[10px] text-[#6B7280]">rata</p>
                 </div>
               </div>
 
@@ -157,7 +157,7 @@ export function TabAngajati({ statieId, from, to }: TabAngajatiProps) {
                   <td className="px-4 py-2.5 text-center">
                     <span className={cn(
                       "px-2 py-0.5 rounded-full text-[10px] font-semibold",
-                      a.activ ? "bg-[#DCFCE7] text-[#15803D]" : "bg-[#F7F8FA] text-[#9CA3AF]"
+                      a.activ ? "bg-[#DCFCE7] text-[#15803D]" : "bg-[#F7F8FA] text-[#6B7280]"
                     )}>
                       {a.activ ? "Activ" : "Inactiv"}
                     </span>

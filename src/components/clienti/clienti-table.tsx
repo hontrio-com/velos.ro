@@ -206,7 +206,7 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
         <div className="flex items-center gap-3">
           {/* Search */}
           <div className="relative flex-1 max-w-[320px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
             <Input
               placeholder="Caută după nume, telefon, email..."
               value={globalFilter}
@@ -216,7 +216,7 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
             {globalFilter && (
               <button
                 onClick={() => setGlobalFilter("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#374151]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#374151]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -279,10 +279,10 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
         {data.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F7F8FA] mb-4">
-              <Users className="h-6 w-6 text-[#9CA3AF]" />
+              <Users className="h-6 w-6 text-[#6B7280]" />
             </div>
             <p className="text-sm font-medium text-[#111318]">Niciun client înregistrat</p>
-            <p className="text-xs text-[#9CA3AF] mt-1 mb-4">
+            <p className="text-xs text-[#6B7280] mt-1 mb-4">
               Adaugă primul client pentru a începe
             </p>
             <button
@@ -349,7 +349,7 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
         {/* Footer / pagination */}
         {data.length > 0 && (
           <div className="flex items-center justify-between px-5 py-3 border-t border-[#E5E7EB]">
-            <p className="text-xs text-[#9CA3AF]">
+            <p className="text-xs text-[#6B7280]">
               Afișând {from}–{to} din {totalFiltered} clienți
             </p>
             <div className="flex items-center gap-3">

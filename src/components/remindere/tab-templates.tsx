@@ -176,7 +176,7 @@ export function TabTemplates({ templates, globale = {}, statie, onUpdate }: TabT
 
         {/* Variable chips */}
         <div className="flex flex-wrap gap-1.5">
-          <span className="text-xs text-[#9CA3AF] self-center">Variabile:</span>
+          <span className="text-xs text-[#6B7280] self-center">Variabile:</span>
           {ALL_VARS.map((v) => (
             <button
               key={v}
@@ -197,10 +197,10 @@ export function TabTemplates({ templates, globale = {}, statie, onUpdate }: TabT
             </div>
             <div className="bg-white rounded-lg p-3 border border-[#E5E7EB]">
               <p className="text-sm text-[#111318] whitespace-pre-wrap leading-relaxed">
-                {previewTrimis || <span className="text-[#9CA3AF] italic">Mesaj gol</span>}
+                {previewTrimis || <span className="text-[#6B7280] italic">Mesaj gol</span>}
               </p>
             </div>
-            <p className="text-[10px] text-[#9CA3AF] mt-2">
+            <p className="text-[10px] text-[#6B7280] mt-2">
               Date de test: {Object.entries(PREVIEW_VARS)
                 .map(([k, v]) => `{{${k}}}=${v}`)
                 .join(" · ")}
@@ -273,7 +273,7 @@ export function TabTemplates({ templates, globale = {}, statie, onUpdate }: TabT
               onClick={() =>
                 setDrafts((d) => { const n = { ...d }; delete n[activeTip]; return n; })
               }
-              className="text-xs text-[#9CA3AF]"
+              className="text-xs text-[#6B7280]"
             >
               Renunță
             </Button>

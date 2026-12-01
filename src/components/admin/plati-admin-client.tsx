@@ -68,7 +68,7 @@ export function PlatiAdminClient({ payments }: { payments: Payment[] }) {
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
           <input
             type="text"
             placeholder="Caută după email, nume sau ID tranzacție..."
@@ -106,7 +106,7 @@ export function PlatiAdminClient({ payments }: { payments: Payment[] }) {
             <tbody>
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="text-center py-8 text-[#9CA3AF]">
+                  <td colSpan={6} className="text-center py-8 text-[#6B7280]">
                     Nicio plată găsită
                   </td>
                 </tr>
@@ -121,14 +121,14 @@ export function PlatiAdminClient({ payments }: { payments: Payment[] }) {
                         {p.profile?.full_name || p.profile?.email || "—"}
                       </p>
                       {p.profile?.full_name && (
-                        <p className="text-xs text-[#9CA3AF] truncate max-w-[180px]">{p.profile.email}</p>
+                        <p className="text-xs text-[#6B7280] truncate max-w-[180px]">{p.profile.email}</p>
                       )}
                     </td>
                     <td className="px-4 py-3">
                       <span className="font-semibold text-[#111318]">
                         {(p.cantitate ?? 0).toLocaleString("ro-RO")}
                       </span>
-                      <span className="text-[#9CA3AF] ml-1 text-xs">SMS</span>
+                      <span className="text-[#6B7280] ml-1 text-xs">SMS</span>
                     </td>
                     <td className="px-4 py-3 font-bold text-[#059669]">
                       €{Number(p.pret_total ?? 0).toFixed(2)}
@@ -143,11 +143,11 @@ export function PlatiAdminClient({ payments }: { payments: Payment[] }) {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="text-xs text-[#9CA3AF] font-mono truncate max-w-[120px] block">
+                      <span className="text-xs text-[#6B7280] font-mono truncate max-w-[120px] block">
                         {p.stripe_session_id.replace("cs_", "").substring(0, 16)}...
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#9CA3AF]">
+                    <td className="px-4 py-3 text-xs text-[#6B7280]">
                       {format(new Date(p.created_at ?? 0), "d MMM yyyy HH:mm", { locale: ro })}
                     </td>
                   </tr>
@@ -158,7 +158,7 @@ export function PlatiAdminClient({ payments }: { payments: Payment[] }) {
         </div>
       </div>
 
-      <p className="text-xs text-[#9CA3AF]">{filtered.length} din {payments.length} tranzacții</p>
+      <p className="text-xs text-[#6B7280]">{filtered.length} din {payments.length} tranzacții</p>
     </div>
   );
 }

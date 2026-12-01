@@ -83,7 +83,7 @@ export function SmartChatbot({ qa, accent, statieNume }: Props) {
             {/* Quick questions */}
             {unanswered.length > 0 && (
               <div className="border-t border-[#E5E7EB] p-3 space-y-2">
-                <p className="text-[11px] text-[#9CA3AF] font-medium uppercase tracking-wide px-1">
+                <p className="text-[11px] text-[#6B7280] font-medium uppercase tracking-wide px-1">
                   Întrebări frecvente
                 </p>
                 <div className="space-y-1.5 max-h-40 overflow-y-auto">
@@ -94,7 +94,7 @@ export function SmartChatbot({ qa, accent, statieNume }: Props) {
                       onClick={() => handleQuestion(q)}
                       className="w-full text-left text-xs rounded-xl border border-[#E5E7EB] px-3 py-2.5 hover:bg-[#F9FAFB] transition-colors flex items-center gap-2 text-[#374151]"
                     >
-                      <Send className="h-3 w-3 shrink-0 text-[#9CA3AF]" />
+                      <Send className="h-3 w-3 shrink-0 text-[#6B7280]" />
                       {q.intrebare}
                     </button>
                   ))}

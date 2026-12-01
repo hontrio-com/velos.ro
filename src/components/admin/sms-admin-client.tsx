@@ -90,7 +90,7 @@ export function SmsAdminClient({ users }: { users: UserSms[] }) {
         <div className="bg-white border border-[#F3F4F6] rounded-xl p-4">
           <p className="text-xs text-[#6B7280]">SMS trimise (filtru)</p>
           <p className="text-xl font-bold text-[#111318] mt-1">{totalTrimise.toLocaleString("ro-RO")}</p>
-          <p className="text-[10px] text-[#9CA3AF] mt-0.5">
+          <p className="text-[10px] text-[#6B7280] mt-0.5">
             incluse {totalIncluse.toLocaleString("ro-RO")} · din credit {totalDinCredit.toLocaleString("ro-RO")}
           </p>
         </div>
@@ -107,7 +107,7 @@ export function SmsAdminClient({ users }: { users: UserSms[] }) {
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
           <input
             type="text"
             placeholder="Caută după email sau nume..."
@@ -151,7 +151,7 @@ export function SmsAdminClient({ users }: { users: UserSms[] }) {
             <tbody>
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="text-center py-8 text-[#9CA3AF]">Niciun utilizator găsit</td>
+                  <td colSpan={7} className="text-center py-8 text-[#6B7280]">Niciun utilizator găsit</td>
                 </tr>
               )}
               {filtered.map((user) => {
@@ -168,7 +168,7 @@ export function SmsAdminClient({ users }: { users: UserSms[] }) {
                   <tr key={user.id} className="border-b border-[#F9FAFB] hover:bg-[#F9FAFB] transition-colors">
                     <td className="px-4 py-3">
                       <p className="font-medium text-[#111318] truncate max-w-[160px]">{user.full_name || user.email}</p>
-                      {user.full_name && <p className="text-xs text-[#9CA3AF] truncate max-w-[160px]">{user.email}</p>}
+                      {user.full_name && <p className="text-xs text-[#6B7280] truncate max-w-[160px]">{user.email}</p>}
                     </td>
                     <td className="px-4 py-3">
                       <span
@@ -196,7 +196,7 @@ export function SmsAdminClient({ users }: { users: UserSms[] }) {
                             ? "Expirat"
                             : `${trialZile}z rămase`}
                           <br />
-                          <span className="text-[#9CA3AF] font-normal">
+                          <span className="text-[#6B7280] font-normal">
                             {format(trialExp, "d MMM", { locale: ro })}
                           </span>
                         </span>
@@ -205,7 +205,7 @@ export function SmsAdminClient({ users }: { users: UserSms[] }) {
                     <td className="px-4 py-3 text-sm font-medium text-[#374151]">
                       {user.smsTrimise}
                       {user.smsIncluse != null && (user.smsLimita > 0 || user.smsTrimise > 0 || user.smsIncluse > 0) && (
-                        <p className="text-[10px] text-[#9CA3AF] font-normal whitespace-nowrap">
+                        <p className="text-[10px] text-[#6B7280] font-normal whitespace-nowrap">
                           incluse {user.smsIncluse}
                           {user.smsLimita > 0 && (user.smsLimita === 9999 ? " / ∞" : ` / ${user.smsLimita}`)}
                           {dinCredit > 0 && <span className="text-[#1877F2]"> · din credit {dinCredit}</span>}
@@ -219,12 +219,12 @@ export function SmsAdminClient({ users }: { users: UserSms[] }) {
                           style={{ width: `${pct}%`, backgroundColor: barColor }}
                         />
                       </div>
-                      <p className="text-[10px] text-[#9CA3AF] mt-0.5">{Math.round(pct)}%</p>
+                      <p className="text-[10px] text-[#6B7280] mt-0.5">{Math.round(pct)}%</p>
                     </td>
                     <td className="px-4 py-3">
                       <span className={cn(
                         "font-semibold text-sm",
-                        user.sms_credit > 0 ? "text-[#1877F2]" : "text-[#9CA3AF]"
+                        user.sms_credit > 0 ? "text-[#1877F2]" : "text-[#6B7280]"
                       )}>
                         {user.sms_credit}
                       </span>
@@ -291,7 +291,7 @@ export function SmsAdminClient({ users }: { users: UserSms[] }) {
         </div>
       </div>
 
-      <p className="text-xs text-[#9CA3AF]">{filtered.length} din {users.length} utilizatori</p>
+      <p className="text-xs text-[#6B7280]">{filtered.length} din {users.length} utilizatori</p>
     </div>
   );
 }

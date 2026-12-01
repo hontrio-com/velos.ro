@@ -109,7 +109,7 @@ export function StatiiAdminClient({ statii: initialStatii }: { statii: Statie[] 
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
           <input
             type="text"
             placeholder="Caută după nume, oraș sau proprietar..."
@@ -147,7 +147,7 @@ export function StatiiAdminClient({ statii: initialStatii }: { statii: Statie[] 
             <tbody>
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="text-center py-8 text-[#9CA3AF]">
+                  <td colSpan={7} className="text-center py-8 text-[#6B7280]">
                     Nicio stație găsită
                   </td>
                 </tr>
@@ -162,7 +162,7 @@ export function StatiiAdminClient({ statii: initialStatii }: { statii: Statie[] 
                     <td className="px-2 py-3">
                       <button
                         onClick={() => handleExpand(statie.id)}
-                        className="text-[#9CA3AF] hover:text-[#374151] transition-colors"
+                        className="text-[#6B7280] hover:text-[#374151] transition-colors"
                       >
                         {isExpanded
                           ? <ChevronDown className="h-3.5 w-3.5" />
@@ -171,14 +171,14 @@ export function StatiiAdminClient({ statii: initialStatii }: { statii: Statie[] 
                     </td>
                     <td className="px-4 py-3">
                       <p className="font-medium text-[#111318]">{statie.nume}</p>
-                      <p className="text-xs text-[#9CA3AF]">/itp/{statie.slug}</p>
+                      <p className="text-xs text-[#6B7280]">/itp/{statie.slug}</p>
                     </td>
                     <td className="px-4 py-3">
                       <p className="text-sm text-[#374151] truncate max-w-[160px]">
                         {statie.owner?.full_name || statie.owner?.email || "—"}
                       </p>
                       {statie.owner?.full_name && (
-                        <p className="text-xs text-[#9CA3AF] truncate max-w-[160px]">{statie.owner.email}</p>
+                        <p className="text-xs text-[#6B7280] truncate max-w-[160px]">{statie.owner.email}</p>
                       )}
                     </td>
                     <td className="px-4 py-3 text-sm text-[#374151]">
@@ -187,7 +187,7 @@ export function StatiiAdminClient({ statii: initialStatii }: { statii: Statie[] 
                     <td className="px-4 py-3">
                       <span className={cn(
                         "flex items-center gap-1 text-xs font-medium w-fit",
-                        statie.activa ? "text-[#059669]" : "text-[#9CA3AF]"
+                        statie.activa ? "text-[#059669]" : "text-[#6B7280]"
                       )}>
                         {statie.activa
                           ? <CheckCircle2 className="h-3.5 w-3.5" />
@@ -203,9 +203,9 @@ export function StatiiAdminClient({ statii: initialStatii }: { statii: Statie[] 
                     <td className="px-4 py-3">
                       {statie.booking_activ
                         ? <Globe className="h-3.5 w-3.5 text-[#1877F2]" />
-                        : <span className="text-xs text-[#9CA3AF]">—</span>}
+                        : <span className="text-xs text-[#6B7280]">—</span>}
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#9CA3AF]">
+                    <td className="px-4 py-3 text-xs text-[#6B7280]">
                       {format(new Date(statie.created_at), "d MMM yyyy", { locale: ro })}
                     </td>
                     <td className="px-4 py-3">
@@ -238,38 +238,38 @@ export function StatiiAdminClient({ statii: initialStatii }: { statii: Statie[] 
                       <td />
                       <td colSpan={6} className="px-4 py-3">
                         {stats === "loading" ? (
-                          <p className="text-xs text-[#9CA3AF]">Se încarcă statisticile...</p>
+                          <p className="text-xs text-[#6B7280]">Se încarcă statisticile...</p>
                         ) : stats ? (
                           <div className="flex flex-wrap gap-6">
                             <div className="flex items-center gap-1.5">
                               <CalendarDays className="h-3.5 w-3.5 text-[#1877F2]" />
                               <div>
                                 <p className="text-xs font-semibold text-[#111318]">{stats.programariCount}</p>
-                                <p className="text-[10px] text-[#9CA3AF]">Programări</p>
+                                <p className="text-[10px] text-[#6B7280]">Programări</p>
                               </div>
                             </div>
                             <div className="flex items-center gap-1.5">
                               <Users className="h-3.5 w-3.5 text-[#059669]" />
                               <div>
                                 <p className="text-xs font-semibold text-[#111318]">{stats.clientiUnici}</p>
-                                <p className="text-[10px] text-[#9CA3AF]">Clienți unici</p>
+                                <p className="text-[10px] text-[#6B7280]">Clienți unici</p>
                               </div>
                             </div>
                             <div className="flex items-center gap-1.5">
                               <Briefcase className="h-3.5 w-3.5 text-[#7C3AED]" />
                               <div>
                                 <p className="text-xs font-semibold text-[#111318]">{stats.angajatiCount}</p>
-                                <p className="text-[10px] text-[#9CA3AF]">Angajați</p>
+                                <p className="text-[10px] text-[#6B7280]">Angajați</p>
                               </div>
                             </div>
                             {stats.ultimaProgramare && (
                               <div className="flex items-center gap-1.5">
-                                <Clock className="h-3.5 w-3.5 text-[#EA580C]" />
+                                <Clock className="h-3.5 w-3.5 text-[#C2410C]" />
                                 <div>
                                   <p className="text-xs font-semibold text-[#111318]">
                                     {formatDistanceToNow(new Date(stats.ultimaProgramare), { addSuffix: true, locale: ro })}
                                   </p>
-                                  <p className="text-[10px] text-[#9CA3AF]">Ultima programare</p>
+                                  <p className="text-[10px] text-[#6B7280]">Ultima programare</p>
                                 </div>
                               </div>
                             )}
@@ -286,7 +286,7 @@ export function StatiiAdminClient({ statii: initialStatii }: { statii: Statie[] 
         </div>
       </div>
 
-      <p className="text-xs text-[#9CA3AF]">{filtered.length} din {initialStatii.length} stații</p>
+      <p className="text-xs text-[#6B7280]">{filtered.length} din {initialStatii.length} stații</p>
       {dialogConfirmare}
     </div>
   );

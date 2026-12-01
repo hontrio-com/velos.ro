@@ -122,7 +122,7 @@ export function StatieCard({ statie }: StatieCardProps) {
 
             {/* Dropdown */}
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#9CA3AF] hover:text-[#374151] hover:bg-[#F3F4F6] transition-colors">
+              <DropdownMenuTrigger className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#6B7280] hover:text-[#374151] hover:bg-[#F3F4F6] transition-colors">
                 <MoreHorizontal className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-44">
@@ -149,7 +149,7 @@ export function StatieCard({ statie }: StatieCardProps) {
 
           {/* Footer row */}
           <div className="mt-4 pt-4 border-t border-[#F3F4F6] flex items-center justify-between">
-            <p className="text-xs text-[#9CA3AF] font-mono">/{statie.slug}</p>
+            <p className="text-xs text-[#6B7280] font-mono">/{statie.slug}</p>
             <Link href={`/setari/statii/${statie.id}`}>
               <Button size="sm" className="bg-[#1877F2] hover:bg-[#1565D8] text-white gap-1.5 h-8 text-xs">
                 <Settings className="h-3.5 w-3.5" />

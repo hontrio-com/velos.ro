@@ -159,7 +159,7 @@ function TichetDetailPanel({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-sm font-bold text-[#111318] leading-tight">{tichet.titlu}</p>
-            <p className="text-xs text-[#9CA3AF] mt-0.5">
+            <p className="text-xs text-[#6B7280] mt-0.5">
               {tichet.profiles?.full_name ?? tichet.profiles?.email} ·{" "}
               {format(parseISO(tichet.created_at), "d MMM yyyy, HH:mm", { locale: ro })}
             </p>
@@ -181,7 +181,7 @@ function TichetDetailPanel({
       <div className="px-5 py-3 border-b border-[#E5E7EB] bg-[#F9FAFB] shrink-0">
         <div className="flex flex-wrap gap-3">
           <div className="space-y-1">
-            <p className="text-[10px] font-semibold text-[#9CA3AF] uppercase tracking-wide">Status</p>
+            <p className="text-[10px] font-semibold text-[#6B7280] uppercase tracking-wide">Status</p>
             <div className="flex gap-1">
               {(["deschis", "in_lucru", "rezolvat", "inchis"] as TichetStatus[]).map((s) => (
                 <button key={s} type="button"
@@ -199,7 +199,7 @@ function TichetDetailPanel({
             </div>
           </div>
           <div className="space-y-1">
-            <p className="text-[10px] font-semibold text-[#9CA3AF] uppercase tracking-wide">Prioritate</p>
+            <p className="text-[10px] font-semibold text-[#6B7280] uppercase tracking-wide">Prioritate</p>
             <div className="flex gap-1">
               {(["normala", "urgenta"] as TichetPrioritate[]).map((p) => (
                 <button key={p} type="button"
@@ -243,7 +243,7 @@ function TichetDetailPanel({
                 )}
                 <p className="whitespace-pre-wrap">{m.mesaj}</p>
               </div>
-              <p className="text-[10px] text-[#9CA3AF] px-1">
+              <p className="text-[10px] text-[#6B7280] px-1">
                 {format(parseISO(m.created_at), "d MMM, HH:mm", { locale: ro })}
               </p>
             </div>
@@ -398,7 +398,7 @@ export function SuportAdminClient({ rows }: { rows: Tichet[] }) {
         <div className="p-4 border-b border-[#E5E7EB] space-y-3">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
               <Input
                 placeholder="Caută utilizator, titlu..."
                 value={search}
@@ -409,7 +409,7 @@ export function SuportAdminClient({ rows }: { rows: Tichet[] }) {
             {/* LIVE indicator */}
             <div className={cn(
               "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold shrink-0 transition-colors",
-              isLive ? "bg-emerald-50 text-emerald-600" : "bg-[#F3F4F6] text-[#9CA3AF]"
+              isLive ? "bg-emerald-50 text-emerald-600" : "bg-[#F3F4F6] text-[#6B7280]"
             )}>
               <Wifi className="h-3 w-3" />
               {isLive ? "LIVE" : "..."}
@@ -448,7 +448,7 @@ export function SuportAdminClient({ rows }: { rows: Tichet[] }) {
         {/* Ticket list */}
         <div className="overflow-y-auto divide-y divide-[#F3F4F6]">
           {filtered.length === 0 ? (
-            <div className="py-12 text-center text-sm text-[#9CA3AF]">Niciun tichet găsit</div>
+            <div className="py-12 text-center text-sm text-[#6B7280]">Niciun tichet găsit</div>
           ) : (
             filtered.map((t) => {
               const catCfg = CATEGORIE_CONFIG[t.categorie];
@@ -477,7 +477,7 @@ export function SuportAdminClient({ rows }: { rows: Tichet[] }) {
                     </p>
                     <div className="flex items-center gap-1.5 mt-1">
                       <StatusBadge status={t.status} />
-                      <span className="text-[10px] text-[#9CA3AF]">
+                      <span className="text-[10px] text-[#6B7280]">
                         {format(parseISO(t.updated_at), "d MMM yyyy", { locale: ro })}
                       </span>
                     </div>
@@ -497,7 +497,7 @@ export function SuportAdminClient({ rows }: { rows: Tichet[] }) {
       {showDetail && (
         <div className="flex flex-col min-h-[600px]">
           {loadingDetail ? (
-            <div className="flex-1 flex items-center justify-center text-[#9CA3AF]">
+            <div className="flex-1 flex items-center justify-center text-[#6B7280]">
               <Loader2 className="h-6 w-6 animate-spin" />
             </div>
           ) : detail ? (

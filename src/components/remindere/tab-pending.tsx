@@ -257,7 +257,7 @@ export function TabPending({ remindere, isLoading, onUpdate }: TabPendingProps) 
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-7 w-7 p-0 text-[#9CA3AF] hover:text-red-500"
+                        className="h-7 w-7 p-0 text-[#6B7280] hover:text-red-500"
                         disabled={cancelling === r.id}
                         onClick={() => handleCancel(r.id)}
                       >

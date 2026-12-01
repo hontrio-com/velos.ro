@@ -64,7 +64,7 @@ function itpStatus(expirare: string | null): {
   if (!expirare) {
     return {
       label: "Necunoscut",
-      className: "bg-[#F7F8FA] text-[#9CA3AF]",
+      className: "bg-[#F7F8FA] text-[#6B7280]",
       icon: Car,
       days: null,
     };
@@ -166,12 +166,12 @@ export function ClientTabVehicule({
       {vehicule.length === 0 ? (
         <div className="bg-white border border-[#E5E7EB] rounded-xl py-16 flex flex-col items-center justify-center text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F7F8FA] mb-3">
-            <Car className="h-5 w-5 text-[#9CA3AF]" />
+            <Car className="h-5 w-5 text-[#6B7280]" />
           </div>
           <p className="text-sm font-medium text-[#374151]">
             Niciun vehicul înregistrat
           </p>
-          <p className="text-xs text-[#9CA3AF] mt-1 mb-4">
+          <p className="text-xs text-[#6B7280] mt-1 mb-4">
             Adaugă primul vehicul al acestui client
           </p>
           <button
@@ -224,20 +224,20 @@ export function ClientTabVehicule({
                     ITP: {itp.label}
                   </span>
                   {v.combustibil && (
-                    <span className="text-xs text-[#9CA3AF]">{v.combustibil}</span>
+                    <span className="text-xs text-[#6B7280]">{v.combustibil}</span>
                   )}
                 </div>
 
                 {(v.expirare_rca || v.expirare_rovinieta) && (
                   <div className="flex items-center gap-3 pt-2 border-t border-[#E5E7EB]">
                     {v.expirare_rca && (
-                      <span className="text-[11px] text-[#9CA3AF]">
+                      <span className="text-[11px] text-[#6B7280]">
                         RCA:{" "}
                         {format(parseISO(v.expirare_rca + "T12:00:00"), "dd.MM.yyyy")}
                       </span>
                     )}
                     {v.expirare_rovinieta && (
-                      <span className="text-[11px] text-[#9CA3AF]">
+                      <span className="text-[11px] text-[#6B7280]">
                         Rovinietă:{" "}
                         {format(
                           parseISO(v.expirare_rovinieta + "T12:00:00"),

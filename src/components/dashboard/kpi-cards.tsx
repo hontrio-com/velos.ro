@@ -28,7 +28,7 @@ function TrendPill({ pct, label }: TrendPillProps) {
   if (pct === null) return null;
   if (Math.abs(pct) < 1) {
     return (
-      <span className="text-xs text-[#9CA3AF]">Stabil {label}</span>
+      <span className="text-xs text-[#6B7280]">Stabil {label}</span>
     );
   }
   const up = pct > 0;
@@ -118,7 +118,7 @@ function KpiCard({
 
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             <TrendPill pct={trend} label={trendLabel} />
-            <span className="text-[12px] text-[#9CA3AF]">{subtitle}</span>
+            <span className="text-[12px] text-[#6B7280]">{subtitle}</span>
           </div>
         </div>
       </Link>
@@ -198,7 +198,7 @@ export function KpiCards({
       subtitle:
         remindereAzi > 0 ? `${remindereAzi} de trimis acum` : "Toate trimise ✓",
       icon: Bell,
-      iconColor: remindereAzi > 0 ? "text-[#EA580C]" : "text-[#9CA3AF]",
+      iconColor: remindereAzi > 0 ? "text-[#C2410C]" : "text-[#6B7280]",
       iconBg: remindereAzi > 0 ? "bg-[#FFF7ED]" : "bg-[#F9FAFB]",
       trend: null,
       trendLabel: "",

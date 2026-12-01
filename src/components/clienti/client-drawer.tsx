@@ -105,7 +105,7 @@ export function ClientDrawer({ open, onClose, onSuccess, initial }: ClientDrawer
 
             {/* Informații principale */}
             <div className="space-y-4">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
                 Informații principale
               </p>
 
@@ -194,13 +194,13 @@ export function ClientDrawer({ open, onClose, onSuccess, initial }: ClientDrawer
 
             {/* Preferințe */}
             <div className="space-y-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
                 Preferințe
               </p>
               <div className="flex items-center justify-between rounded-xl border border-[#E5E7EB] px-4 py-3">
                 <div>
                   <p className="text-sm font-medium text-[#111318]">Remindere SMS</p>
-                  <p className="text-xs text-[#9CA3AF] mt-0.5">
+                  <p className="text-xs text-[#6B7280] mt-0.5">
                     Clientul va primi notificări automate pentru ITP
                   </p>
                 </div>
@@ -220,7 +220,7 @@ export function ClientDrawer({ open, onClose, onSuccess, initial }: ClientDrawer
 
           {/* Footer sticky */}
           <div className="border-t border-[#E5E7EB] px-5 py-4 shrink-0 flex items-center justify-between gap-3">
-            <p className="text-[11px] text-[#9CA3AF]">* câmpuri obligatorii</p>
+            <p className="text-[11px] text-[#6B7280]">* câmpuri obligatorii</p>
             <div className="flex items-center gap-2">
               <Button
                 type="button"

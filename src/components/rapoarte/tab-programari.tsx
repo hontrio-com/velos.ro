@@ -15,7 +15,7 @@ import { useRaportProgramari } from "@/hooks/use-rapoarte";
 import type { ZiProgramari } from "@/lib/actions/rapoarte";
 
 function TrendPill({ value }: { value: number }) {
-  if (value === 0) return <span className="flex items-center gap-0.5 text-[10px] text-[#9CA3AF]"><Minus className="h-2.5 w-2.5" />0%</span>;
+  if (value === 0) return <span className="flex items-center gap-0.5 text-[10px] text-[#6B7280]"><Minus className="h-2.5 w-2.5" />0%</span>;
   const up = value > 0;
   return (
     <span className={cn("flex items-center gap-0.5 text-[10px] font-medium", up ? "text-[#15803D]" : "text-red-600")}>
@@ -112,7 +112,7 @@ export function TabProgramari({ statieId, from, to }: TabProgramariProps) {
 
   if (!data) {
     return (
-      <div className="flex items-center justify-center h-64 text-sm text-[#9CA3AF]">
+      <div className="flex items-center justify-center h-64 text-sm text-[#6B7280]">
         Nicio activitate în această perioadă
       </div>
     );
@@ -153,8 +153,8 @@ export function TabProgramari({ statieId, from, to }: TabProgramariProps) {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#9CA3AF" }} tickLine={false} axisLine={false} interval={tickInterval} />
-                  <YAxis tick={{ fontSize: 11, fill: "#9CA3AF" }} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#6B7280" }} tickLine={false} axisLine={false} interval={tickInterval} />
+                  <YAxis tick={{ fontSize: 11, fill: "#6B7280" }} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip content={(p) => <ChartTip active={p.active} payload={p.payload} label={p.label} />} cursor={{ fill: "#F7F8FA" }} />
                   <Bar dataKey="finalizat" name="Finalizat" stackId="a" fill="#16A34A" />
                   <Bar dataKey="neprezent" name="Neprezent" stackId="a" fill="#EA580C" />
@@ -176,7 +176,7 @@ export function TabProgramari({ statieId, from, to }: TabProgramariProps) {
             </div>
           </>
         ) : (
-          <div className="h-[220px] flex items-center justify-center text-sm text-[#9CA3AF]">Nicio activitate</div>
+          <div className="h-[220px] flex items-center justify-center text-sm text-[#6B7280]">Nicio activitate</div>
         )}
       </div>
 
@@ -209,14 +209,14 @@ export function TabProgramari({ statieId, from, to }: TabProgramariProps) {
                     </div>
                     <div className="flex items-center gap-1.5">
                       <span className="font-semibold">{s.count}</span>
-                      <span className="text-[#9CA3AF]">({data.kpi.total > 0 ? Math.round((s.count / data.kpi.total) * 100) : 0}%)</span>
+                      <span className="text-[#6B7280]">({data.kpi.total > 0 ? Math.round((s.count / data.kpi.total) * 100) : 0}%)</span>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <div className="h-[160px] flex items-center justify-center text-sm text-[#9CA3AF]">Fără date</div>
+            <div className="h-[160px] flex items-center justify-center text-sm text-[#6B7280]">Fără date</div>
           )}
         </div>
 

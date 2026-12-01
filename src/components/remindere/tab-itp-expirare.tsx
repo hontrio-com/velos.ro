@@ -147,7 +147,7 @@ export function TabItpExpirare({ vehicule, statieId, isLoading, onUpdate }: TabI
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
           <Input
             placeholder="Caută vehicul sau client..."
             value={search}

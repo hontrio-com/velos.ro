@@ -20,7 +20,7 @@ function CustomTooltipUsers({ active, payload, label }: TooltipGrafic) {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-white border border-[#E5E7EB] rounded-lg shadow-sm px-3 py-2 text-xs">
-      <p className="text-[#9CA3AF] mb-0.5">{label}</p>
+      <p className="text-[#6B7280] mb-0.5">{label}</p>
       <p className="font-semibold text-[#1877F2]">{payload[0].value} utilizatori noi</p>
     </div>
   );
@@ -30,7 +30,7 @@ function CustomTooltipRevenue({ active, payload, label }: TooltipGrafic) {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-white border border-[#E5E7EB] rounded-lg shadow-sm px-3 py-2 text-xs">
-      <p className="text-[#9CA3AF] mb-0.5">{label}</p>
+      <p className="text-[#6B7280] mb-0.5">{label}</p>
       <p className="font-semibold text-[#059669]">€{Number(payload[0].value).toFixed(2)}</p>
     </div>
   );
@@ -43,7 +43,7 @@ export function OverviewCharts({ usersByDay, revenueByMonth }: OverviewChartsPro
       <div className="bg-white border border-[#F3F4F6] rounded-xl p-5">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-[#111318]">Utilizatori noi</h3>
-          <p className="text-xs text-[#9CA3AF]">ultimele 30 de zile</p>
+          <p className="text-xs text-[#6B7280]">ultimele 30 de zile</p>
         </div>
         <ResponsiveContainer width="100%" height={180}>
           <AreaChart data={usersByDay} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
@@ -56,7 +56,7 @@ export function OverviewCharts({ usersByDay, revenueByMonth }: OverviewChartsPro
             <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
             <XAxis
               dataKey="date"
-              tick={{ fontSize: 10, fill: "#9CA3AF" }}
+              tick={{ fontSize: 10, fill: "#6B7280" }}
               tickLine={false}
               axisLine={false}
               interval={6}
@@ -66,7 +66,7 @@ export function OverviewCharts({ usersByDay, revenueByMonth }: OverviewChartsPro
               }}
             />
             <YAxis
-              tick={{ fontSize: 10, fill: "#9CA3AF" }}
+              tick={{ fontSize: 10, fill: "#6B7280" }}
               tickLine={false}
               axisLine={false}
               allowDecimals={false}
@@ -89,19 +89,19 @@ export function OverviewCharts({ usersByDay, revenueByMonth }: OverviewChartsPro
       <div className="bg-white border border-[#F3F4F6] rounded-xl p-5">
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-[#111318]">Venituri SMS</h3>
-          <p className="text-xs text-[#9CA3AF]">ultimele 6 luni</p>
+          <p className="text-xs text-[#6B7280]">ultimele 6 luni</p>
         </div>
         <ResponsiveContainer width="100%" height={180}>
           <BarChart data={revenueByMonth} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
             <XAxis
               dataKey="luna"
-              tick={{ fontSize: 10, fill: "#9CA3AF" }}
+              tick={{ fontSize: 10, fill: "#6B7280" }}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
-              tick={{ fontSize: 10, fill: "#9CA3AF" }}
+              tick={{ fontSize: 10, fill: "#6B7280" }}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) => `€${v}`}

@@ -60,7 +60,7 @@ export function SmsQuotaWidget() {
             {isTrial ? "SMS trial" : "SMS luna aceasta"}
           </span>
         </div>
-        <span className="text-[10px] text-[#9CA3AF]">{PLAN_LABELS[plan]}</span>
+        <span className="text-[10px] text-[#6B7280]">{PLAN_LABELS[plan]}</span>
       </div>
 
       {/* Progress bar */}
@@ -102,7 +102,7 @@ export function SmsQuotaWidget() {
       {isTrial && trialExpDate && (
         <div className={cn(
           "flex items-center gap-1 mt-1.5",
-          trialExpired ? "text-red-500" : trialZileRamase <= 3 ? "text-orange-500" : "text-[#9CA3AF]"
+          trialExpired ? "text-red-500" : trialZileRamase <= 3 ? "text-orange-500" : "text-[#6B7280]"
         )}>
           <Clock className="h-2.5 w-2.5 shrink-0" />
           <span className="text-[10px]">
@@ -138,7 +138,7 @@ function WidgetTrialFaraSms({ sms, onCumpara }: { sms: SmsDisponibil; onCumpara:
           <MessageSquare className="h-3 w-3 text-[#6B7280]" />
           <span className="text-[11px] font-medium text-[#6B7280]">Credit SMS</span>
         </div>
-        <span className="text-[10px] text-[#9CA3AF]">{PLAN_LABELS[sms.plan]}</span>
+        <span className="text-[10px] text-[#6B7280]">{PLAN_LABELS[sms.plan]}</span>
       </div>
 
       <div
@@ -159,7 +159,7 @@ function WidgetTrialFaraSms({ sms, onCumpara }: { sms: SmsDisponibil; onCumpara:
           </button>
         )}
       </div>
-      <p className="text-[10px] text-[#9CA3AF] mt-0.5 leading-snug">
+      <p className="text-[10px] text-[#6B7280] mt-0.5 leading-snug">
         {inTrial ? "Perioada de probă nu include SMS-uri" : "Planul tău nu include SMS-uri lunare"}
       </p>
 
@@ -177,7 +177,7 @@ function WidgetTrialFaraSms({ sms, onCumpara }: { sms: SmsDisponibil; onCumpara:
       {inTrial && trialExpDate && (
         <div className={cn(
           "flex items-center gap-1 mt-1.5",
-          trialExpired ? "text-red-500" : zileRamase <= 3 ? "text-orange-500" : "text-[#9CA3AF]"
+          trialExpired ? "text-red-500" : zileRamase <= 3 ? "text-orange-500" : "text-[#6B7280]"
         )}>
           <Clock className="h-2.5 w-2.5 shrink-0" />
           <span className="text-[10px]">

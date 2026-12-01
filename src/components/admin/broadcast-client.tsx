@@ -138,7 +138,7 @@ export function BroadcastClient({ planCounts, recentBroadcasts }: BroadcastClien
               required
               className="w-full px-3 py-2 text-sm border border-[#E5E7EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1877F2]/20 focus:border-[#1877F2] resize-none"
             />
-            <p className="text-[10px] text-[#9CA3AF] text-right mt-1">{mesaj.length}/500</p>
+            <p className="text-[10px] text-[#6B7280] text-right mt-1">{mesaj.length}/500</p>
           </div>
 
           {/* Preview */}
@@ -184,7 +184,7 @@ export function BroadcastClient({ planCounts, recentBroadcasts }: BroadcastClien
         {recentBroadcasts.length === 0 && (
           <div className="text-center py-8">
             <Send className="h-8 w-8 text-[#E5E7EB] mx-auto mb-2" />
-            <p className="text-sm text-[#9CA3AF]">Niciun broadcast trimis încă</p>
+            <p className="text-sm text-[#6B7280]">Niciun broadcast trimis încă</p>
           </div>
         )}
 
@@ -202,13 +202,13 @@ export function BroadcastClient({ planCounts, recentBroadcasts }: BroadcastClien
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-[#111318] truncate">{b.target_label || d?.titlu || "—"}</p>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-[10px] text-[#9CA3AF]">
+                      <span className="text-[10px] text-[#6B7280]">
                         {PLAN_LABELS[d?.target ?? "all"]} · {d?.destinatari ?? 0} destinatari
                       </span>
                     </div>
                     <div className="flex items-center justify-between mt-1">
-                      <span className="text-[10px] text-[#9CA3AF]">{b.admin_email}</span>
-                      <span className="text-[10px] text-[#9CA3AF]">
+                      <span className="text-[10px] text-[#6B7280]">{b.admin_email}</span>
+                      <span className="text-[10px] text-[#6B7280]">
                         {format(new Date(b.created_at), "d MMM HH:mm", { locale: ro })}
                       </span>
                     </div>

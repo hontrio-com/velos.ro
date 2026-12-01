@@ -74,7 +74,7 @@ export function SmsCreditCallout({ statieId }: { statieId: string }) {
   if (remindereOprite) {
     return (
       <div className="rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3 bg-[#FFF7ED] border-[#FED7AA]">
-        <AlertCircle className="h-4 w-4 shrink-0 hidden sm:block text-[#EA580C]" />
+        <AlertCircle className="h-4 w-4 shrink-0 hidden sm:block text-[#C2410C]" />
         <p className="flex-1 min-w-0 text-sm font-semibold text-[#9A3412]">
           {poateCumpara
             ? "Reminderele automate sunt oprite din setările stației („Remindere SMS”)."
@@ -100,7 +100,7 @@ export function SmsCreditCallout({ statieId }: { statieId: string }) {
       )}
     >
       <AlertCircle
-        className={cn("h-4 w-4 shrink-0 hidden sm:block", faraCredit ? "text-[#DC2626]" : "text-[#EA580C]")}
+        className={cn("h-4 w-4 shrink-0 hidden sm:block", faraCredit ? "text-[#DC2626]" : "text-[#C2410C]")}
       />
       <div className="flex-1 min-w-0 text-sm">
         {faraCredit ? (

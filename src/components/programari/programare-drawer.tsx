@@ -720,7 +720,7 @@ export function ProgramareDrawer({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="flex items-center gap-1.5 text-xs text-[#9CA3AF] hover:text-destructive transition-colors"
+                className="flex items-center gap-1.5 text-xs text-[#6B7280] hover:text-destructive transition-colors"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Șterge programarea

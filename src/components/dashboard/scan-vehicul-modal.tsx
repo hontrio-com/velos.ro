@@ -65,7 +65,7 @@ export function ScanVehiculModal({ onClose, onPlateScan }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="text-[#9CA3AF] hover:text-[#374151] transition-colors"
+              className="text-[#6B7280] hover:text-[#374151] transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
@@ -89,7 +89,7 @@ export function ScanVehiculModal({ onClose, onPlateScan }: Props) {
               <div className="flex flex-col items-center gap-3 py-8 text-center">
                 <Loader2 className="h-8 w-8 text-[#1877F2] animate-spin" />
                 <p className="text-sm font-medium text-[#111318]">Se analizează imaginea...</p>
-                <p className="text-xs text-[#9CA3AF]">AI detectează numărul de înmatriculare</p>
+                <p className="text-xs text-[#6B7280]">AI detectează numărul de înmatriculare</p>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-4 py-4 text-center">
@@ -119,7 +119,7 @@ export function ScanVehiculModal({ onClose, onPlateScan }: Props) {
                 <button
                   type="button"
                   onClick={() => { onPlateScan(""); onClose(); }}
-                  className="text-xs text-[#9CA3AF] hover:text-[#6B7280] transition-colors"
+                  className="text-xs text-[#6B7280] hover:text-[#6B7280] transition-colors"
                 >
                   Completează manual fără scanare →
                 </button>

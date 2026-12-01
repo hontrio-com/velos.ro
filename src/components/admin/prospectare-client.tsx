@@ -19,7 +19,7 @@ export const STATUS_CONFIG: Record<
   StatusCrm,
   { label: string; color: string; bg: string; icon: React.ElementType }
 > = {
-  necontactat:        { label: "Necontactat",   color: "#9CA3AF", bg: "#F3F4F6", icon: Clock },
+  necontactat:        { label: "Necontactat",   color: "#6B7280", bg: "#F3F4F6", icon: Clock },
   contactat:          { label: "Contactat",      color: "#1877F2", bg: "#EFF6FF", icon: CheckCircle2 },
   interesat:          { label: "Interesat",      color: "#D97706", bg: "#FFFBEB", icon: Star },
   client:             { label: "Client",         color: "#059669", bg: "#ECFDF5", icon: UserCheck },
@@ -118,7 +118,7 @@ function SmsModal({
             </div>
             <button
               onClick={onClose}
-              className="h-8 w-8 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:bg-[#F3F4F6] transition-colors"
+              className="h-8 w-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:bg-[#F3F4F6] transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
@@ -138,7 +138,7 @@ function SmsModal({
                     <span className="text-red-500 ml-2 font-semibold">{result.erori} erori</span>
                   )}
                 </p>
-                <p className="text-xs text-[#9CA3AF] mt-2">
+                <p className="text-xs text-[#6B7280] mt-2">
                   Stațiile contactate au fost marcate automat cu statusul „Contactat”.
                 </p>
               </div>
@@ -161,7 +161,7 @@ function SmsModal({
                     </label>
                     <span className={cn(
                       "text-[10px] font-medium",
-                      charLeft < 10 ? "text-red-500" : "text-[#9CA3AF]"
+                      charLeft < 10 ? "text-red-500" : "text-[#6B7280]"
                     )}>
                       {charCount} caractere · {smsCount} SMS{smsCount > 1 ? "-uri" : ""} · {charLeft} rămas{charLeft === 1 ? "" : "e"}
                     </span>
@@ -204,7 +204,7 @@ function SmsModal({
                     {targets.map((s) => (
                       <div key={s.id} className="flex items-center justify-between text-xs">
                         <span className="text-[#374151] truncate max-w-[60%]">{s.denumire}</span>
-                        <span className="text-[#9CA3AF] font-mono">{s.telefon}</span>
+                        <span className="text-[#6B7280] font-mono">{s.telefon}</span>
                       </div>
                     ))}
                   </div>
@@ -284,7 +284,7 @@ function CrmDrawer({
         {/* Header */}
         <div className="flex items-start justify-between p-5 border-b border-[#F3F4F6]">
           <div className="min-w-0 flex-1 pr-4">
-            <p className="text-xs font-mono text-[#9CA3AF]">{statie.cod_statie}</p>
+            <p className="text-xs font-mono text-[#6B7280]">{statie.cod_statie}</p>
             <h2 className="text-base font-bold text-[#111318] leading-snug mt-0.5 line-clamp-2">
               {statie.denumire}
             </h2>
@@ -297,7 +297,7 @@ function CrmDrawer({
           </div>
           <button
             onClick={onClose}
-            className="h-8 w-8 rounded-lg flex items-center justify-center text-[#9CA3AF] hover:text-[#374151] hover:bg-[#F3F4F6] transition-colors shrink-0"
+            className="h-8 w-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:text-[#374151] hover:bg-[#F3F4F6] transition-colors shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
@@ -318,12 +318,12 @@ function CrmDrawer({
             </a>
           )}
           {statie.clase_autorizare && (
-            <p className="text-xs text-[#9CA3AF]">
+            <p className="text-xs text-[#6B7280]">
               Clase: {statie.clase_autorizare} · {statie.nr_linii ?? "?"} {statie.nr_linii === 1 ? "linie" : "linii"}
             </p>
           )}
           {statie.data_valabilitate_sfarsit && (
-            <p className="text-xs text-[#9CA3AF]">
+            <p className="text-xs text-[#6B7280]">
               Autorizație valabilă până:{" "}
               <span className="font-medium text-[#374151]">{statie.data_valabilitate_sfarsit}</span>
             </p>
@@ -396,7 +396,7 @@ function CrmDrawer({
           </div>
 
           {crm?.data_contact && (
-            <p className="text-xs text-[#9CA3AF]">
+            <p className="text-xs text-[#6B7280]">
               Ultimul contact:{" "}
               <span className="text-[#6B7280]">
                 {format(new Date(crm.data_contact), "d MMMM yyyy", { locale: ro })}
@@ -586,7 +586,7 @@ export function ProspectareClient({
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
           <input
             type="text"
             placeholder="Caută după denumire, localitate, cod sau telefon..."
@@ -679,7 +679,7 @@ export function ProspectareClient({
             <tbody>
               {paginated.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-[#9CA3AF]">
+                  <td colSpan={8} className="text-center py-12 text-[#6B7280]">
                     Nicio stație găsită
                   </td>
                 </tr>
@@ -710,7 +710,7 @@ export function ProspectareClient({
                       onClick={() => setSelected(statie)}
                     >
                       <p className="font-medium text-[#111318] leading-snug line-clamp-1">{statie.denumire}</p>
-                      <p className="text-[10px] font-mono text-[#9CA3AF]">{statie.cod_statie}</p>
+                      <p className="text-[10px] font-mono text-[#6B7280]">{statie.cod_statie}</p>
                     </td>
                     <td className="px-4 py-3 text-sm text-[#374151] cursor-pointer" onClick={() => setSelected(statie)}>
                       {[statie.localitate, statie.judet].filter(Boolean).join(", ") || "—"}
@@ -726,7 +726,7 @@ export function ProspectareClient({
                           {statie.telefon}
                         </a>
                       ) : (
-                        <span className="text-xs text-[#9CA3AF]">—</span>
+                        <span className="text-xs text-[#6B7280]">—</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-xs text-[#6B7280] cursor-pointer" onClick={() => setSelected(statie)}>
@@ -745,7 +745,7 @@ export function ProspectareClient({
                       <p className="text-xs text-[#6B7280] truncate">{statie.crm?.note || "—"}</p>
                     </td>
                     <td className="px-2 py-3 cursor-pointer" onClick={() => setSelected(statie)}>
-                      <ChevronRight className="h-4 w-4 text-[#9CA3AF]" />
+                      <ChevronRight className="h-4 w-4 text-[#6B7280]" />
                     </td>
                   </tr>
                 );
@@ -800,7 +800,7 @@ export function ProspectareClient({
               }, [])
               .map((p, i) =>
                 p === "..." ? (
-                  <span key={`e-${i}`} className="px-2 py-1 text-xs text-[#9CA3AF]">…</span>
+                  <span key={`e-${i}`} className="px-2 py-1 text-xs text-[#6B7280]">…</span>
                 ) : (
                   <button
                     key={p}

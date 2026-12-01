@@ -84,7 +84,7 @@ export default function LandingSmartPage() {
           {/* Interactive booking mockup */}
           <div className="order-2 lg:order-1">
             <BookingMockup />
-            <p className="text-xs text-center text-[#9CA3AF] mt-3">
+            <p className="text-xs text-center text-[#6B7280] mt-3">
               Demo interactiv. Pagina ta va arata similar, personalizata cu datele statiei tale.
             </p>
           </div>

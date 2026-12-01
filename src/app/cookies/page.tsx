@@ -51,7 +51,7 @@ function CategoryCard({
           </span>
         </div>
         <p className="text-xs text-[#6B7280] mt-1.5 leading-relaxed">{description}</p>
-        <p className="text-xs text-[#9CA3AF] mt-1 italic">Temei legal: {temei}</p>
+        <p className="text-xs text-[#6B7280] mt-1 italic">Temei legal: {temei}</p>
       </div>
       <div className="px-5 py-3 bg-white">{children}</div>
     </div>
@@ -212,11 +212,11 @@ export default function CookiesPage() {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-[#F3F4F6]">
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Nume</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Furnizor</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Scop</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Durată</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2">Tip</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Nume</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Furnizor</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Scop</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Durată</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2">Tip</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -240,11 +240,11 @@ export default function CookiesPage() {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-[#F3F4F6]">
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Nume</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Furnizor</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Scop</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Durată</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2">Tip</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Nume</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Furnizor</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Scop</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Durată</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2">Tip</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -268,11 +268,11 @@ export default function CookiesPage() {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-[#F3F4F6]">
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Nume</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Furnizor</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Scop</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Durată</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2">Tip</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Nume</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Furnizor</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Scop</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Durată</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2">Tip</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -296,11 +296,11 @@ export default function CookiesPage() {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-[#F3F4F6]">
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Nume</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Furnizor</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Scop</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Durată</th>
-                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2">Tip</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Nume</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Furnizor</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Scop</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2 pr-3">Durată</th>
+                        <th className="text-left text-xs font-semibold text-[#6B7280] pb-2">Tip</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -527,12 +527,12 @@ export default function CookiesPage() {
               </p>
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="border border-[#E5E7EB] rounded-xl p-4 bg-[#F9FAFB]">
-                  <p className="text-xs font-semibold text-[#9CA3AF] uppercase tracking-widest mb-1">Email</p>
+                  <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-widest mb-1">Email</p>
                   <p className="font-semibold text-[#111318] text-sm">contact@velos.ro</p>
                   <p className="text-xs text-[#6B7280]">Subiect: Cookies — [întrebare]</p>
                 </div>
                 <div className="border border-[#E5E7EB] rounded-xl p-4 bg-[#F9FAFB]">
-                  <p className="text-xs font-semibold text-[#9CA3AF] uppercase tracking-widest mb-1">Operator</p>
+                  <p className="text-xs font-semibold text-[#6B7280] uppercase tracking-widest mb-1">Operator</p>
                   <p className="font-semibold text-[#111318] text-sm">SC VOID SFT GAMES SRL</p>
                   <p className="text-xs text-[#6B7280]">CUI 43474393 &mdash; Strada Progresului, Nr. 2</p>
                 </div>

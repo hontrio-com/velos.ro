@@ -336,7 +336,7 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
         <div className="bg-white border border-[#1877F2]/30 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-[#111318]">Document nou</p>
-            <button type="button" onClick={() => setForm(EMPTY_FORM)} className="text-[#9CA3AF] hover:text-[#374151]">
+            <button type="button" onClick={() => setForm(EMPTY_FORM)} className="text-[#6B7280] hover:text-[#374151]">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -361,7 +361,7 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
               <label className="block text-xs font-medium text-[#374151] mb-1.5">Titlu *</label>
               <input type="text" value={form.titlu} onChange={(e) => setField("titlu", e.target.value)}
                 placeholder="ex: RCA Allianz 2025"
-                className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] focus:ring-2 focus:ring-[#1877F2]/20 text-[#111318] placeholder:text-[#9CA3AF]" />
+                className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] focus:ring-2 focus:ring-[#1877F2]/20 text-[#111318] placeholder:text-[#6B7280]" />
             </div>
             <div>
               <label className="block text-xs font-medium text-[#374151] mb-1.5">Data document</label>
@@ -375,7 +375,7 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
               <label className="block text-xs font-medium text-[#374151] mb-1.5">Descriere (opțional)</label>
               <textarea value={form.descriere} onChange={(e) => setField("descriere", e.target.value)} rows={2}
                 placeholder="Detalii suplimentare..."
-                className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] resize-none text-[#111318] placeholder:text-[#9CA3AF]" />
+                className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] resize-none text-[#111318] placeholder:text-[#6B7280]" />
             </div>
           </div>
 
@@ -398,17 +398,17 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
               <div className="flex items-center justify-center gap-2">
                 {fileIcon(form.file.type)}
                 <span className="text-sm font-medium text-[#111318]">{form.file.name}</span>
-                <span className="text-xs text-[#9CA3AF]">({formatSize(form.file.size)})</span>
+                <span className="text-xs text-[#6B7280]">({formatSize(form.file.size)})</span>
                 <button type="button" onClick={(e) => { e.stopPropagation(); setField("file", null); setOcrDone(false); }}
-                  className="ml-2 text-[#9CA3AF] hover:text-red-600">
+                  className="ml-2 text-[#6B7280] hover:text-red-600">
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
               <div className="space-y-1">
-                <Upload className="h-6 w-6 text-[#9CA3AF] mx-auto" />
+                <Upload className="h-6 w-6 text-[#6B7280] mx-auto" />
                 <p className="text-sm text-[#6B7280]">Trage fișierul aici sau <span className="text-[#1877F2]">selectează</span></p>
-                <p className="text-xs text-[#9CA3AF]">PDF, JPG, PNG, WEBP — max 25 MB</p>
+                <p className="text-xs text-[#6B7280]">PDF, JPG, PNG, WEBP — max 25 MB</p>
               </div>
             )}
           </div>
@@ -461,7 +461,7 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
           </div>
           <div>
             <p className="text-sm font-semibold text-[#111318]">Niciun document adăugat</p>
-            <p className="text-xs text-[#9CA3AF] mt-1">Adaugă documente pentru a le gestiona centralizat.</p>
+            <p className="text-xs text-[#6B7280] mt-1">Adaugă documente pentru a le gestiona centralizat.</p>
           </div>
         </div>
       ) : (
@@ -481,9 +481,9 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
                   <div className="flex items-center gap-2.5">
                     <div className="h-2 w-2 rounded-full" style={{ backgroundColor: cat.color }} />
                     <span className="text-sm font-semibold text-[#111318]">{cat.label}</span>
-                    <span className="text-xs text-[#9CA3AF] bg-[#F7F8FA] px-1.5 py-0.5 rounded-full">{docs.length}</span>
+                    <span className="text-xs text-[#6B7280] bg-[#F7F8FA] px-1.5 py-0.5 rounded-full">{docs.length}</span>
                   </div>
-                  {isCollapsed ? <ChevronDown className="h-4 w-4 text-[#9CA3AF]" /> : <ChevronUp className="h-4 w-4 text-[#9CA3AF]" />}
+                  {isCollapsed ? <ChevronDown className="h-4 w-4 text-[#6B7280]" /> : <ChevronUp className="h-4 w-4 text-[#6B7280]" />}
                 </button>
 
                 {!isCollapsed && (
@@ -502,7 +502,7 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#F7F8FA] text-[#6B7280]">{doc.tip_document}</span>
                             {getExpiryBadge(doc.data_expirare)}
                           </div>
-                          <div className="flex items-center gap-3 mt-0.5 text-[11px] text-[#9CA3AF]">
+                          <div className="flex items-center gap-3 mt-0.5 text-[11px] text-[#6B7280]">
                             {doc.data_document && (
                               <span className="flex items-center gap-1">
                                 <Calendar className="h-3 w-3" />
@@ -523,7 +523,7 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
                             </button>
                           )}
                           <button type="button" onClick={() => handleDelete(doc)} disabled={deletingId === doc.id}
-                            className="p-1.5 rounded-lg text-[#9CA3AF] hover:bg-red-50 hover:text-red-600 transition-colors disabled:opacity-50">
+                            className="p-1.5 rounded-lg text-[#6B7280] hover:bg-red-50 hover:text-red-600 transition-colors disabled:opacity-50">
                             {deletingId === doc.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                           </button>
                         </div>
