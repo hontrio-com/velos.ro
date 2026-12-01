@@ -24,12 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { countSmsChars } from "@/lib/sms-utils";
-import {
-  trimiteReminderAction,
-  trimiteReminderVehiculAction,
-  previzualizeazaReminderAction,
-  previzualizeazaVehiculAction,
-} from "@/lib/actions/remindere";
+import { previzualizeazaReminderAction, previzualizeazaVehiculAction, trimiteRemindereLotAction } from "@/lib/actions/remindere";
 import { SmsContor } from "@/components/sms/sms-contor";
 import { cn } from "@/lib/utils";
 import type { TipReminder } from "@/lib/remindere-generator";
@@ -154,30 +149,36 @@ export function TrimiteBulkDialog({
     let opritDinCredit = false;
     let opritFurnizor = false;
 
-    for (const r of remindere.slice(0, deTrimis)) {
-      incercate++;
+    // Pe loturi de 25: o acțiune pe lot (nu una pe SMS), cu aceleași reguli de oprire.
+    const lista = remindere.slice(0, deTrimis);
+    trimitere: for (let i = 0; i < lista.length; i += 25) {
       // Tabul „ITP expirare" trimite vehicule: tipul și dublurile se verifică pe server.
-      const result: { success: boolean; quotaDepasita?: boolean; trialFaraSms?: boolean; smsoFaraCredit?: boolean; dejaTrimis?: boolean } =
-        sursa === "vehicule"
-          ? await trimiteReminderVehiculAction(r.id)
-          : await trimiteReminderAction(r.id);
-      if (result.success) {
-        ok++;
-      } else if (result.dejaTrimis) {
-        sarite++;
-      } else {
-        err++;
-        // Furnizorul SMS refuză trimiterea (contul platformei fără credit): toate
-        // celelalte ar eșua la fel.
-        if (result.smsoFaraCredit) {
-          opritFurnizor = true;
-          break;
-        }
-        // SMS-urile s-au terminat între timp — ne oprim aici (trimiterea limitată și
-        // trialul nou; celelalte conturi încearcă toate reminderele, ca până acum).
-        if (result.quotaDepasita && (limitat || result.trialFaraSms)) {
-          opritDinCredit = true;
-          break;
+      const lot = await trimiteRemindereLotAction(
+        lista.slice(i, i + 25).map((r) => r.id),
+        sursa === "vehicule" ? "vehicule" : "remindere",
+        limitat
+      );
+      if (lot.length === 0) break;
+      for (const result of lot) {
+        incercate++;
+        if (result.success) {
+          ok++;
+        } else if (result.dejaTrimis) {
+          sarite++;
+        } else {
+          err++;
+          // Furnizorul SMS refuză trimiterea (contul platformei fără credit): toate
+          // celelalte ar eșua la fel.
+          if (result.smsoFaraCredit) {
+            opritFurnizor = true;
+            break trimitere;
+          }
+          // SMS-urile s-au terminat între timp — ne oprim aici (trimiterea limitată și
+          // trialul nou; celelalte conturi încearcă toate reminderele, ca până acum).
+          if (result.quotaDepasita && (limitat || result.trialFaraSms)) {
+            opritDinCredit = true;
+            break trimitere;
+          }
         }
       }
     }

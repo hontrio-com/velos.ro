@@ -117,8 +117,16 @@ export async function previzualizeazaReminderAction(
  * @param mesajPersonalizat textul din dialogul „Trimite SMS" (editat sau nu); fără
  *        el se trimite șablonul reminderului, ca la cron.
  */
+type Context = Awaited<ReturnType<typeof getContext>>;
+
 export async function trimiteReminderAction(reminderId: string, mesajPersonalizat?: string) {
   const ctx = await getContext();
+  const rezultat = await trimiteReminderIntern(ctx, reminderId, mesajPersonalizat);
+  revalidatePath("/remindere");
+  return rezultat;
+}
+
+async function trimiteReminderIntern(ctx: Context, reminderId: string, mesajPersonalizat?: string) {
   const { profileId } = ctx;
   const p = await pregatesteReminder(ctx, reminderId);
   if ("error" in p) return { success: false, error: p.error };
@@ -176,7 +184,6 @@ export async function trimiteReminderAction(reminderId: string, mesajPersonaliza
       .eq("id", reminderId);
   }
 
-  revalidatePath("/remindere");
   return result;
 }
 
@@ -287,6 +294,15 @@ export async function trimiteReminderVehiculAction(
   vehiculId: string
 ): Promise<SmsResult & { dejaTrimis?: boolean }> {
   const ctx = await getContext();
+  const rezultat = await trimiteReminderVehiculIntern(ctx, vehiculId);
+  revalidatePath("/remindere");
+  return rezultat;
+}
+
+async function trimiteReminderVehiculIntern(
+  ctx: Context,
+  vehiculId: string
+): Promise<SmsResult & { dejaTrimis?: boolean }> {
   const { profileId } = ctx;
   const p = await pregatesteVehicul(ctx, vehiculId);
   if ("error" in p) return { success: false, error: p.error };
@@ -380,8 +396,54 @@ export async function trimiteReminderVehiculAction(
       .eq("id", reminderId);
   }
 
-  revalidatePath("/remindere");
   return result;
+}
+
+export interface RezultatTrimitereLot {
+  id: string;
+  success: boolean;
+  dejaTrimis?: boolean;
+  quotaDepasita?: boolean;
+  trialFaraSms?: boolean;
+  smsoFaraCredit?: boolean;
+}
+
+const UUID_LOT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Trimiterea în masă, pe loturi de cel mult 25: contextul (cont, acces, stație) se
+ * verifică o dată pe lot, pagina se reîmprospătează o dată. Trimiterile din lot rămân
+ * pe rând (aceleași rezervări ca la trimiterea individuală). Lotul se oprește când
+ * furnizorul nu mai are credit sau când SMS-urile contului s-au terminat (dacă
+ * opresteLaCredit, ori în trialul fără SMS) — restul ar eșua la fel.
+ */
+export async function trimiteRemindereLotAction(
+  ids: string[],
+  sursa: "remindere" | "vehicule",
+  opresteLaCredit: boolean
+): Promise<RezultatTrimitereLot[]> {
+  const lista = (Array.isArray(ids) ? ids : []).filter((id) => typeof id === "string" && UUID_LOT.test(id)).slice(0, 25);
+  if (lista.length === 0) return [];
+  const ctx = await getContext();
+
+  const rezultate: RezultatTrimitereLot[] = [];
+  for (const id of lista) {
+    const r: SmsResult & { dejaTrimis?: boolean } =
+      sursa === "vehicule" ? await trimiteReminderVehiculIntern(ctx, id) : await trimiteReminderIntern(ctx, id);
+    rezultate.push({
+      id,
+      success: r.success,
+      dejaTrimis: r.dejaTrimis,
+      quotaDepasita: r.quotaDepasita,
+      trialFaraSms: r.trialFaraSms,
+      smsoFaraCredit: r.smsoFaraCredit,
+    });
+    if (r.smsoFaraCredit) break;
+    if (r.quotaDepasita && (opresteLaCredit || r.trialFaraSms)) break;
+  }
+
+  revalidatePath("/remindere");
+  return rezultate;
 }
 
 export async function trimiteSmsManualAction(params: {
