@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { deleteClientAction } from "@/lib/actions/clienti";
+import { useConfirmare } from "@/components/shared/confirmare-dialog";
 
 interface ClientProfilHeaderProps {
   client: ClientData & {
@@ -34,13 +35,20 @@ export function ClientProfilHeader({ client, stats, statieId }: ClientProfilHead
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirma, dialogConfirmare] = useConfirmare();
 
   const numeFull = `${client.nume}${client.prenume ? " " + client.prenume : ""}`;
   const avatarStyle = getAvatarStyle(client.nume);
   const initials = getInitials(client.nume, client.prenume);
 
   async function handleDelete() {
-    if (!confirm(`Ștergi clientul ${numeFull}? Acțiunea nu poate fi anulată.`)) return;
+    const ok = await confirma({
+      titlu: `Ștergi clientul ${numeFull}?`,
+      descriere: "Se șterg și vehiculele lui fără istoric. Acțiunea nu poate fi anulată.",
+      actiune: "Șterge clientul",
+      periculos: true,
+    });
+    if (!ok) return;
     setDeleting(true);
     const result = await deleteClientAction(client.id);
     if ("error" in result) {
@@ -183,6 +191,7 @@ export function ClientProfilHeader({ client, stats, statieId }: ClientProfilHead
         onSuccess={() => { setDrawerOpen(false); router.refresh(); }}
         initial={client}
       />
+      {dialogConfirmare}
     </>
   );
 }

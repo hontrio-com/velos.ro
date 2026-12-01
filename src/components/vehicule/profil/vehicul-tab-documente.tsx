@@ -4,6 +4,7 @@ import { useState, useRef, useCallback } from "react";
 import { zilePanaLa } from "@/lib/zile";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { EroareIncarcare } from "@/components/shared/eroare-incarcare";
+import { useConfirmare } from "@/components/shared/confirmare-dialog";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
@@ -96,6 +97,7 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
   const cameraRef = useRef<HTMLInputElement>(null);
   const dropRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
+  const [confirma, dialogConfirmare] = useConfirmare();
 
   const {
     data: documente = [],
@@ -243,7 +245,13 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
   }
 
   async function handleDelete(doc: DocumentRow) {
-    if (!confirm(`Ștergi documentul "${doc.titlu}"?`)) return;
+    const ok = await confirma({
+      titlu: `Ștergi documentul „${doc.titlu}”?`,
+      descriere: "Fișierul se șterge definitiv.",
+      actiune: "Șterge documentul",
+      periculos: true,
+    });
+    if (!ok) return;
     setDeletingId(doc.id);
     const result = await deleteDocumentAction(doc.id);
     setDeletingId(null);
@@ -528,6 +536,7 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
           })}
         </div>
       )}
+      {dialogConfirmare}
     </div>
   );
 }

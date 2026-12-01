@@ -34,6 +34,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ClientDrawer, type ClientData } from "./client-drawer";
+import { useConfirmare } from "@/components/shared/confirmare-dialog";
 import { deleteClientAction } from "@/lib/actions/clienti";
 import { getClientiColumns, type ClientRow } from "./clienti-columns";
 import { cn } from "@/lib/utils";
@@ -82,6 +83,9 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editClient, setEditClient] = useState<ClientData | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirma, dialogConfirmare] = useConfirmare();
+  // Progresul ștergerii în masă („3 / 20”), null când nu rulează.
+  const [progresStergere, setProgresStergere] = useState<{ gata: number; total: number } | null>(null);
 
   const callbacks = useMemo(
     () => ({
@@ -90,7 +94,13 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
         setDrawerOpen(true);
       },
       onDelete: async (c: ClientRow) => {
-        if (!confirm(`Șterge clientul ${c.nume}? Această acțiune nu poate fi anulată.`)) return;
+        const ok = await confirma({
+          titlu: `Ștergi clientul ${[c.nume, c.prenume].filter(Boolean).join(" ")}?`,
+          descriere: "Se șterg și vehiculele lui fără istoric. Acțiunea nu poate fi anulată.",
+          actiune: "Șterge clientul",
+          periculos: true,
+        });
+        if (!ok) return;
         setDeletingId(c.id);
         const result = await deleteClientAction(c.id);
         setDeletingId(null);
@@ -111,7 +121,7 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
         router.push(`/clienti/${clientId}`);
       },
     }),
-    [router]
+    [router, confirma]
   );
 
   const columns = useMemo(() => getClientiColumns(callbacks), [callbacks]);
@@ -135,22 +145,48 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
   const hasSelection = selectedRows.length > 0;
 
   const handleBulkDelete = async () => {
-    if (!confirm(`Ștergi ${selectedRows.length} clienți? Acțiunea este permanentă. Clienții cu programări în istoric nu se șterg.`)) return;
+    if (progresStergere) return;
+    const deSters = [...selectedRows];
+    const n = deSters.length;
+    const ok = await confirma({
+      titlu: n === 1 ? "Ștergi 1 client?" : `Ștergi ${n} clienți?`,
+      descriere:
+        "Acțiunea este permanentă. Clienții cu programări în istoric nu se șterg: îi vei vedea în lista de la final.",
+      actiune: n === 1 ? "Șterge clientul" : `Șterge ${n} clienți`,
+      periculos: true,
+    });
+    if (!ok) return;
+
     let sterse = 0;
-    let refuzate = 0;
-    for (const c of selectedRows) {
-      const r = await deleteClientAction(c.id);
-      if ("error" in r) refuzate++;
-      else sterse++;
+    // Clienții nefinalizați, cu motivul primit de la server (sau eroarea de rețea).
+    const nesterse: { nume: string; motiv: string }[] = [];
+    setProgresStergere({ gata: 0, total: n });
+    for (const [i, c] of deSters.entries()) {
+      const nume = [c.nume, c.prenume].filter(Boolean).join(" ");
+      try {
+        const r = await deleteClientAction(c.id);
+        if ("error" in r) nesterse.push({ nume, motiv: r.error });
+        else sterse++;
+      } catch {
+        nesterse.push({ nume, motiv: "eroare de conexiune" });
+      }
+      setProgresStergere({ gata: i + 1, total: n });
     }
+    setProgresStergere(null);
     setRowSelection({});
     router.refresh();
+
     if (sterse > 0) toast.success(sterse === 1 ? "1 client șters" : `${sterse} clienți șterși`);
-    if (refuzate > 0) {
+    if (nesterse.length > 0) {
+      const primii = nesterse.slice(0, 3).map((x) => x.nume).join(", ");
+      const restul = nesterse.length > 3 ? ` și încă ${nesterse.length - 3}` : "";
+      const motive = [...new Set(nesterse.map((x) => x.motiv))];
       toast.warning(
-        refuzate === 1
-          ? "1 client nu a fost șters (are programări în istoric)."
-          : `${refuzate} clienți nu au fost șterși (au programări în istoric).`
+        nesterse.length === 1 ? "1 client nu a fost șters" : `${nesterse.length} clienți nu au fost șterși`,
+        {
+          description: `${primii}${restul}. Motiv: ${motive.length === 1 ? motive[0] : "au istoric sau au apărut erori"}`,
+          duration: 10_000,
+        }
       );
     }
   };
@@ -227,9 +263,11 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
               </button>
               <button
                 onClick={handleBulkDelete}
-                className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700 transition-colors"
+                disabled={progresStergere !== null}
+                className="flex items-center gap-1 text-xs text-red-600 hover:text-red-700 transition-colors disabled:opacity-60"
               >
-                <Trash2 className="h-3 w-3" /> Șterge
+                <Trash2 className="h-3 w-3" />
+                {progresStergere ? `Se șterg… ${progresStergere.gata} / ${progresStergere.total}` : "Șterge"}
               </button>
             </motion.div>
           )}
@@ -377,6 +415,7 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
         onSuccess={() => { setDrawerOpen(false); setEditClient(null); router.refresh(); }}
         initial={editClient}
       />
+      {dialogConfirmare}
     </>
   );
 }

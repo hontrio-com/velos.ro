@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useConfirmare } from "@/components/shared/confirmare-dialog";
 import { toast } from "sonner";
 import {
   Plus,
@@ -38,6 +39,7 @@ export function AngajatiClient({ statieId, statieNume }: Props) {
   const [editingAngajat, setEditingAngajat] = useState<Angajat | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [confirma, dialogConfirmare] = useConfirmare();
 
   // ── Data ──────────────────────────────────────────────────────────────────
   const { data: angajati = [], isLoading } = useQuery<Angajat[]>({
@@ -55,7 +57,6 @@ export function AngajatiClient({ statieId, statieNume }: Props) {
 
   // ── Handlers ──────────────────────────────────────────────────────────────
   function handleAdd() {
-    console.log("[AngajatiClient] handleAdd called, opening drawer");
     setEditingAngajat(null);
     setDrawerOpen(true);
   }
@@ -81,12 +82,13 @@ export function AngajatiClient({ statieId, statieNume }: Props) {
   }
 
   async function handleDelete(a: Angajat) {
-    if (
-      !confirm(
-        `Ștergi angajatul "${a.nume}"?\nProgramările atribuite vor rămâne neschimbate.`
-      )
-    )
-      return;
+    const ok = await confirma({
+      titlu: `Ștergi angajatul „${a.nume}”?`,
+      descriere: "Contul lui de acces se șterge. Programările atribuite lui rămân neschimbate.",
+      actiune: "Șterge angajatul",
+      periculos: true,
+    });
+    if (!ok) return;
 
     setDeletingId(a.id);
     try {
@@ -348,6 +350,7 @@ export function AngajatiClient({ statieId, statieNume }: Props) {
           invalidate();
         }}
       />
+      {dialogConfirmare}
     </div>
   );
 }
