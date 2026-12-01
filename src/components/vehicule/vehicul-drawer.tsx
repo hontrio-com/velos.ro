@@ -1,15 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { zilePanaLa } from "@/lib/zile";
 import { unu } from "@/lib/relatie";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
-import {
-  format,
-  parseISO,
-  differenceInDays,
-  formatDistanceToNow,
-} from "date-fns";
+import { format, parseISO, formatDistanceToNow } from "date-fns";
 import { ro } from "date-fns/locale";
 import {
   X,
@@ -59,7 +55,7 @@ function ItpBadge({ expirare }: { expirare: string | null }) {
       </Badge>
     );
   }
-  const days = differenceInDays(parseISO(expirare), new Date());
+  const days = zilePanaLa(expirare);
   if (days < 0) {
     return (
       <Badge className="border-0 bg-red-100 text-red-700">

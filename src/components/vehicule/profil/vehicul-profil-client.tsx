@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { zilePanaLa } from "@/lib/zile";
 import { useQueryState } from "nuqs";
-import { differenceInDays, parseISO, format } from "date-fns";
-import { ro } from "date-fns/locale";
 import {
   Car, ShieldCheck, AlertTriangle, Clock, ChevronLeft,
   FileText, CalendarClock, History, Image, User, ExternalLink
@@ -63,7 +62,7 @@ interface Props {
 
 function getExpiryStatus(date: string | null): "expirat" | "urgent" | "curand" | "ok" | "lipsa" {
   if (!date) return "lipsa";
-  const days = differenceInDays(parseISO(date), new Date());
+  const days = zilePanaLa(date);
   if (days < 0) return "expirat";
   if (days <= 7) return "urgent";
   if (days <= 30) return "curand";
@@ -94,9 +93,9 @@ function StatusPill({ label, date }: { label: string; date: string | null }) {
       <span>{label}</span>
       {date && status !== "lipsa" && (
         <span className="opacity-75">
-          · {differenceInDays(parseISO(date), new Date()) < 0
-            ? `exp ${Math.abs(differenceInDays(parseISO(date), new Date()))}z`
-            : `${differenceInDays(parseISO(date), new Date())}z`}
+          · {zilePanaLa(date) < 0
+            ? `exp ${Math.abs(zilePanaLa(date))}z`
+            : `${zilePanaLa(date)}z`}
         </span>
       )}
     </div>

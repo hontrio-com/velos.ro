@@ -1,6 +1,7 @@
 "use client";
 
-import { differenceInDays, parseISO, format, addDays } from "date-fns";
+import { parseISO, format } from "date-fns";
+import { zilePanaLa } from "@/lib/zile";
 import { ro } from "date-fns/locale";
 import { ShieldCheck, AlertTriangle, Clock, CheckCircle2, XCircle, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ interface ExpiryItem {
 
 function getStatus(date: string | null) {
   if (!date) return "lipsa" as const;
-  const days = differenceInDays(parseISO(date), new Date());
+  const days = zilePanaLa(date);
   if (days < 0) return "expirat" as const;
   if (days <= 7) return "urgent" as const;
   if (days <= 30) return "curand" as const;
@@ -36,7 +37,7 @@ function ExpiryCard({ label, date, tip }: ExpiryItem) {
   const cfg = STATUS_CONFIG[status];
   const Icon = cfg.icon;
 
-  const days = date ? differenceInDays(parseISO(date), new Date()) : null;
+  const days = date ? zilePanaLa(date) : null;
 
   const tipColor = {
     legal: "#1877F2",

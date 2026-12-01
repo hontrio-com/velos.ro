@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { zilePanaLa } from "@/lib/zile";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { differenceInDays, parseISO, format } from "date-fns";
+import { parseISO, format } from "date-fns";
 import { ro } from "date-fns/locale";
 import {
   Car,
@@ -68,7 +69,7 @@ function itpStatus(expirare: string | null): {
       days: null,
     };
   }
-  const days = differenceInDays(parseISO(expirare), new Date());
+  const days = zilePanaLa(expirare);
   if (days < 0) {
     return {
       label: `Expirat (${Math.abs(days)}z)`,

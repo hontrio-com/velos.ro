@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { zilePanaLa } from "@/lib/zile";
 import { contineNr } from "@/lib/nr-inmatriculare";
-import { format, parseISO, differenceInDays, differenceInCalendarDays, isPast } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { ro } from "date-fns/locale";
 import { Car, AlertTriangle, MessageSquare, Search } from "lucide-react";
 import { motion } from "framer-motion";
@@ -48,8 +49,6 @@ export function TabItpExpirare({ vehicule, statieId, isLoading, onUpdate }: TabI
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkDialog, setBulkDialog] = useState(false);
 
-  const today = new Date();
-
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
     return vehicule
@@ -63,8 +62,8 @@ export function TabItpExpirare({ vehicule, statieId, isLoading, onUpdate }: TabI
         );
       })
       .sort((a, b) => {
-        const da = differenceInDays(parseISO(a.expirare_itp + "T12:00:00"), today);
-        const db = differenceInDays(parseISO(b.expirare_itp + "T12:00:00"), today);
+        const da = zilePanaLa(a.expirare_itp);
+        const db = zilePanaLa(b.expirare_itp);
         return da - db;
       });
   }, [vehicule, search]);
@@ -96,7 +95,7 @@ export function TabItpExpirare({ vehicule, statieId, isLoading, onUpdate }: TabI
 
   const bulkPayload: BulkReminder[] = selectedVehicule.map((v) => {
     // Zile calendaristice, ca pe server (trimiteReminderVehiculAction recalculează tipul).
-    const days = differenceInCalendarDays(parseISO(v.expirare_itp), today);
+    const days = zilePanaLa(v.expirare_itp);
     const tip =
       days < 0 ? "expirat"
       : days <= 1 ? "1_zi"
@@ -184,7 +183,7 @@ export function TabItpExpirare({ vehicule, statieId, isLoading, onUpdate }: TabI
 
       {/* List */}
       {filtered.map((v, i) => {
-        const days = differenceInDays(parseISO(v.expirare_itp + "T12:00:00"), today);
+        const days = zilePanaLa(v.expirare_itp);
         const { bar, badge, label } = getUrgencyClass(days);
         const canSend = v.client?.sms_optin && v.client?.telefon;
 

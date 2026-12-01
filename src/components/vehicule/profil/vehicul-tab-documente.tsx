@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
+import { zilePanaLa } from "@/lib/zile";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
-import { format, parseISO, differenceInDays } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { ro } from "date-fns/locale";
 import {
   Plus, Upload, FileText, File, Image, Trash2,
@@ -60,7 +61,7 @@ const EMPTY_FORM: AddFormState = {
 
 function getExpiryBadge(date: string | null) {
   if (!date) return null;
-  const days = differenceInDays(parseISO(date), new Date());
+  const days = zilePanaLa(date);
   if (days < 0) return <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-100 text-red-700">Expirat</span>;
   if (days <= 7) return <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-100 text-orange-700">{days}z</span>;
   if (days <= 30) return <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-700">{days}z</span>;

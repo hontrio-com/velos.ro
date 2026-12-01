@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { zilePanaLa } from "@/lib/zile";
 import { normalizeazaNr } from "@/lib/nr-inmatriculare";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
@@ -23,7 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
-import { format, differenceInDays, parseISO, addDays } from "date-fns";
+import { format, parseISO, addDays } from "date-fns";
 import { ro } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { VehiculeStats } from "./vehicule-stats";
@@ -47,7 +48,7 @@ function ItpBadge({ expirare }: { expirare: string | null }) {
       </Badge>
     );
   }
-  const days = differenceInDays(parseISO(expirare), new Date());
+  const days = zilePanaLa(expirare);
   if (days < 0) {
     return (
       <Badge className="text-xs border-0 bg-red-100 text-red-700 gap-1">

@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { zilePanaLa } from "@/lib/zile";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
-import { format, parseISO, differenceInDays, addMonths } from "date-fns";
+import { format, parseISO, addMonths } from "date-fns";
 import { propunereExpirareItp } from "@/lib/itp-periodicitate";
 import { ro } from "date-fns/locale";
 import {
@@ -277,7 +278,7 @@ export function ProgramareDrawer({
 
   const itpExpira =
     p?.vehicul?.expirare_itp
-      ? differenceInDays(parseISO(p.vehicul.expirare_itp), new Date())
+      ? zilePanaLa(p.vehicul.expirare_itp)
       : null;
 
   const isFinished =
