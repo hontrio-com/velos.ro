@@ -21,7 +21,8 @@ import {
   useRaportVehicule,
   useRaportSms,
 } from "@/hooks/use-rapoarte";
-import { getRaportAngajatiAction } from "@/lib/actions/rapoarte";
+import { getRaportAngajatiAction, getRaportFinanciarAction, getRaportProgramariAction, getRaportItpAction, getRaportVehiculeAction, getRaportSmsAction } from "@/lib/actions/rapoarte";
+import { useQueryClient } from "@tanstack/react-query";
 
 type Tab = "financiar" | "programari" | "itp" | "vehicule" | "sms" | "angajati";
 
@@ -58,12 +59,14 @@ export function RapoarteClient({
 
   const days = differenceInDays(parseISO(to), parseISO(from)) + 1;
 
-  // Prefetch data for export
-  const { data: finData } = useRaportFinanciar(statieId, from, to);
-  const { data: progData } = useRaportProgramari(statieId, from, to);
-  const { data: itpData } = useRaportItp(statieId, from, to);
-  const { data: vehData } = useRaportVehicule(statieId, from, to);
-  const { data: smsData } = useRaportSms(statieId, profileId, from, to);
+  // Doar tabul afișat se încarcă (înainte: toate cele 5 rapoarte la fiecare deschidere,
+  // pe care Next le executa unul după altul). Exportul PDF le cere pe celelalte la clic.
+  const queryClient = useQueryClient();
+  const { data: finData } = useRaportFinanciar(statieId, from, to, tab === "financiar");
+  const { data: progData } = useRaportProgramari(statieId, from, to, tab === "programari");
+  const { data: itpData } = useRaportItp(statieId, from, to, tab === "itp");
+  const { data: vehData } = useRaportVehicule(statieId, from, to, tab === "vehicule");
+  const { data: smsData } = useRaportSms(statieId, profileId, from, to, tab === "sms");
 
   async function handleExportCsv() {
     const range = { from, to };
@@ -101,7 +104,15 @@ export function RapoarteClient({
         import("./export/export-pdf"),
       ]);
 
-      // Fetch any missing data
+      // Rapoartele celorlalte taburi, cerute abia acum (din cache, dacă au fost deschise).
+      const STALE = 5 * 60 * 1000;
+      const [fin, prog, itp, veh, sms] = await Promise.all([
+        queryClient.fetchQuery({ queryKey: ["raport-financiar", statieId, from, to], queryFn: () => getRaportFinanciarAction(statieId, from, to), staleTime: STALE }),
+        queryClient.fetchQuery({ queryKey: ["raport-programari", statieId, from, to], queryFn: () => getRaportProgramariAction(statieId, from, to), staleTime: STALE }),
+        queryClient.fetchQuery({ queryKey: ["raport-itp", statieId, from, to], queryFn: () => getRaportItpAction(statieId, from, to), staleTime: STALE }),
+        queryClient.fetchQuery({ queryKey: ["raport-vehicule", statieId, from, to], queryFn: () => getRaportVehiculeAction(statieId, from, to), staleTime: STALE }),
+        queryClient.fetchQuery({ queryKey: ["raport-sms", statieId, profileId, from, to], queryFn: () => getRaportSmsAction(statieId, profileId, from, to), staleTime: STALE }),
+      ]);
       const angData = await getRaportAngajatiAction(statieId, from, to);
 
       const blob = await pdf(
@@ -110,11 +121,11 @@ export function RapoarteClient({
           statieSlug,
           from,
           to,
-          financiar: finData ?? null,
-          programari: progData ?? null,
-          itp: itpData ?? null,
-          vehicule: vehData ?? null,
-          sms: smsData ?? null,
+          financiar: fin ?? null,
+          programari: prog ?? null,
+          itp: itp ?? null,
+          vehicule: veh ?? null,
+          sms: sms ?? null,
           angajati: angData,
         })
       ).toBlob();
