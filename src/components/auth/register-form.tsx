@@ -48,7 +48,7 @@ function getPasswordStrength(password: string): { score: number; label: string; 
   return { score, ...(levels[score - 1] ?? { label: "", color: "#E5E7EB" }) };
 }
 
-export function RegisterForm() {
+export function RegisterForm({ plan = null }: { plan?: "basic" | "pro" | null }) {
   const [state, formAction] = useActionState(registerAction, null);
   const [isPending, startTransition] = useTransition();
   const [passwordValue, setPasswordValue] = useState("");
@@ -90,6 +90,7 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      {plan ? <input type="hidden" name="plan" value={plan} /> : null}
       {/* Server error */}
       <AnimatePresence>
         {state?.error && (

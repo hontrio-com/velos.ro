@@ -32,6 +32,7 @@ export function OnboardingWizard({
   hasStation,
   trialFaraSms = false,
   trialZile = null,
+  planInitial = null,
 }: {
   userEmail: string;
   hasStation: boolean;
@@ -39,11 +40,13 @@ export function OnboardingWizard({
   trialFaraSms?: boolean;
   /** Durata trialului în zile (din trial_expires_at); null => 30. */
   trialZile?: number | null;
+  /** Planul ales pe landing (/register?plan=…): preselectat la pasul planurilor. */
+  planInitial?: "basic" | "pro" | null;
 }) {
   const [step, setStep] = useState(hasStation ? 2 : 0);
   const [statie, setStatie] = useState<StatieOnboardingData>({ nume: "", oras: "", telefon: "" });
   const [statieError, setStatieError] = useState<Partial<StatieOnboardingData>>({});
-  const [selectedPlan, setSelectedPlan] = useState<PlanId | "trial" | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<PlanId | "trial" | null>(planInitial);
   const [cycle, setCycle] = useState<BillingCycle>("monthly");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();

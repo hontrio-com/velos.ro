@@ -16,6 +16,7 @@ import { sendMetaEvent } from "@/lib/meta-conversions";
 import { clearImpersonareCookies } from "@/lib/impersonation";
 import { destinatieDupaAutentificare } from "@/lib/destinatie-acces";
 import { caleInternaSigura } from "@/lib/cale-sigura";
+import { onboardingCuPlan, planPreselectat } from "@/lib/plan-ales";
 import { inLimita, ipClient, MESAJ_LIMITA } from "@/lib/limita-rata";
 import { contDupaEmail, emailValid, normalizeazaEmail, trimiteBunVenitDacaAbiaConfirmat } from "@/lib/cont-email";
 
@@ -153,7 +154,9 @@ export async function registerAction(
     return { error: "", confirmare: email };
   }
 
-  const confirmareUrl = `${APP_URL}/auth/callback?token_hash=${encodeURIComponent(tokenHash)}&type=signup&next=/onboarding`;
+  // Planul ales pe landing merge prin link (și dacă emailul e deschis pe alt dispozitiv).
+  const next = onboardingCuPlan(planPreselectat(formData.get("plan")));
+  const confirmareUrl = `${APP_URL}/auth/callback?token_hash=${encodeURIComponent(tokenHash)}&type=signup&next=${encodeURIComponent(next)}`;
   try {
     const r = await sendConfirmareEmail(email, nume, confirmareUrl);
     if (!r.success) console.error("[register] emailul de confirmare nu a plecat:", r.error);

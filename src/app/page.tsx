@@ -17,7 +17,8 @@ export const metadata = {
 
 export default function LandingPage() {
   return (
-    <div className="bg-white">
+    // pb-24 pe mobil: bara fixă de jos nu mai acoperă ultimul rând din footer.
+    <div className="bg-white pb-24 sm:pb-0">
       <RecoveryHashRedirect />
       <LandingNavbar />
       <LandingHero />

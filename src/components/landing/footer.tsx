@@ -19,7 +19,8 @@ const COMPANIE_INFO = [
 const CONTACT_LINKS = [
   { label: "contact@velos.ro", href: "mailto:contact@velos.ro" },
   { label: "0757 941 553", href: "tel:0757941553" },
-  { label: "Luni - Vineri, 09:00 - 18:00", href: "#" },
+  // Programul nu e un link (era href="#", care urca la începutul paginii).
+  { label: "Luni - Vineri, 09:00 - 18:00", href: null },
 ];
 
 const LEGAL_LINKS = [
@@ -85,9 +86,13 @@ export default function LandingFooter() {
               <ul className="space-y-2.5">
                 {CONTACT_LINKS.map((l) => (
                   <li key={l.label}>
-                    <Link href={l.href} className="text-sm text-[#6B7280] hover:text-[#111318] transition-colors">
-                      {l.label}
-                    </Link>
+                    {l.href ? (
+                      <Link href={l.href} className="text-sm text-[#6B7280] hover:text-[#111318] transition-colors">
+                        {l.label}
+                      </Link>
+                    ) : (
+                      <span className="text-sm text-[#6B7280]">{l.label}</span>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -5,10 +5,18 @@ import { GoogleButton } from "@/components/auth/google-button";
 import { AuthDivider } from "@/components/auth/auth-divider";
 import { AuthCard } from "@/components/auth/auth-card";
 import { ConsimtamantMarketing } from "@/components/consimtamant/consimtamant-marketing";
+import { onboardingCuPlan, planPreselectat } from "@/lib/plan-ales";
 
 export const metadata: Metadata = { title: "Cont nou" };
 
-export default function RegisterPage() {
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  // Planul ales pe landing („Alege Basic / Pro”): preselectat în onboarding.
+  const plan = planPreselectat((await searchParams).plan);
+
   return (
     <AuthCard>
       {/* Trial badge */}
@@ -23,14 +31,14 @@ export default function RegisterPage() {
       </div>
 
       {/* Google */}
-      <GoogleButton />
+      <GoogleButton next={plan ? onboardingCuPlan(plan) : null} />
 
       <div className="my-5">
         <AuthDivider />
       </div>
 
       {/* Form */}
-      <RegisterForm />
+      <RegisterForm plan={plan} />
 
       <ConsimtamantMarketing />
       <p className="mt-6 text-center text-sm text-[#6B7280]">

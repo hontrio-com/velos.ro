@@ -2,8 +2,13 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard";
 import { getInfoTrial } from "@/lib/sms-disponibil";
+import { planPreselectat } from "@/lib/plan-ales";
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -37,6 +42,7 @@ export default async function OnboardingPage() {
       hasStation={hasStation}
       trialFaraSms={infoTrial.trialFaraSms}
       trialZile={trialZile}
+      planInitial={planPreselectat((await searchParams).plan)}
     />
   );
 }
