@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useId } from "react";
+import { useDialogManual } from "@/hooks/use-dialog-manual";
 import { useConfirmare } from "@/components/shared/confirmare-dialog";
 import {
   X,
@@ -81,6 +82,10 @@ export function AngajatDrawer({
   onClose,
   onSuccess,
 }: Props) {
+  // Semantica și tastatura de dialog (UX-21): focus în panou, Tab ținut înăuntru, Escape.
+  const refPanou = useRef<HTMLDivElement>(null);
+  const idTitlu = useId();
+  useDialogManual(open, onClose, refPanou);
   const isEdit = !!angajat;
   const hasCont = !!angajat?.profile_id;
 
@@ -296,7 +301,7 @@ export function AngajatDrawer({
       />
 
       {/* Panel */}
-      <div className="fixed right-0 top-0 z-50 h-full w-full max-w-[460px] border-l border-[#E5E7EB] bg-white shadow-2xl flex flex-col">
+      <div ref={refPanou} role="dialog" aria-modal="true" aria-labelledby={idTitlu} tabIndex={-1} className="focus:outline-none fixed right-0 top-0 z-50 h-full w-full max-w-[460px] border-l border-[#E5E7EB] bg-white shadow-2xl flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] shrink-0">
           <div className="flex items-center gap-2.5">
@@ -308,7 +313,7 @@ export function AngajatDrawer({
               )}
             </div>
             <div>
-              <p className="font-semibold text-[#111318] text-sm">
+              <p id={idTitlu} className="font-semibold text-[#111318] text-sm">
                 {isEdit ? "Editează angajat" : "Angajat nou"}
               </p>
               <p className="text-xs text-[#6B7280]">
@@ -316,7 +321,7 @@ export function AngajatDrawer({
               </p>
             </div>
           </div>
-          <button
+          <button aria-label="Închide"
             type="button"
             onClick={onClose}
             className="rounded-md p-1.5 hover:bg-[#F7F8FA] transition-colors"

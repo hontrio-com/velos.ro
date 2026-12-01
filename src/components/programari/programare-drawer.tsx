@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useId } from "react";
+import { useDialogManual } from "@/hooks/use-dialog-manual";
 import { zilePanaLa } from "@/lib/zile";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
@@ -63,6 +64,10 @@ export function ProgramareDrawer({
   onClose,
   onUpdate,
 }: ProgramareDrawerProps) {
+  // Semantica și tastatura de dialog (UX-21): focus în panou, Tab ținut înăuntru, Escape.
+  const refPanou = useRef<HTMLDivElement>(null);
+  const idTitlu = useId();
+  useDialogManual(!!programareId, onClose, refPanou);
   const supabase = createClient();
   const queryClient = useQueryClient();
   const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -293,11 +298,11 @@ export function ProgramareDrawer({
         onClick={onClose}
       />
 
-      <div className="fixed right-0 top-0 z-50 h-full w-full max-w-[440px] border-l border-border bg-card shadow-2xl flex flex-col">
+      <div ref={refPanou} role="dialog" aria-modal="true" aria-labelledby={idTitlu} tabIndex={-1} className="focus:outline-none fixed right-0 top-0 z-50 h-full w-full max-w-[440px] border-l border-border bg-card shadow-2xl flex flex-col">
         {/* Header */}
         <div className="flex items-start justify-between px-5 py-4 border-b border-border shrink-0">
           <div className="min-w-0">
-            <p className="font-semibold text-base truncate">
+            <p id={idTitlu} className="font-semibold text-base truncate">
               {isLoading ? "..." : numeClient}
             </p>
             {p && (
@@ -328,7 +333,7 @@ export function ProgramareDrawer({
                 </Badge>
               )
             )}
-            <button
+            <button aria-label="Închide"
               type="button"
               onClick={onClose}
               className="rounded-md p-1.5 hover:bg-muted transition-colors"

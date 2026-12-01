@@ -65,6 +65,9 @@ export function SmartGallery({ urls, statieName, accent }: SmartGalleryProps) {
       {/* Lightbox */}
       {lightboxIndex !== null && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Galerie foto ${statieName}`}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
           onClick={close}
         >
@@ -72,13 +75,15 @@ export function SmartGallery({ urls, statieName, accent }: SmartGalleryProps) {
           <button
             type="button"
             onClick={close}
+            aria-label="Închide galeria"
+            autoFocus
             className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors z-10"
           >
             <X className="h-5 w-5" />
           </button>
 
           {/* Counter */}
-          <span className="absolute top-4 left-1/2 -translate-x-1/2 text-white/70 text-sm font-medium">
+          <span className="absolute top-4 left-1/2 -translate-x-1/2 text-white/70 text-sm font-medium" aria-live="polite">
             {lightboxIndex + 1} / {urls.length}
           </span>
 
@@ -87,6 +92,7 @@ export function SmartGallery({ urls, statieName, accent }: SmartGalleryProps) {
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); prev(); }}
+              aria-label="Fotografia anterioară"
               className="absolute left-2 sm:left-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors z-10"
             >
               <ChevronLeft className="h-6 w-6" />
@@ -114,6 +120,7 @@ export function SmartGallery({ urls, statieName, accent }: SmartGalleryProps) {
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); next(); }}
+              aria-label="Fotografia următoare"
               className="absolute right-2 sm:right-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors z-10"
             >
               <ChevronRight className="h-6 w-6" />

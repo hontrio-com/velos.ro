@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useId } from "react";
+import { useDialogManual } from "@/hooks/use-dialog-manual";
 import { zilePanaLa } from "@/lib/zile";
 import { unu } from "@/lib/relatie";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -101,6 +102,10 @@ export function VehiculDrawer({
   onClose,
   onUpdate,
 }: VehiculDrawerProps) {
+  // Semantica și tastatura de dialog (UX-21): focus în panou, Tab ținut înăuntru, Escape.
+  const refPanou = useRef<HTMLDivElement>(null);
+  const idTitlu = useId();
+  useDialogManual(!!vehiculId, onClose, refPanou);
   const supabase = createClient();
   const queryClient = useQueryClient();
   const [showEdit, setShowEdit] = useState(false);
@@ -196,11 +201,11 @@ export function VehiculDrawer({
         onClick={onClose}
       />
 
-      <div className="fixed right-0 top-0 z-50 h-full w-full max-w-[460px] border-l border-border bg-card shadow-2xl flex flex-col">
+      <div ref={refPanou} role="dialog" aria-modal="true" aria-labelledby={idTitlu} tabIndex={-1} className="focus:outline-none fixed right-0 top-0 z-50 h-full w-full max-w-[460px] border-l border-border bg-card shadow-2xl flex flex-col">
         {/* Header */}
         <div className="flex items-start justify-between px-5 py-4 border-b border-border shrink-0">
           <div className="min-w-0">
-            <p className="font-semibold text-base font-mono truncate">
+            <p id={idTitlu} className="font-semibold text-base font-mono truncate">
               {isLoading ? "..." : (v?.nr_inmatriculare ?? "-")}
             </p>
             {v && (
@@ -211,7 +216,7 @@ export function VehiculDrawer({
           </div>
           <div className="flex items-center gap-2 shrink-0 ml-3">
             {v && <ItpBadge expirare={v.expirare_itp} />}
-            <button
+            <button aria-label="Închide"
               type="button"
               onClick={onClose}
               className="rounded-md p-1.5 hover:bg-muted transition-colors"

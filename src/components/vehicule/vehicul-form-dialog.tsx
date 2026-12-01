@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, useRef, useId } from "react";
+import { useDialogManual } from "@/hooks/use-dialog-manual";
 import { normalizeazaNr } from "@/lib/nr-inmatriculare";
 import { X, Loader2, Car, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,10 @@ export function VehiculFormDialog({
   onClose,
   onSave,
 }: VehiculFormDialogProps) {
+  // Semantica și tastatura de dialog (UX-21): focus în panou, Tab ținut înăuntru, Escape.
+  const refPanou = useRef<HTMLDivElement>(null);
+  const idTitlu = useId();
+  useDialogManual(true, onClose, refPanou);
   // O singură instanță (altfel efectul de căutare ar rula la fiecare randare).
   const [supabase] = useState(() => createClient());
   const [isPending, startTransition] = useTransition();
@@ -235,11 +240,11 @@ export function VehiculFormDialog({
       />
 
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-lg flex flex-col max-h-[90vh]">
+        <div ref={refPanou} role="dialog" aria-modal="true" aria-labelledby={idTitlu} tabIndex={-1} className="focus:outline-none bg-card border border-border rounded-2xl shadow-2xl w-full max-w-lg flex flex-col max-h-[90vh]">
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
             <div>
-              <p className="font-semibold text-base">
+              <p id={idTitlu} className="font-semibold text-base">
                 {isEdit ? "Editează vehicul" : "Vehicul nou"}
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -248,7 +253,7 @@ export function VehiculFormDialog({
                   : "Adaugă un vehicul și proprietarul acestuia"}
               </p>
             </div>
-            <button
+            <button aria-label="Închide"
               type="button"
               onClick={onClose}
               className="rounded-md p-1.5 hover:bg-muted transition-colors"

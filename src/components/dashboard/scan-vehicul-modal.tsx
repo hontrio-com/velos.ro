@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useId } from "react";
+import { useDialogManual } from "@/hooks/use-dialog-manual";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { X, ScanText, Loader2, Camera, CheckCircle2 } from "lucide-react";
@@ -13,6 +14,10 @@ interface Props {
 }
 
 export function ScanVehiculModal({ onClose, onPlateScan }: Props) {
+  // Semantica și tastatura de dialog (UX-21): focus în panou, Tab ținut înăuntru, Escape.
+  const refPanou = useRef<HTMLDivElement>(null);
+  const idTitlu = useId();
+  useDialogManual(true, onClose, refPanou);
   const cameraRef = useRef<HTMLInputElement>(null);
   const [scanning, setScanning] = useState(false);
 
@@ -51,7 +56,8 @@ export function ScanVehiculModal({ onClose, onPlateScan }: Props) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 40, scale: 0.96 }}
           transition={{ duration: 0.22 }}
-          className="w-full max-w-sm bg-white rounded-2xl shadow-xl overflow-hidden"
+          ref={refPanou} role="dialog" aria-modal="true" aria-labelledby={idTitlu} tabIndex={-1}
+          className="w-full max-w-sm bg-white rounded-2xl shadow-xl overflow-hidden focus:outline-none"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -60,9 +66,9 @@ export function ScanVehiculModal({ onClose, onPlateScan }: Props) {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF6FF]">
                 <ScanText className="h-4 w-4 text-[#1877F2]" />
               </div>
-              <p className="text-sm font-semibold text-[#111318]">Scanează plăcuța</p>
+              <p id={idTitlu} className="text-sm font-semibold text-[#111318]">Scanează plăcuța</p>
             </div>
-            <button
+            <button aria-label="Închide"
               type="button"
               onClick={onClose}
               className="text-[#6B7280] hover:text-[#374151] transition-colors"

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef, useId } from "react";
+import { useDialogManual } from "@/hooks/use-dialog-manual";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { X, Car, Loader2 } from "lucide-react";
@@ -18,6 +19,10 @@ interface Props {
 }
 
 export function QuickAddVehiculModal({ statieId, prefillPlate = "", onClose, onSave }: Props) {
+  // Semantica și tastatura de dialog (UX-21): focus în panou, Tab ținut înăuntru, Escape.
+  const refPanou = useRef<HTMLDivElement>(null);
+  const idTitlu = useId();
+  useDialogManual(true, onClose, refPanou);
   const supabase = createClient();
   const [isPending, startTransition] = useTransition();
   const [plate, setPlate] = useState(prefillPlate.toUpperCase());
@@ -82,7 +87,8 @@ export function QuickAddVehiculModal({ statieId, prefillPlate = "", onClose, onS
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 40, scale: 0.96 }}
           transition={{ duration: 0.22 }}
-          className="w-full max-w-sm bg-white rounded-2xl shadow-xl overflow-hidden"
+          ref={refPanou} role="dialog" aria-modal="true" aria-labelledby={idTitlu} tabIndex={-1}
+          className="w-full max-w-sm bg-white rounded-2xl shadow-xl overflow-hidden focus:outline-none"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -92,11 +98,11 @@ export function QuickAddVehiculModal({ statieId, prefillPlate = "", onClose, onS
                 <Car className="h-4 w-4 text-[#16A34A]" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-[#111318]">Adăugare rapidă vehicul</p>
+                <p id={idTitlu} className="text-sm font-semibold text-[#111318]">Adăugare rapidă vehicul</p>
                 <p className="text-xs text-[#6B7280]">Câmpuri esențiale — detalii mai târziu</p>
               </div>
             </div>
-            <button type="button" onClick={onClose} className="text-[#6B7280] hover:text-[#374151] transition-colors">
+            <button aria-label="Închide" type="button" onClick={onClose} className="text-[#6B7280] hover:text-[#374151] transition-colors">
               <X className="h-4 w-4" />
             </button>
           </div>

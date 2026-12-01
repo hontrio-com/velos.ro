@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useId } from "react";
+import { useDialogManual } from "@/hooks/use-dialog-manual";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
@@ -67,6 +68,10 @@ export function ProgramareNouaDrawer({
   defaultTime,
   onSuccess,
 }: ProgramareNouaDrawerProps) {
+  // Semantica și tastatura de dialog (UX-21): focus în panou, Tab ținut înăuntru, Escape.
+  const refPanou = useRef<HTMLDivElement>(null);
+  const idTitlu = useId();
+  useDialogManual(open, onClose, refPanou);
   const supabase = createClient();
   const queryClient = useQueryClient();
 
@@ -253,16 +258,16 @@ export function ProgramareNouaDrawer({
       />
 
       {/* Panel */}
-      <div className="fixed right-0 top-0 z-50 h-full w-full max-w-[480px] bg-white border-l border-[#E5E7EB] shadow-2xl flex flex-col">
+      <div ref={refPanou} role="dialog" aria-modal="true" aria-labelledby={idTitlu} tabIndex={-1} className="focus:outline-none fixed right-0 top-0 z-50 h-full w-full max-w-[480px] bg-white border-l border-[#E5E7EB] shadow-2xl flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] shrink-0">
           <div>
-            <p className="font-semibold text-[#111318]">Programare nouă</p>
+            <p id={idTitlu} className="font-semibold text-[#111318]">Programare nouă</p>
             <p className="text-xs text-[#6B7280] mt-0.5">
               {STEP_LABELS[step]} — pasul {step} din 3
             </p>
           </div>
-          <button
+          <button aria-label="Închide"
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 hover:bg-[#F9FAFB] transition-colors"
