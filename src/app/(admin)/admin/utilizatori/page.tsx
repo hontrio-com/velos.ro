@@ -46,38 +46,47 @@ export default async function AdminUtilizatoriPage() {
   await cereAdminPagina();
   const supabase = createServiceClient();
 
-  const { data: users } = await supabase
-    .from("profiles")
-    .select("id, email, full_name, plan, sms_credit, trial_expires_at, is_admin, suspended_at, suspend_reason, created_at")
-    .order("created_at", { ascending: false });
+  // Luna curentă în UTC, ca sms_quota.
+  const thisMonth = new Date().toISOString().substring(0, 7) + "-01";
 
-  // Get statii count per user
-  const { data: statiiCounts } = await supabase
-    .from("statii")
-    .select("owner_id");
+  // Cele patru citiri sunt independente: în paralel (înainte, una după alta — PERF-20).
+  // fetchAll: fără plafonul PostgREST de 1000 de rânduri pe cerere.
+  const [users, statiiCounts, quotas, trimiseLuna] = await Promise.all([
+    fetchAll((from, to) =>
+      supabase
+        .from("profiles")
+        .select("id, email, full_name, plan, sms_credit, trial_expires_at, is_admin, suspended_at, suspend_reason, created_at")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
+    fetchAll((from, to) =>
+      supabase.from("statii").select("owner_id").order("id", { ascending: true }).range(from, to)
+    ),
+    fetchAll((from, to) =>
+      supabase
+        .from("sms_quota")
+        .select("profile_id, sms_trimise, sms_limita")
+        .eq("luna", thisMonth)
+        .order("profile_id", { ascending: true })
+        .range(from, to)
+    ),
+    // SMS trimise luna aceasta: toate (incluse + din credit), din mesaje. Dacă citirea
+    // eșuează, cifra din sms_quota, ca înainte. Limita rămâne cea din sms_quota.
+    smsTrimiseLuna(supabase, thisMonth),
+  ]);
 
   const countMap: Record<string, number> = {};
-  statiiCounts?.forEach((s) => {
+  statiiCounts.forEach((s) => {
     countMap[s.owner_id] = (countMap[s.owner_id] ?? 0) + 1;
   });
 
-  // Get SMS quota for current month
-  const thisMonth = new Date().toISOString().substring(0, 7) + "-01";
-  const { data: quotas } = await supabase
-    .from("sms_quota")
-    .select("profile_id, sms_trimise, sms_limita")
-    .eq("luna", thisMonth);
-
   const quotaMap: Record<string, { trimise: number; limita: number }> = {};
-  quotas?.forEach((q) => {
+  quotas.forEach((q) => {
     quotaMap[q.profile_id] = { trimise: q.sms_trimise, limita: q.sms_limita };
   });
 
-  // SMS trimise luna aceasta: toate (incluse + din credit), din mesaje. Dacă citirea
-  // eșuează, cifra din sms_quota, ca înainte. Limita rămâne cea din sms_quota.
-  const trimiseLuna = await smsTrimiseLuna(supabase, thisMonth);
-
-  const enriched = users?.map((u) => ({
+  const enriched = users.map((u) => ({
     ...u,
     statiiCount: countMap[u.id] ?? 0,
     // Cel puțin cifra din sms_quota: rândurile din mesaje dispar odată cu stația ștearsă
@@ -86,7 +95,7 @@ export default async function AdminUtilizatoriPage() {
     // Incluse în plan consumate luna aceasta (sms_quota); null = niciun rând pe luna aceasta.
     smsIncluse: quotaMap[u.id] ? quotaMap[u.id].trimise : null,
     smsLimita: quotaMap[u.id]?.limita ?? 0,
-  })) ?? [];
+  }));
 
   return (
     <div className="p-6">
