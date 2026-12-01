@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { LoginForm } from "@/components/auth/login-form";
 import { GoogleButton } from "@/components/auth/google-button";
 import { AuthDivider } from "@/components/auth/auth-divider";
 import { AuthCard } from "@/components/auth/auth-card";
+import { caleInternaSigura } from "@/lib/cale-sigura";
 
 export const metadata: Metadata = {
   title: "Autentificare",
@@ -23,8 +23,10 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const { error } = await searchParams;
+  const { error, next: nextCerut } = await searchParams;
   const mesajEroare = typeof error === "string" ? MESAJE_EROARE[error] : undefined;
+  // Pagina cerută înainte de expirarea sesiunii (setată de proxy).
+  const next = caleInternaSigura(typeof nextCerut === "string" ? nextCerut : null);
 
   return (
     <AuthCard>
@@ -38,7 +40,7 @@ export default async function LoginPage({
       )}
 
       {/* Google */}
-      <GoogleButton />
+      <GoogleButton next={next} />
 
       {/* Divider */}
       <div className="my-5">
@@ -46,7 +48,7 @@ export default async function LoginPage({
       </div>
 
       {/* Form */}
-      <LoginForm />
+      <LoginForm next={next} />
 
       {/* Footer link */}
       <p className="mt-6 text-center text-sm text-[#6B7280]">

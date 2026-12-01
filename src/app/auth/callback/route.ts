@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { trimiteBunVenitDacaAbiaConfirmat } from "@/lib/cont-email";
+import { caleInternaSigura, COOKIE_NEXT } from "@/lib/cale-sigura";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -9,18 +10,17 @@ export async function GET(request: NextRequest) {
   const tip = searchParams.get("type");
   // Doar o cale din aplicație: „@evil.com" (=> https://www.velos.ro@evil.com),
   // „//evil.com" sau „/\evil.com" ar trimite utilizatorul pe alt domeniu.
-  const nextCerut = searchParams.get("next");
+  // Autentificarea cu Google aduce pagina cerută în cookie (adresa de revenire OAuth
+  // e fixă); linkurile din email, ca parametru.
+  const cookieNext = request.cookies.get(COOKIE_NEXT)?.value;
   const next =
-    nextCerut &&
-    nextCerut.startsWith("/") &&
-    !nextCerut.startsWith("//") &&
-    !nextCerut.startsWith("/\\") &&
-    new URL(nextCerut, origin).origin === origin
-      ? nextCerut
-      : "/dashboard";
+    caleInternaSigura(searchParams.get("next")) ??
+    (code && cookieNext ? caleInternaSigura(decodeURIComponent(cookieNext)) : null) ??
+    "/dashboard";
 
   if (code) {
     const response = NextResponse.redirect(`${origin}${next}`);
+    if (cookieNext) response.cookies.set(COOKIE_NEXT, "", { maxAge: 0, path: "/" });
 
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,

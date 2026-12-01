@@ -15,6 +15,7 @@ import { COOKIE_CONSIMTAMANT, alegereDinCookie } from "@/lib/consimtamant";
 import { sendMetaEvent } from "@/lib/meta-conversions";
 import { clearImpersonareCookies } from "@/lib/impersonation";
 import { destinatieDupaAutentificare } from "@/lib/destinatie-acces";
+import { caleInternaSigura } from "@/lib/cale-sigura";
 import { inLimita, ipClient, MESAJ_LIMITA } from "@/lib/limita-rata";
 import { contDupaEmail, emailValid, normalizeazaEmail, trimiteBunVenitDacaAbiaConfirmat } from "@/lib/cont-email";
 
@@ -76,7 +77,12 @@ export async function loginAction(
     return { error: "Email sau parolă incorectă" };
   }
 
-  redirect(await destinatieDupaAutentificare(supabase));
+  // Pagina cerută înainte de autentificare (sesiune expirată), doar dacă accesul nu
+  // trimite oricum în altă parte (Abonament, Onboarding, Suspendat); proxy-ul
+  // verifică apoi permisiunile pe pagina respectivă.
+  const destinatie = await destinatieDupaAutentificare(supabase);
+  const next = caleInternaSigura(formData.get("next") as string | null);
+  redirect(destinatie === "/dashboard" && next ? next : destinatie);
 }
 
 export async function registerAction(
@@ -213,26 +219,6 @@ export async function bunVenitDupaConfirmareAction(): Promise<void> {
     data: { user },
   } = await supabase.auth.getUser();
   if (user) await trimiteBunVenitDacaAbiaConfirmat(user);
-}
-
-export async function signInWithGoogleAction() {
-  const supabase = await createClient();
-  const { headers } = await import("next/headers");
-  const headersList = await headers();
-  const host = headersList.get("host") ?? "localhost:3000";
-  const proto = host.includes("localhost") ? "http" : "https";
-  const baseUrl = `${proto}://${host}`;
-
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: `${baseUrl}/auth/callback`,
-      queryParams: { access_type: "offline", prompt: "consent" },
-    },
-  });
-
-  if (error) return { error: error.message };
-  if (data.url) redirect(data.url);
 }
 
 export async function logoutAction() {

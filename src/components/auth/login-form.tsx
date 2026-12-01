@@ -31,7 +31,7 @@ function fieldAnim(i: number) {
   };
 }
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string | null }) {
   const [state, formAction] = useActionState(loginAction, null);
   const [isPending, startTransition] = useTransition();
 
@@ -55,6 +55,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       {/* Server error */}
       <AnimatePresence>
         {state?.error && (

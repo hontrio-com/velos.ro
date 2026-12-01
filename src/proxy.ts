@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { caleInternaSigura } from "@/lib/cale-sigura";
 import { IMPERSONARE_COOKIE, idSesiune, parseImpersonareCookie } from "@/lib/impersonation-shared";
 import { jurnalizeazaActiuneImpersonare } from "@/lib/jurnal-impersonare";
 import { decizieAcces, esteRutaAdmin, esteRutaDashboard, type StareAcces } from "@/lib/acces-rute";
@@ -94,7 +95,9 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   };
 
   if (!userId && (protectedRoutes.some((r) => pathname.startsWith(r)) || esteRutaDashboard(pathname))) {
-    return redirectCatre("/login");
+    // Sesiune expirată: după autentificare, înapoi la pagina cerută (nu la Dashboard).
+    const cerut = pathname === "/dashboard" ? null : caleInternaSigura(pathname + request.nextUrl.search);
+    return redirectCatre(cerut ? `/login?next=${encodeURIComponent(cerut)}` : "/login");
   }
 
   if (userId && authRoutes.some((r) => pathname.startsWith(r))) {

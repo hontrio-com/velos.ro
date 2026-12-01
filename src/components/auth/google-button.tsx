@@ -3,12 +3,19 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
+import { COOKIE_NEXT } from "@/lib/cale-sigura";
 
-export function GoogleButton() {
+export function GoogleButton({ next }: { next?: string | null } = {}) {
   const [isPending, setIsPending] = useState(false);
 
   async function handleClick() {
     setIsPending(true);
+    // Adresa de revenire OAuth trebuie să fie exact cea din lista Supabase, deci pagina
+    // cerută (?next) trece printr-un cookie de 10 minute, citit de /auth/callback.
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = next
+      ? `${COOKIE_NEXT}=${encodeURIComponent(next)}; Max-Age=600; Path=/; SameSite=Lax${secure}`
+      : `${COOKIE_NEXT}=; Max-Age=0; Path=/`;
     const supabase = createClient();
     const base = process.env.NEXT_PUBLIC_APP_URL ?? window.location.origin;
     await supabase.auth.signInWithOAuth({
