@@ -2,12 +2,17 @@
 
 import Link from "next/link";
 import { ExternalLink, Calendar, Globe } from "lucide-react";
+import { CopiazaLink } from "@/components/shared/copiaza-link";
+import { CodQrPagina } from "@/components/shared/cod-qr-pagina";
 
 interface SmartPageBannerProps {
   slug: string;
+  /** Pentru afișul cu codul QR. */
+  numeStatie: string;
 }
 
-export function SmartPageBanner({ slug }: SmartPageBannerProps) {
+export function SmartPageBanner({ slug, numeStatie }: SmartPageBannerProps) {
+  const url = `https://www.velos.ro/${slug}`;
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 rounded-xl border border-[#BFDBFE] bg-gradient-to-r from-[#EFF6FF] to-[#F0F9FF] px-5 py-4">
       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#DBEAFE] shrink-0">
@@ -21,9 +26,11 @@ export function SmartPageBanner({ slug }: SmartPageBannerProps) {
           Clienții tăi pot face programări direct de pe <span className="font-medium text-[#1877F2]">velos.ro/{slug}</span>
         </p>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <CopiazaLink url={url} />
+        <CodQrPagina url={url} numeStatie={numeStatie} />
         <Link
-          href={`https://www.velos.ro/${slug}`}
+          href={url}
           target="_blank"
           className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-[#E5E7EB] px-3 py-2 text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] transition-colors shadow-sm"
         >

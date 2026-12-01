@@ -384,7 +384,7 @@ export default async function DashboardPage() {
       {/* Banner Smart Page / Programări */}
       {paginaPublica && statie.slug && (
         <FadeUp delay={0.08}>
-          <SmartPageBanner slug={statie.slug} />
+          <SmartPageBanner slug={statie.slug} numeStatie={statie.nume} />
         </FadeUp>
       )}
 

@@ -20,6 +20,8 @@ import {
 import type { SmartPageData, SmartServicii, ChatbotQA } from "@/lib/actions/smart-page";
 import { SmartPageStatsTab } from "./smart-page-stats-tab";
 import { cn } from "@/lib/utils";
+import { CopiazaLink } from "@/components/shared/copiaza-link";
+import { CodQrPagina } from "@/components/shared/cod-qr-pagina";
 import { accentAccesibil, normalizeazaHex } from "@/lib/contrast";
 
 const TABS = [
@@ -249,6 +251,12 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
                   className="flex items-center gap-1 text-xs text-[#1877F2] font-medium hover:underline shrink-0">
                   <ExternalLink className="h-3.5 w-3.5" />Deschide
                 </a>
+              </div>
+            )}
+            {activa && (
+              <div className="flex flex-wrap gap-2">
+                <CopiazaLink url={`https://www.velos.ro${publicUrl}`} />
+                <CodQrPagina url={`https://www.velos.ro${publicUrl}`} numeStatie={statieNume} />
               </div>
             )}
 
