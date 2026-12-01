@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { fetchAll } from "@/lib/fetch-all";
-import { differenceInDays, parseISO } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { Sparkles, Loader2, Clock, Bell, ShieldAlert, FileText } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,8 @@ import { TabTemplates } from "./tab-templates";
 import type { TipReminder } from "@/lib/remindere-generator";
 import { SmsCreditCallout } from "@/components/sms/sms-credit-callout";
 import { SMS_DISPONIBIL_KEY } from "@/hooks/use-sms-disponibil";
+import { EroareIncarcare } from "@/components/shared/eroare-incarcare";
+import { aziInRomania } from "@/lib/remindere-actualitate";
 
 interface RemindereClientProps {
   statieId: string;
@@ -40,7 +42,12 @@ export function RemindereClient({ statieId, statie }: RemindereClientProps) {
   }, [queryClient, statieId]);
 
   // All reminders
-  const { data: allRemindere = [], isLoading: loadingAll } = useQuery({
+  const {
+    data: allRemindere = [],
+    isLoading: loadingAll,
+    isError: eroareRemindere,
+    refetch: refetchRemindere,
+  } = useQuery({
     queryKey: ["remindere", statieId],
     queryFn: async () => {
       const data = await fetchAll((from, to) =>
@@ -65,10 +72,17 @@ export function RemindereClient({ statieId, statie }: RemindereClientProps) {
   });
 
   // ITP vehicles
-  const { data: itpVehicule = [], isLoading: loadingVehicule } = useQuery({
+  const {
+    data: itpVehicule = [],
+    isLoading: loadingVehicule,
+    isError: eroareVehicule,
+    refetch: refetchVehicule,
+  } = useQuery({
     queryKey: ["itp-vehicule", statieId],
     queryFn: async () => {
-      const today = new Date();
+      // Ziua de azi în România (nu în UTC): aproape de miezul nopții, intervalul nu se
+      // mai decalează cu o zi.
+      const today = parseISO(aziInRomania());
       const thirtyDaysLater = new Date(today);
       thirtyDaysLater.setDate(thirtyDaysLater.getDate() + 30);
       // Doar ITP-urile expirate în ultimele 30 de zile: istoricul vechi (ex. mii de
@@ -77,11 +91,8 @@ export function RemindereClient({ statieId, statie }: RemindereClientProps) {
       const thirtyDaysAgo = new Date(today);
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-      const { data: statie } = await supabase
-        .from("statii")
-        .select("id, nume, telefon")
-        .eq("id", statieId)
-        .single();
+      // Datele stației vin deja ca prop (fără încă o cerere).
+      const statieSms = { id: statieId, nume: statie.nume, telefon: statie.telefon };
 
       const vehicule = await fetchAll((from, to) =>
         supabase
@@ -92,8 +103,8 @@ export function RemindereClient({ statieId, statie }: RemindereClientProps) {
           `)
           .eq("statie_id", statieId)
           .not("expirare_itp", "is", null)
-          .gte("expirare_itp", thirtyDaysAgo.toISOString().split("T")[0])
-          .lte("expirare_itp", thirtyDaysLater.toISOString().split("T")[0])
+          .gte("expirare_itp", format(thirtyDaysAgo, "yyyy-MM-dd"))
+          .lte("expirare_itp", format(thirtyDaysLater, "yyyy-MM-dd"))
           .order("id", { ascending: true })
           .range(from, to)
       );
@@ -102,7 +113,7 @@ export function RemindereClient({ statieId, statie }: RemindereClientProps) {
         ...v,
         expirare_itp: v.expirare_itp!,
         client: Array.isArray(v.client) ? v.client[0] : v.client,
-        statie: statie ?? null,
+        statie: statieSms,
       })) as ItpVehicul[];
     },
   });
@@ -115,13 +126,18 @@ export function RemindereClient({ statieId, statie }: RemindereClientProps) {
       globale: {} as Partial<Record<TipReminder, string>>,
     },
     isLoading: loadingTemplates,
+    isError: eroareTemplates,
+    refetch: refetchTemplates,
   } = useQuery({
     queryKey: ["sms-templates", statieId],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("sms_templates")
         .select("tip, mesaj, statie_id")
         .or(`statie_id.eq.${statieId},statie_id.is.null`);
+      // Fără șabloane încărcate, editorul ar arăta textele implicite ca și cum ar fi
+      // ale stației: eroarea se afișează, nu se înghite.
+      if (error) throw new Error(error.message);
 
       const proprii: Partial<Record<TipReminder, string | null>> = {};
       const globaleMap: Partial<Record<TipReminder, string>> = {};
@@ -212,16 +228,23 @@ export function RemindereClient({ statieId, statie }: RemindereClientProps) {
 
         {/* Tab content */}
         <div className="p-5">
-          {activeTab === "pending" && (
+          {(activeTab === "pending" || activeTab === "toate") && eroareRemindere ? (
+            <EroareIncarcare ce="reminderele" onRetry={refetchRemindere} compact />
+          ) : activeTab === "itp" && eroareVehicule ? (
+            <EroareIncarcare ce="vehiculele cu ITP-ul aproape de expirare" onRetry={refetchVehicule} compact />
+          ) : activeTab === "templates" && eroareTemplates ? (
+            <EroareIncarcare ce="șabloanele SMS" onRetry={refetchTemplates} compact />
+          ) : null}
+          {activeTab === "pending" && !eroareRemindere && (
             <TabPending remindere={pendingRemindere} isLoading={loadingAll} onUpdate={invalidateAll} />
           )}
-          {activeTab === "toate" && (
+          {activeTab === "toate" && !eroareRemindere && (
             <TabToate remindere={allRemindere} isLoading={loadingAll} onUpdate={invalidateAll} />
           )}
-          {activeTab === "itp" && (
+          {activeTab === "itp" && !eroareVehicule && (
             <TabItpExpirare vehicule={itpVehicule} statieId={statieId} isLoading={loadingVehicule} onUpdate={invalidateAll} />
           )}
-          {activeTab === "templates" && !loadingTemplates && (
+          {activeTab === "templates" && !loadingTemplates && !eroareTemplates && (
             <TabTemplates
               templates={templates}
               globale={globale}

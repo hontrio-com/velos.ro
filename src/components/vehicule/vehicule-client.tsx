@@ -24,6 +24,8 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
+import { EroareIncarcare } from "@/components/shared/eroare-incarcare";
+import { aziInRomania } from "@/lib/remindere-actualitate";
 import { format, parseISO, addDays } from "date-fns";
 import { ro } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -108,6 +110,8 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
   const {
     data,
     isLoading,
+    isError,
+    refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -115,8 +119,9 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
     queryKey: ["vehicule-list", statieId, itpFilter, cautare],
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
-      const azi = format(new Date(), "yyyy-MM-dd");
-      const peste30 = format(addDays(new Date(), 30), "yyyy-MM-dd");
+      // Ziua de azi în România, ca la contoarele de sus (statistici_vehicule).
+      const azi = aziInRomania();
+      const peste30 = format(addDays(parseISO(azi), 30), "yyyy-MM-dd");
       // Fără caracterele speciale ale filtrului PostgREST (virgula, parantezele etc.).
       const text = cautare.replace(/[,()"*%\\]/g, " ").replace(/\s+/g, " ").trim();
 
@@ -131,7 +136,13 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
         ]
           .filter(Boolean)
           .join(",");
-        const { data: clienti } = await supabase.from("clienti").select("id").eq("statie_id", statieId).or(filtre).limit(200);
+        const { data: clienti, error: eroareClienti } = await supabase
+          .from("clienti")
+          .select("id")
+          .eq("statie_id", statieId)
+          .or(filtre)
+          .limit(200);
+        if (eroareClienti) throw eroareClienti;
         idClienti = (clienti ?? []).map((c) => c.id);
       }
 
@@ -257,6 +268,8 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
             <Skeleton key={i} className="h-36 rounded-xl" />
           ))}
         </div>
+      ) : isError && !data ? (
+        <EroareIncarcare ce="vehiculele" onRetry={refetch} />
       ) : filtered && filtered.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {filtered.map((v) => {

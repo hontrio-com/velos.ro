@@ -11,6 +11,7 @@ import { CalendarDays, Search, Plus, LayoutList, CalendarPlus } from "lucide-rea
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
+import { EroareIncarcare } from "@/components/shared/eroare-incarcare";
 import { ProgramareCard } from "./programare-card";
 import { ProgramariStats } from "./programari-stats";
 import { DayNavigator } from "./day-navigator";
@@ -109,7 +110,12 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statieId, mainTab]);
 
-  const { data: programari, isLoading } = useQuery({
+  const {
+    data: programari,
+    isLoading,
+    isError: eroareProgramari,
+    refetch: refetchProgramari,
+  } = useQuery({
     queryKey: ["programari", statieId, selectedDate],
     queryFn: async () => {
       return fetchAll((from, to) =>
@@ -346,6 +352,8 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
                 <Skeleton key={i} className="h-[76px] w-full rounded-xl" />
               ))}
             </div>
+          ) : eroareProgramari && !programari ? (
+            <EroareIncarcare ce="programările" onRetry={refetchProgramari} />
           ) : filtered && filtered.length > 0 ? (
             <div className="space-y-2.5">
               {filtered.map((p) => (

@@ -3,6 +3,7 @@
 import { useState, useRef, useCallback } from "react";
 import { zilePanaLa } from "@/lib/zile";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { EroareIncarcare } from "@/components/shared/eroare-incarcare";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
@@ -96,14 +97,20 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
   const dropRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
 
-  const { data: documente = [], isLoading } = useQuery<DocumentRow[]>({
+  const {
+    data: documente = [],
+    isLoading,
+    isError: eroareDocumente,
+    refetch: refetchDocumente,
+  } = useQuery<DocumentRow[]>({
     queryKey: ["documente", vehiculId],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("documente_vehicule")
         .select("*")
         .eq("vehicul_id", vehiculId)
         .order("created_at", { ascending: false });
+      if (error) throw new Error(error.message);
       return (data ?? []) as DocumentRow[];
     },
   });
@@ -437,6 +444,8 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => <div key={i} className="h-16 bg-[#F9FAFB] rounded-xl animate-pulse" />)}
         </div>
+      ) : eroareDocumente ? (
+        <EroareIncarcare ce="documentele" onRetry={refetchDocumente} compact />
       ) : totalDocs === 0 && !form.open ? (
         <div className="bg-white border border-[#E5E7EB] rounded-xl py-16 flex flex-col items-center text-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EFF6FF]">

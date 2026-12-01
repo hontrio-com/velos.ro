@@ -17,7 +17,7 @@ import {
   subDays,
 } from "date-fns";
 import { ro } from "date-fns/locale";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, AlertTriangle, RotateCcw } from "lucide-react";
 import {
   Calendar,
   dateFnsLocalizer,
@@ -197,7 +197,7 @@ export function ProgramariCalendar({
     return format(currentDate, "yyyy-MM-dd");
   })();
 
-  const { data: programari } = useQuery<ProgramareRow[]>({
+  const { data: programari, isError: eroareProgramari, refetch: refetchProgramari, isFetching } = useQuery<ProgramareRow[]>({
     queryKey: ["programari-calendar", statieId, rangeStart, rangeEnd],
     queryFn: async () => {
       const data = await fetchAll((pFrom, pTo) =>
@@ -305,6 +305,22 @@ export function ProgramariCalendar({
 
   return (
     <div className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden rbc-wrapper">
+      {/* Cererea eșuată nu se afișează ca un calendar gol (UX-11). */}
+      {eroareProgramari && (
+        <div role="alert" className="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
+          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
+          <span className="flex-1">Nu am putut încărca programările din calendar. Datele nu s-au pierdut.</span>
+          <button
+            type="button"
+            onClick={() => refetchProgramari()}
+            disabled={isFetching}
+            className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-white px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-60"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+            Reîncearcă
+          </button>
+        </div>
+      )}
       <style>{`
         .rbc-wrapper .rbc-calendar { font-family: inherit; }
 
