@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ShieldOff, Mail } from "lucide-react";
+import { ShieldOff, Mail, LogOut } from "lucide-react";
+import { logoutAction } from "@/lib/actions/auth";
 import { format } from "date-fns";
 import { ro } from "date-fns/locale";
 import Image from "next/image";
@@ -66,12 +67,22 @@ export default async function SuspendatPage() {
           </p>
 
           <a
-            href="mailto:contact@itpbase.ro?subject=Contestatie%20suspendare%20cont"
+            href="mailto:contact@velos.ro?subject=Contestatie%20suspendare%20cont"
             className="inline-flex items-center gap-2 bg-[#1877F2] hover:bg-[#1565D8] text-white text-sm font-medium px-6 py-2.5 rounded-lg transition-colors"
           >
             <Mail className="h-4 w-4" />
             Contactează suportul
           </a>
+
+          <form action={logoutAction} className="mt-3">
+            <button
+              type="submit"
+              className="inline-flex items-center gap-2 border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[#374151] text-sm font-medium px-6 py-2.5 rounded-lg transition-colors"
+            >
+              <LogOut className="h-4 w-4" />
+              Deconectare
+            </button>
+          </form>
         </div>
       </div>
     </div>
