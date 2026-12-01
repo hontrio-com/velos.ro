@@ -16,6 +16,7 @@ import { sendMetaEvent } from "@/lib/meta-conversions";
 import { clearImpersonareCookies } from "@/lib/impersonation";
 import { destinatieDupaAutentificare } from "@/lib/destinatie-acces";
 import { caleInternaSigura } from "@/lib/cale-sigura";
+import { esteBotBlocat, MESAJ_BOT } from "@/lib/anti-bot";
 import { onboardingCuPlan, planPreselectat } from "@/lib/plan-ales";
 import { inLimita, ipClient, MESAJ_LIMITA } from "@/lib/limita-rata";
 import { contDupaEmail, emailValid, normalizeazaEmail, trimiteBunVenitDacaAbiaConfirmat } from "@/lib/cont-email";
@@ -58,6 +59,8 @@ export async function loginAction(
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message };
   }
+
+  if (await esteBotBlocat("login")) return { error: MESAJ_BOT };
 
   // Încercări de parole: cel mult 20 la 10 minute de pe un IP și 10 pe un email.
   const ip = await ipClient();
@@ -104,6 +107,8 @@ export async function registerAction(
 
   const email = normalizeazaEmail(parsed.data.email);
   const nume = parsed.data.full_name.trim();
+
+  if (await esteBotBlocat("register")) return { error: MESAJ_BOT };
 
   // Conturi noi: cel mult 5 pe oră de pe același IP. Spre aceeași adresă pleacă cel
   // mult 3 emailuri pe oră (peste, același răspuns, fără email: nu se poate bombarda
@@ -203,6 +208,7 @@ export async function registerAction(
 export async function retrimiteConfirmareAction(emailBrut: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const email = typeof emailBrut === "string" ? normalizeazaEmail(emailBrut) : "";
   if (!emailValid(email)) return { ok: false, error: "Adresa de email nu e validă." };
+  if (await esteBotBlocat("retrimite-confirmare")) return { ok: false, error: MESAJ_BOT };
   if (!(await inLimita(`confirmare:ip:${await ipClient()}`, 3600, 10))) return { ok: false, error: MESAJ_LIMITA };
   if (!(await inLimita(`confirmare:email:${email}`, 3600, 3))) return { ok: true };
 
@@ -250,6 +256,7 @@ export async function forgotPasswordAction(
   // existente), iar emailurile de resetare sunt limitate: 3 pe oră per adresă și
   // 10 pe oră per IP. Erorile rămân în jurnalul serverului.
   const email = normalizeazaEmail(parsed.data.email);
+  if (await esteBotBlocat("resetare-parola")) return { error: MESAJ_BOT };
   if (!(await inLimita(`reset:ip:${await ipClient()}`, 3600, 10))) {
     return { error: MESAJ_LIMITA };
   }
