@@ -1,6 +1,6 @@
-# Verificări la fiecare push pe main și la fiecare pull request: tipurile TypeScript
-# și testele unitare (tests/*.test.mts). Nu au nevoie de chei sau de baza de date.
-# Lint-ul intră aici după rezolvarea erorilor ESLint vechi (vezi audit, Faza 4).
+# Verificări la fiecare push pe main și la fiecare pull request: tipurile TypeScript,
+# ESLint (0 erori din 01.12.2026; avertismentele nu opresc) și testele unitare
+# (tests/*.test.mts). Nu au nevoie de chei sau de baza de date.
 name: CI
 
 on:
@@ -24,5 +24,7 @@ jobs:
       - run: npm ci
       - name: Tipuri (TypeScript)
         run: npm run typecheck
+      - name: Lint (ESLint)
+        run: npm run lint
       - name: Teste unitare
         run: npm test

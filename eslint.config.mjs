@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Doar locale (nu sunt în git): worktree-uri, rapoarte de audit, scripturi de import.
+    ".claude/**",
+    "audit-*/**",
+    "lansare-*/**",
   ]),
 ]);
 
