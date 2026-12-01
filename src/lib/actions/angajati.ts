@@ -66,14 +66,15 @@ export async function getAngajatiAction(statieId: string): Promise<Angajat[]> {
       .order("nume");
 
     if (error) {
+      // Aruncată, nu înghițită: o listă goală ar arăta „Niciun angajat adăugat” (UX-11).
       console.error("[getAngajatiAction]", error.message);
-      return [];
+      throw new Error("Lista de angajați nu a putut fi încărcată.");
     }
 
     return (data ?? []) as unknown as Angajat[];
   } catch (err) {
     console.error("[getAngajatiAction] catch:", err);
-    return [];
+    throw err instanceof Error ? err : new Error("Lista de angajați nu a putut fi încărcată.");
   }
 }
 

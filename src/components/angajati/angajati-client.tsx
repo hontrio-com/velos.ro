@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useConfirmare } from "@/components/shared/confirmare-dialog";
+import { EroareIncarcare } from "@/components/shared/eroare-incarcare";
 import { toast } from "sonner";
 import {
   Plus,
@@ -42,7 +43,12 @@ export function AngajatiClient({ statieId, statieNume }: Props) {
   const [confirma, dialogConfirmare] = useConfirmare();
 
   // ── Data ──────────────────────────────────────────────────────────────────
-  const { data: angajati = [], isLoading } = useQuery<Angajat[]>({
+  const {
+    data: angajati = [],
+    isLoading,
+    isError: eroareAngajati,
+    refetch: refetchAngajati,
+  } = useQuery<Angajat[]>({
     queryKey: ["angajati", statieId],
     queryFn: () => getAngajatiAction(statieId),
     staleTime: 30_000,
@@ -191,6 +197,8 @@ export function AngajatiClient({ statieId, statieNume }: Props) {
             />
           ))}
         </div>
+      ) : eroareAngajati ? (
+        <EroareIncarcare ce="angajații" onRetry={refetchAngajati} />
       ) : angajati.length === 0 ? (
         <div className="bg-white border border-[#E5E7EB] rounded-xl py-16 flex flex-col items-center text-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EFF6FF]">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useConfirmare } from "@/components/shared/confirmare-dialog";
 import {
   X,
   Loader2,
@@ -84,6 +85,7 @@ export function AngajatDrawer({
   const hasCont = !!angajat?.profile_id;
 
   // ── Form state ─────────────────────────────────────────────────────────────
+  const [confirma, dialogConfirmare] = useConfirmare();
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [permisiuni, setPermisiuni] = useState<Permisiuni>(DEFAULT_PERMISIUNI);
 
@@ -249,12 +251,13 @@ export function AngajatDrawer({
   // ── Delete cont ────────────────────────────────────────────────────────────
   async function handleDeleteCont() {
     if (!angajat?.profile_id) return;
-    if (
-      !confirm(
-        "Revocare acces platformă?\nAngajatul nu va mai putea intra în cont. Datele din platformă rămân."
-      )
-    )
-      return;
+    const ok = await confirma({
+      titlu: "Revoci accesul la platformă?",
+      descriere: "Angajatul nu va mai putea intra în cont. Datele din platformă rămân.",
+      actiune: "Revocă accesul",
+      periculos: true,
+    });
+    if (!ok) return;
 
     setDeletingCont(true);
     const result = await deleteContAngajatAction(angajat.profile_id, statieId);
@@ -556,6 +559,7 @@ export function AngajatDrawer({
           </Button>
         </div>
       </div>
+      {dialogConfirmare}
     </>
   );
 }

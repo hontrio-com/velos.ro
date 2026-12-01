@@ -84,15 +84,31 @@ export async function updateUserPlan(profileId: string, plan: string): Promise<{
   return {};
 }
 
+/** Cel mult atât credit SMS dat manual într-o operație (o greșeală de tastare nu dă milioane). */
+const MAX_CREDIT_MANUAL = 100_000;
+
+/** Număr întreg între min și MAX_CREDIT_MANUAL (NaN, zecimale și text sunt refuzate). */
+function cantitateCreditValida(n: unknown, min: number): n is number {
+  return typeof n === "number" && Number.isInteger(n) && n >= min && n <= MAX_CREDIT_MANUAL;
+}
+
 export async function addSmsCredit(profileId: string, amount: number) {
   const admin = await requireAdmin();
-  if (amount <= 0) throw new Error("Cantitate invalidă");
+  if (!cantitateCreditValida(amount, 1)) {
+    throw new Error(`Cantitate invalidă: un număr întreg între 1 și ${MAX_CREDIT_MANUAL}.`);
+  }
   const supabase = createServiceClient();
-  const { data } = await supabase.from("profiles").select("sms_credit, email").eq("id", profileId).single();
-  const newCredit = (data?.sms_credit ?? 0) + amount;
-  await supabase.from("profiles").update({ sms_credit: newCredit }).eq("id", profileId);
+  // Creștere atomică în bază (aceeași funcție ca la restituirea creditului): două
+  // adăugări simultane nu se mai suprascriu una pe alta, ca la citire + scriere.
+  const { data: creditNou, error } = await supabase.rpc("restituie_credit_sms", {
+    p_profile_id: profileId,
+    p_count: amount,
+  });
+  if (error) throw new Error(error.message);
+  if (typeof creditNou !== "number" || creditNou < 0) throw new Error("Utilizator negăsit");
+  const { data } = await supabase.from("profiles").select("email").eq("id", profileId).maybeSingle();
   await logAudit(admin, "add_sms_credit", "user", profileId, data?.email ?? profileId, {
-    amount, old_credit: data?.sms_credit, new_credit: newCredit,
+    amount, old_credit: creditNou - amount, new_credit: creditNou,
   });
   revalidatePath("/admin/utilizatori");
   revalidatePath("/admin/sms");
@@ -100,11 +116,19 @@ export async function addSmsCredit(profileId: string, amount: number) {
 
 export async function setSmsCredit(profileId: string, amount: number) {
   const admin = await requireAdmin();
-  if (amount < 0) throw new Error("Cantitate invalidă");
+  // Înainte: NaN (câmp gol) trecea de „amount < 0”, update-ul eșua în tăcere (coloana
+  // e NOT NULL), iar jurnalul și interfața raportau succes.
+  if (!cantitateCreditValida(amount, 0)) {
+    throw new Error(`Cantitate invalidă: un număr întreg între 0 și ${MAX_CREDIT_MANUAL}.`);
+  }
   const supabase = createServiceClient();
-  const { data } = await supabase.from("profiles").select("sms_credit, email").eq("id", profileId).single();
-  await supabase.from("profiles").update({ sms_credit: amount }).eq("id", profileId);
-  await logAudit(admin, "set_sms_credit", "user", profileId, data?.email ?? profileId, {
+  const { data, error: eroareCitire } = await supabase
+    .from("profiles").select("sms_credit, email").eq("id", profileId).maybeSingle();
+  if (eroareCitire) throw new Error(eroareCitire.message);
+  if (!data) throw new Error("Utilizator negăsit");
+  const { error } = await supabase.from("profiles").update({ sms_credit: amount }).eq("id", profileId);
+  if (error) throw new Error(error.message);
+  await logAudit(admin, "set_sms_credit", "user", profileId, data.email ?? profileId, {
     old_credit: data?.sms_credit, new_credit: amount,
   });
   revalidatePath("/admin/utilizatori");
@@ -113,28 +137,38 @@ export async function setSmsCredit(profileId: string, amount: number) {
 
 export async function toggleAdminRole(profileId: string, isAdmin: boolean) {
   const admin = await requireAdmin();
+  // Panoul nu poate rămâne fără niciun admin dintr-o greșeală de clic.
+  if (!isAdmin && profileId === admin.id) throw new Error("Nu îți poți elimina propriile drepturi de admin.");
   const supabase = createServiceClient();
-  const { data } = await supabase.from("profiles").select("email").eq("id", profileId).single();
-  await supabase.from("profiles").update({ is_admin: isAdmin }).eq("id", profileId);
-  await logAudit(admin, isAdmin ? "grant_admin" : "revoke_admin", "user", profileId, data?.email ?? profileId);
+  const { data } = await supabase.from("profiles").select("email").eq("id", profileId).maybeSingle();
+  if (!data) throw new Error("Utilizator negăsit");
+  const { error } = await supabase.from("profiles").update({ is_admin: isAdmin }).eq("id", profileId);
+  if (error) throw new Error(error.message);
+  await logAudit(admin, isAdmin ? "grant_admin" : "revoke_admin", "user", profileId, data.email ?? profileId);
   revalidatePath("/admin/utilizatori");
 }
 
 export async function suspendUser(profileId: string, reason: string) {
   const admin = await requireAdmin();
+  const motiv = typeof reason === "string" ? reason.trim() : "";
+  if (!motiv) throw new Error("Motivul suspendării este obligatoriu.");
+  if (motiv.length > 500) throw new Error("Motivul e prea lung (maximum 500 de caractere).");
+  if (profileId === admin.id) throw new Error("Nu îți poți suspenda propriul cont.");
   const supabase = createServiceClient();
-  const { data } = await supabase.from("profiles").select("email, full_name").eq("id", profileId).single();
-  await supabase.from("profiles").update({
+  const { data } = await supabase.from("profiles").select("email, full_name").eq("id", profileId).maybeSingle();
+  if (!data) throw new Error("Utilizator negăsit");
+  const { error } = await supabase.from("profiles").update({
     suspended_at: new Date().toISOString(),
-    suspend_reason: reason,
+    suspend_reason: motiv,
   }).eq("id", profileId);
-  await logAudit(admin, "suspend_user", "user", profileId, data?.email ?? profileId, { reason });
+  if (error) throw new Error(error.message);
+  await logAudit(admin, "suspend_user", "user", profileId, data.email ?? profileId, { reason: motiv });
   revalidatePath("/admin/utilizatori");
 
   if (data?.email) {
     await sendContSuspendatEmail(data.email, {
       numeComplet: data.full_name ?? data.email,
-      motiv: reason || undefined,
+      motiv,
     }).catch(console.error);
   }
 }
@@ -142,12 +176,14 @@ export async function suspendUser(profileId: string, reason: string) {
 export async function unsuspendUser(profileId: string) {
   const admin = await requireAdmin();
   const supabase = createServiceClient();
-  const { data } = await supabase.from("profiles").select("email, full_name").eq("id", profileId).single();
-  await supabase.from("profiles").update({
+  const { data } = await supabase.from("profiles").select("email, full_name").eq("id", profileId).maybeSingle();
+  if (!data) throw new Error("Utilizator negăsit");
+  const { error } = await supabase.from("profiles").update({
     suspended_at: null,
     suspend_reason: null,
   }).eq("id", profileId);
-  await logAudit(admin, "unsuspend_user", "user", profileId, data?.email ?? profileId);
+  if (error) throw new Error(error.message);
+  await logAudit(admin, "unsuspend_user", "user", profileId, data.email ?? profileId);
   revalidatePath("/admin/utilizatori");
 
   if (data?.email) {

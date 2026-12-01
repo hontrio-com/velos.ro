@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useConfirmare } from "@/components/shared/confirmare-dialog";
 import { format } from "date-fns";
 import { ro } from "date-fns/locale";
 import { Search, CheckCircle2, XCircle, Globe, Trash2, ChevronRight, ChevronDown, CalendarDays, Users, Briefcase, Clock } from "lucide-react";
@@ -31,6 +32,7 @@ export function StatiiAdminClient({ statii: initialStatii }: { statii: Statie[] 
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "active" | "inactive">("all");
   const [isPending, startTransition] = useTransition();
+  const [, dialogConfirmare, cereText] = useConfirmare();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [statsCache, setStatsCache] = useState<Record<string, StatieStats | "loading">>({});
 
@@ -77,8 +79,23 @@ export function StatiiAdminClient({ statii: initialStatii }: { statii: Statie[] 
     });
   }
 
-  function handleDelete(id: string, name: string) {
-    if (!window.confirm(`Ștergi stația "${name}"? Această acțiune este ireversibilă și va șterge toate datele asociate.`)) return;
+  async function handleDelete(id: string, name: string) {
+    // Ireversibil (clienți, vehicule, programări, istoric): numele stației se tastează.
+    const scris = await cereText({
+      titlu: `Ștergi definitiv stația „${name}”?`,
+      descriere:
+        "Se șterg toți clienții, vehiculele, programările și istoricul stației. Acțiunea nu poate fi anulată. Pentru confirmare, scrie numele stației.",
+      eticheta: "Numele stației",
+      placeholder: name,
+      obligatoriu: true,
+      actiune: "Șterge definitiv",
+      periculos: true,
+    });
+    if (scris === null) return;
+    if (scris !== name.trim()) {
+      showMsg(id, "Numele nu se potrivește: stația NU a fost ștearsă.", false);
+      return;
+    }
     startTransition(async () => {
       try {
         await deleteStation(id);
@@ -270,6 +287,7 @@ export function StatiiAdminClient({ statii: initialStatii }: { statii: Statie[] 
       </div>
 
       <p className="text-xs text-[#9CA3AF]">{filtered.length} din {initialStatii.length} stații</p>
+      {dialogConfirmare}
     </div>
   );
 }
