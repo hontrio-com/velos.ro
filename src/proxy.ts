@@ -4,7 +4,41 @@ import { IMPERSONARE_COOKIE, idSesiune, parseImpersonareCookie } from "@/lib/imp
 import { jurnalizeazaActiuneImpersonare } from "@/lib/jurnal-impersonare";
 import { decizieAcces, esteRutaAdmin, esteRutaDashboard, type StareAcces } from "@/lib/acces-rute";
 
+const protectedRoutes = [
+  "/dashboard",
+  "/programari",
+  "/clienti",
+  "/vehicule",
+  "/remindere",
+  "/mesaje",
+  "/rapoarte",
+  "/setari",
+  "/calendar",
+  "/smart-page",
+  "/admin",
+  "/onboarding",
+];
+
+const authRoutes = ["/login", "/register", "/forgot-password"];
+
+/** Rutele care au nevoie de sesiune: aplicația, autentificarea și paginile de stare a contului. */
+function esteRutaAplicatie(cale: string): boolean {
+  return (
+    esteRutaDashboard(cale) ||
+    esteRutaAdmin(cale) ||
+    protectedRoutes.some((r) => cale.startsWith(r)) ||
+    authRoutes.some((r) => cale.startsWith(r)) ||
+    cale.startsWith("/mfa") ||
+    cale.startsWith("/abonament-expirat") ||
+    cale.startsWith("/suspendat")
+  );
+}
+
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
+  // Paginile publice (prima pagină, paginile legale, paginile stațiilor): nicio
+  // cerere la Supabase — înainte, fiecare vizită pe ele aștepta Auth.
+  if (!esteRutaAplicatie(request.nextUrl.pathname)) return NextResponse.next();
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -28,9 +62,10 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Tokenul verificat local (chei ES256, JWKS ținut în memorie): fără drum la Auth la
+  // fiecare cerere. getClaims reîmprospătează sesiunea expirată, ca getUser.
+  const { data: dateClaims } = await supabase.auth.getClaims();
+  const userId = (dateClaims?.claims?.sub as string | undefined) ?? null;
 
   const { pathname } = request.nextUrl;
 
@@ -44,29 +79,12 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   // jurnalul de audit (pagina + acțiunea) — doar din sesiunea deschisă la pornire.
   // În fundal: răspunsul nu așteaptă scrierea.
   const actiuneServer = request.method === "POST" ? request.headers.get("next-action") : null;
-  if (impersonare && user && actiuneServer) {
+  if (impersonare && userId && actiuneServer) {
     const { data: { session } } = await supabase.auth.getSession();
     if (idSesiune(session?.access_token) === impersonare.session_id) {
-      event.waitUntil(jurnalizeazaActiuneImpersonare(impersonare, user.id, pathname, actiuneServer));
+      event.waitUntil(jurnalizeazaActiuneImpersonare(impersonare, userId, pathname, actiuneServer));
     }
   }
-
-  const protectedRoutes = [
-    "/dashboard",
-    "/programari",
-    "/clienti",
-    "/vehicule",
-    "/remindere",
-    "/mesaje",
-    "/rapoarte",
-    "/setari",
-    "/calendar",
-    "/smart-page",
-    "/admin",
-    "/onboarding",
-  ];
-
-  const authRoutes = ["/login", "/register", "/forgot-password"];
 
   // Redirect care păstrează cookie-urile de sesiune reîmprospătate mai sus.
   const redirectCatre = (cale: string) => {
@@ -75,18 +93,18 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     return r;
   };
 
-  if (!user && (protectedRoutes.some((r) => pathname.startsWith(r)) || esteRutaDashboard(pathname))) {
+  if (!userId && (protectedRoutes.some((r) => pathname.startsWith(r)) || esteRutaDashboard(pathname))) {
     return redirectCatre("/login");
   }
 
-  if (user && authRoutes.some((r) => pathname.startsWith(r))) {
+  if (userId && authRoutes.some((r) => pathname.startsWith(r))) {
     return redirectCatre("/dashboard");
   }
 
   // Accesul pe rute (admin, plan valabil, suspendare, permisiuni de angajat) se
   // decide la FIECARE cerere — pagini, navigări RSC, acțiuni server. Layout-urile
   // nu se re-execută la navigarea în aplicație, deci nu pot fi bariera.
-  if (user && (esteRutaAdmin(pathname) || esteRutaDashboard(pathname))) {
+  if (userId && (esteRutaAdmin(pathname) || esteRutaDashboard(pathname))) {
     const { data: stare, error } = await supabase.rpc("stare_acces");
     if (error) console.error("[proxy] stare_acces:", error.message);
     const decizie = decizieAcces(pathname, error ? null : ((stare ?? null) as StareAcces | null));
@@ -113,6 +131,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/|booking/|auth/).*)",
+    // Fără fișiere statice (orice cale cu extensie) și rutele care nu au nevoie de sesiune.
+    "/((?!_next/static|_next/image|favicon.ico|api/|booking/|auth/|.*\\..*).*)",
   ],
 };

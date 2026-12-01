@@ -18,62 +18,26 @@ export default async function ClientiPage() {
 
   if (!statie) redirect("/dashboard");
 
-  // Fetch clients with aggregate data
-  const clientiRaw = await fetchAll((from, to) =>
-    supabase
-      .from("clienti")
-      .select(`
-        id, statie_id, nume, prenume, telefon, email, sms_optin, created_at,
-        vehicule!client_id(id),
-        programari!client_id(id, status, pret, data_programare, statie_id)
-      `)
-      .eq("statie_id", statie.id)
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: true })
-      .range(from, to)
-  );
+  // Rândurile vin deja agregate din bază (vehicule, programări, ultima programare,
+  // total încasat): fără vehiculele și programările îmbricate ale fiecărui client.
+  const [randuri, { data: statRaw }] = await Promise.all([
+    fetchAll<ClientRow>((from, to) =>
+      supabase.rpc("lista_clienti", { p_statie_id: statie.id }).range(from, to)
+    ),
+    supabase.rpc("statistici_clienti", { p_statie_id: statie.id }),
+  ]);
 
-  const clienti: ClientRow[] = clientiRaw.map((c) => {
-    const vehicule = Array.isArray(c.vehicule) ? c.vehicule : [];
-    const programari = (Array.isArray(c.programari) ? c.programari : []).filter(
-      (p) => p.statie_id === statie.id
-    );
+  const clienti: ClientRow[] = randuri.map((c) => ({
+    ...c,
+    sms_optin: c.sms_optin ?? true,
+    total_cheltuit: Number(c.total_cheltuit ?? 0),
+  }));
 
-    const nr_programari = programari.length;
-    const total_cheltuit = programari
-      .filter((p) => p.status === "finalizat")
-      .reduce((s: number, p) => s + Number(p.pret ?? 0), 0);
-    const dateProg = programari
-      .map((p) => p.data_programare)
-      .filter(Boolean)
-      .sort()
-      .reverse();
-    const ultima_programare = dateProg[0] ?? null;
-
-    return {
-      id: c.id,
-      statie_id: c.statie_id,
-      nume: c.nume,
-      prenume: c.prenume,
-      telefon: c.telefon,
-      email: c.email,
-      sms_optin: c.sms_optin ?? true,
-      created_at: c.created_at,
-      nr_vehicule: vehicule.length,
-      nr_programari,
-      ultima_programare,
-      total_cheltuit,
-    };
-  });
-
-  // KPI stats
-  const totalClienti = clienti.length;
-  const lunaStart = new Date();
-  lunaStart.setDate(1);
-  const lunaStartStr = lunaStart.toISOString().split("T")[0];
-  const activiLuna = clienti.filter((c) => c.ultima_programare && c.ultima_programare >= lunaStartStr).length;
-  const cuSms = clienti.filter((c) => c.sms_optin).length;
-  const pctSms = totalClienti > 0 ? Math.round((cuSms / totalClienti) * 100) : 0;
+  // KPI stats (din bază, o singură interogare)
+  const stat = (statRaw ?? {}) as { total?: number; cu_sms?: number; activi_luna?: number };
+  const totalClienti = stat.total ?? clienti.length;
+  const activiLuna = stat.activi_luna ?? 0;
+  const pctSms = totalClienti > 0 ? Math.round(((stat.cu_sms ?? 0) / totalClienti) * 100) : 0;
 
   return (
     <div className="space-y-6">

@@ -1549,6 +1549,27 @@ export type Database = {
         Args: { p_statie_id: string }
         Returns: Json
       }
+      lista_clienti: {
+        Args: { p_statie_id: string }
+        Returns: {
+          id: string
+          statie_id: string
+          nume: string
+          prenume: string | null
+          telefon: string
+          email: string | null
+          sms_optin: boolean
+          created_at: string
+          nr_vehicule: number
+          nr_programari: number
+          ultima_programare: string | null
+          total_cheltuit: number
+        }[]
+      }
+      statistici_clienti: {
+        Args: { p_statie_id: string }
+        Returns: Json
+      }
       consuma_limita: {
         Args: { p_cheie: string; p_fereastra_secunde: number; p_maxim: number }
         Returns: boolean
