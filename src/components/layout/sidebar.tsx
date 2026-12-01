@@ -370,7 +370,7 @@ export function Sidebar({
           />
           {!isEmployee && (
             <NavItemLink
-              item={{ href: "/setari", label: "Setări", icon: Settings }}
+              item={{ href: "/setari/statii", label: "Setări", icon: Settings }}
               isActive={pathname === "/setari" || pathname.startsWith("/setari/")}
               onClick={onClose}
             />

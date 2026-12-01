@@ -589,7 +589,7 @@ export function StatieWizard() {
                   <div className="flex justify-between">
                     <dt className="text-muted-foreground">Link booking</dt>
                     <dd className="font-mono text-xs">
-                      /booking/{p1vals.slug}
+                      velos.ro/{p1vals.slug}
                     </dd>
                   </div>
                 </dl>

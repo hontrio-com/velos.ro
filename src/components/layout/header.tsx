@@ -165,7 +165,7 @@ export function Header({ userEmail, userName, onMenuToggle, role = "owner", stat
                       <CreditCard className="h-4 w-4 text-[#6B7280]" />
                       <span>Abonament</span>
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => router.push("/setari")} className="rounded-lg">
+                    <DropdownMenuItem onClick={() => router.push("/setari/statii")} className="rounded-lg">
                       <Settings className="h-4 w-4 text-[#6B7280]" />
                       <span>Setări</span>
                     </DropdownMenuItem>

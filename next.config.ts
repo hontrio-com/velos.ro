@@ -51,6 +51,17 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Rutele vechi care doar trimiteau mai departe: redirect la CDN, fără funcție și fără
+  // layout-ul aplicației (PERF-15). Autentificarea se verifică pe pagina destinație.
+  async redirects() {
+    return [
+      { source: "/calendar", destination: "/programari", permanent: false },
+      { source: "/mesaje", destination: "/remindere", permanent: false },
+      { source: "/setari", destination: "/setari/statii", permanent: false },
+      // Linkurile vechi de programare (din emailuri și pagini mai vechi) → pagina publică.
+      { source: "/booking/:slug", destination: "/:slug", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

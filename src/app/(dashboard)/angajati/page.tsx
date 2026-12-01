@@ -17,7 +17,7 @@ export default async function AngajatiPage() {
 
   // Stația aleasă în comutator (nu prima stație a contului); angajații nu gestionează angajați.
   const statie = await getStatieForUser();
-  if (!statie) redirect("/setari");
+  if (!statie) redirect("/setari/statii");
   if (statie.owner_profile_id !== user.id) redirect("/dashboard");
 
   return (

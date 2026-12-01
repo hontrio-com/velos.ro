@@ -28,7 +28,7 @@ export function StatieNouaEmail({ numeProprietar, numeStatie, slugStatie, appUrl
         border: "1px solid #F3F4F6",
       }}>
         <InfoRow label="🏢 Stație" value={numeStatie} />
-        <InfoRow label="🔗 Link booking" value={`${appUrl}/booking/${slugStatie}`} />
+        <InfoRow label="🔗 Link booking" value={`${appUrl}/${slugStatie}`} />
       </div>
 
       <PrimaryButton href={`${appUrl}/setari/statii`}>
@@ -47,7 +47,7 @@ export function StatieNouaEmail({ numeProprietar, numeStatie, slugStatie, appUrl
       </P>
 
       <Muted>
-        Link booking public: {appUrl}/booking/{slugStatie}
+        Link booking public: {appUrl}/{slugStatie}
       </Muted>
     </EmailLayout>
   );
