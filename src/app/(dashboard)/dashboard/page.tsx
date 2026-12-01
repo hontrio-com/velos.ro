@@ -7,8 +7,13 @@ import {
   startOfMonth,
   endOfMonth,
   subMonths,
+  subDays,
+  addDays,
   getDaysInMonth,
 } from "date-fns";
+import { TZDate } from "@date-fns/tz";
+import { aziInRomania } from "@/lib/remindere-actualitate";
+import { areAccesActiune } from "@/lib/acces-actiune";
 import { ro } from "date-fns/locale";
 import { KpiCards } from "@/components/dashboard/kpi-cards";
 import { ProgramariAzi } from "@/components/dashboard/programari-azi";
@@ -24,8 +29,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-function getGreeting(name: string | null | undefined): string {
-  const hour = new Date().getHours();
+function getGreeting(name: string | null | undefined, hour: number): string {
   const firstName = name?.split(" ")[0] ?? null;
   const salut =
     hour >= 5 && hour < 12
@@ -51,9 +55,12 @@ export default async function DashboardPage() {
 
   if (!user) return null;
 
-  const [profileResult, statie] = await Promise.all([
+  const [profileResult, statie, veziVenituri] = await Promise.all([
     supabase.from("profiles").select("full_name, role").eq("id", user.id).single(),
     getStatieForUser(),
+    // Veniturile (cardul, graficul, luna trecută): doar proprietarul și angajații cu
+    // permisiunea „rapoarte” (UX-29).
+    areAccesActiune("rapoarte"),
   ]);
   const profile = profileResult?.data as { full_name: string | null; role: string } | null;
 
@@ -66,16 +73,19 @@ export default async function DashboardPage() {
     redirect("/setari/statii/noua");
   }
 
-  const azi = format(new Date(), "yyyy-MM-dd");
-  const ieri = format(new Date(new Date().getTime() - 86400000), "yyyy-MM-dd");
-  const lunaStart = format(startOfMonth(new Date()), "yyyy-MM-dd");
-  const lunaEnd = format(endOfMonth(new Date()), "yyyy-MM-dd");
-  const lunaPreStart = format(startOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd");
-  const lunaPreEnd = format(endOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd");
-  const in30 = format(new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000), "yyyy-MM-dd");
-  const lunaLabel = format(new Date(), "MMMM yyyy", { locale: ro });
+  // Ora României, nu a serverului (UTC): după miezul nopții, „azi” rămânea ziua de ieri
+  // până la 02:00–03:00, iar salutul și luna se calculau tot în UTC (BUGCRM-21).
+  const acum = TZDate.tz("Europe/Bucharest");
+  const azi = format(acum, "yyyy-MM-dd");
+  const ieri = format(subDays(acum, 1), "yyyy-MM-dd");
+  const lunaStart = format(startOfMonth(acum), "yyyy-MM-dd");
+  const lunaEnd = format(endOfMonth(acum), "yyyy-MM-dd");
+  const lunaPreStart = format(startOfMonth(subMonths(acum, 1)), "yyyy-MM-dd");
+  const lunaPreEnd = format(endOfMonth(subMonths(acum, 1)), "yyyy-MM-dd");
+  const in30 = format(addDays(acum, 30), "yyyy-MM-dd");
+  const lunaLabel = format(acum, "MMMM yyyy", { locale: ro });
   const lunaLabelCap = lunaLabel.charAt(0).toUpperCase() + lunaLabel.slice(1);
-  const dataAzi = format(new Date(), "EEEE, d MMMM yyyy", { locale: ro });
+  const dataAzi = format(acum, "EEEE, d MMMM yyyy", { locale: ro });
   const dataAziCap = dataAzi.charAt(0).toUpperCase() + dataAzi.slice(1);
 
   const [
@@ -177,7 +187,7 @@ export default async function DashboardPage() {
   const now = new Date();
   const ago7 = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const ago30 = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  const todayStr = now.toISOString().slice(0, 10);
+  // Ziua (în România) a fiecărei vizite, calculată o singură dată.
 
   const [smartPageResult, smartViewsResult] = await Promise.all([
     svc.from("smart_page").select("id, activa").eq("statie_id", statie.id).maybeSingle(),
@@ -187,17 +197,19 @@ export default async function DashboardPage() {
   const hasSmartPage = !!smartPageResult?.data;
   // Pagina publică e vizibilă dacă nu a fost dezactivată din editor (fără rând = pagina implicită).
   const paginaPublica = (smartPageResult?.data as { activa?: boolean } | null)?.activa !== false;
-  const smartViews = (smartViewsResult?.data ?? []) as { viewed_at: string }[];
+  const smartViews = ((smartViewsResult?.data ?? []) as { viewed_at: string }[]).map((r) => ({
+    viewed_at: r.viewed_at,
+    zi: aziInRomania(Date.parse(r.viewed_at)),
+  }));
 
-  const smartTotalToday = smartViews.filter((r) => r.viewed_at.slice(0, 10) === todayStr).length;
+  const smartTotalToday = smartViews.filter((r) => r.zi === azi).length;
   const smartTotal7d = smartViews.filter((r) => r.viewed_at >= ago7).length;
   const smartTotal30d = smartViews.length;
 
   // Build last 7 days sparkline
   const smartByDay7 = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(now.getTime() - (6 - i) * 24 * 60 * 60 * 1000);
-    const dateStr = d.toISOString().slice(0, 10);
-    return { date: dateStr, views: smartViews.filter((r) => r.viewed_at.slice(0, 10) === dateStr).length };
+    const dateStr = format(subDays(acum, 6 - i), "yyyy-MM-dd");
+    return { date: dateStr, views: smartViews.filter((r) => r.zi === dateStr).length };
   });
 
   // Compute KPI values
@@ -237,8 +249,8 @@ export default async function DashboardPage() {
   const trendVenit = calcTrend(venitLuna, venitLunaPre);
 
   // Grafic lunar: one entry per day of month
-  const daysInMonth = getDaysInMonth(new Date());
-  const monthStr = format(new Date(), "yyyy-MM");
+  const daysInMonth = getDaysInMonth(acum);
+  const monthStr = format(acum, "yyyy-MM");
   const graficData: ZiData[] = Array.from({ length: daysInMonth }, (_, i) => {
     const dayNum = i + 1;
     const dateKey = `${monthStr}-${String(dayNum).padStart(2, "0")}`;
@@ -247,9 +259,9 @@ export default async function DashboardPage() {
       zi: String(dayNum),
       programari: rows.length,
       finalizate: rows.filter((p) => p.status === "finalizat").length,
-      venit: rows
-        .filter((p) => contorizeazaVenit(p.status))
-        .reduce((s, p) => s + Number(p.pret ?? 0), 0),
+      venit: veziVenituri
+        ? rows.filter((p) => contorizeazaVenit(p.status)).reduce((s, p) => s + Number(p.pret ?? 0), 0)
+        : 0,
     };
   });
 
@@ -288,7 +300,7 @@ export default async function DashboardPage() {
       {/* Salut */}
       <FadeUp delay={0}>
         <h1 className="text-xl font-semibold text-[#111318] tracking-tight">
-          {getGreeting(profile?.full_name)}
+          {getGreeting(profile?.full_name, acum.getHours())}
         </h1>
         <p className="text-sm text-[#6B7280] mt-0.5">
           {dataAziCap} · {statie.nume}
@@ -306,7 +318,7 @@ export default async function DashboardPage() {
       <KpiCards
         programariAzi={programariAziCount}
         finalizateAzi={finalizateAziCount}
-        venitLuna={venitLuna}
+        venitLuna={veziVenituri ? venitLuna : null}
         remindereAzi={remindereResult.count ?? 0}
         trendProgramari={trendProgramari}
         trendFinalizate={trendFinalizate}
@@ -378,8 +390,8 @@ export default async function DashboardPage() {
             </div>
             {finalizateLunaPre > 0 && (
               <p className="text-xs text-[#9CA3AF] mt-3 text-center">
-                Luna trecută: {finalizateLunaPre} finalizate ·{" "}
-                {venitLunaPre.toLocaleString("ro-RO")} RON
+                Luna trecută: {finalizateLunaPre} finalizate
+                {veziVenituri ? ` · ${venitLunaPre.toLocaleString("ro-RO")} RON` : ""}
               </p>
             )}
           </div>

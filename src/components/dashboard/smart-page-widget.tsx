@@ -24,7 +24,8 @@ function MiniTooltip({ active, payload }: { active?: boolean; payload?: { value:
 }
 
 export function SmartPageWidget({ slug, totalToday, total7d, total30d, byDay7 }: SmartPageWidgetProps) {
-  const today = new Date().toISOString().slice(0, 10);
+  // Ultima zi din serie e „azi” (în România), calculată pe server; nu ziua UTC a browserului.
+  const today = byDay7[byDay7.length - 1]?.date;
 
   return (
     <div className="bg-white border border-[#E5E7EB] rounded-xl p-5 h-full">

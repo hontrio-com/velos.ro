@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, ArrowRight, Phone, ShieldCheck } from "lucide-react";
-import { format, differenceInDays, parseISO } from "date-fns";
+import { format, parseISO } from "date-fns";
+import { zilePanaLa } from "@/lib/zile";
 import { ro } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,8 @@ interface ExpirareCurandeProps {
 
 function VehiculRow({ v, expired }: { v: Vehicul; expired: boolean }) {
   const expirare = v.expirare_itp ? parseISO(v.expirare_itp + "T12:00:00") : null;
-  const zile = expirare ? differenceInDays(expirare, new Date()) : null;
+  // Zile calendaristice în ora României, ca pe celelalte ecrane și în SMS-uri (BUGCRM-22).
+  const zile = v.expirare_itp ? zilePanaLa(v.expirare_itp) : null;
 
   const badgeClass = expired
     ? "bg-red-100 text-red-700"

@@ -129,7 +129,8 @@ function KpiCard({
 export interface KpiCardsProps {
   programariAzi: number;
   finalizateAzi: number;
-  venitLuna: number;
+  /** null = cardul de venit nu se afișează (angajat fără permisiunea „rapoarte”). */
+  venitLuna: number | null;
   remindereAzi: number;
   trendProgramari?: number | null;
   trendFinalizate?: number | null;
@@ -147,7 +148,7 @@ export function KpiCards({
   trendVenit = null,
   lunaCurenta = "",
 }: KpiCardsProps) {
-  const cards: KpiCardProps[] = [
+  const toate: (KpiCardProps | null)[] = [
     {
       title: "Programări azi",
       value: programariAzi,
@@ -178,7 +179,7 @@ export function KpiCards({
       href: "/programari",
       delay: 0.14,
     },
-    {
+    venitLuna === null ? null : {
       title: "Venit luna",
       value: venitLuna,
       valueLabel: "RON",
@@ -206,8 +207,10 @@ export function KpiCards({
     },
   ];
 
+  const cards = toate.filter((c): c is KpiCardProps => c !== null);
+
   return (
-    <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+    <div className={`grid grid-cols-2 gap-4 ${cards.length === 4 ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
       {cards.map((card) => (
         <KpiCard key={card.title} {...card} />
       ))}
