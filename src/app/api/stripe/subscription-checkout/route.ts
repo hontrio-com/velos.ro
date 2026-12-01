@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import { pregatesteCheckoutAbonament } from "@/lib/abonamente";
 import { createServerClient } from "@supabase/ssr";
 import { stripe, PLAN_CONFIG, isValidPlan, isValidCycle, type PlanId, type BillingCycle } from "@/lib/stripe";
@@ -89,7 +89,8 @@ export async function POST(request: NextRequest) {
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://velos.ro";
   const nameParts = ((profile as any)?.full_name as string | undefined)?.trim().split(/\s+/) ?? [];
-  await sendMetaEvent({
+  // Doar pentru conturile cu acord de marketing (verificat în sendMetaEvent), după răspuns.
+  after(() => sendMetaEvent({
     eventName: "InitiateCheckout",
     eventId: `checkout_${user.id}_${plan}_${cycle}`,
     sourceUrl: `${appUrl}/setari/abonament`,
@@ -103,7 +104,7 @@ export async function POST(request: NextRequest) {
       fbp: request.cookies.get("_fbp")?.value,
     },
     customData: { content_name: `Plan ${plan} ${cycle}`, currency: "RON" },
-  }).catch(console.error);
+  }).catch(console.error));
 
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",

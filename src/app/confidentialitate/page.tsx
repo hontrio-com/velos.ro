@@ -331,12 +331,17 @@ export default function ConfidentialitateePage() {
                     </thead>
                     <tbody>
                       {[
-                        ["Supabase, Inc.", "Bază de date, autentificare, stocare fișiere", "SUA", "Clauze contractuale standard (SCC) — Art. 46 GDPR"],
-                        ["Furnizor SMS (Twilio / SMSO / similar)", "Trimitere SMS-uri programări și remindere", "SUA/UE", "SCC sau sediu în UE"],
-                        ["Vercel, Inc.", "Hosting aplicație web, CDN", "SUA", "Clauze contractuale standard (SCC)"],
-                        ["Stripe, Inc.", "Procesare plăți (dacă aplicabil)", "SUA", "SCC + certificare PCI DSS"],
+                        ["Supabase, Inc.", "Bază de date, autentificare, stocare fișiere", "SUA (datele sunt găzduite în UE — Irlanda)", "Clauze contractuale standard (SCC) — Art. 46 GDPR"],
+                        ["Vercel, Inc.", "Găzduirea aplicației web (funcțiile rulează în UE — Dublin), CDN", "SUA", "Clauze contractuale standard (SCC)"],
+                        ["SMSO (SMSO.ro)", "Trimiterea SMS-urilor de reamintire și a celor legate de programări", "România", "— (în UE)"],
+                        ["Resend, Inc.", "Trimiterea emailurilor (confirmări, facturi, notificări)", "SUA", "Clauze contractuale standard (SCC)"],
+                        ["Stripe Payments Europe, Ltd.", "Procesarea plăților cu cardul pentru abonamente și pachete SMS", "Irlanda", "— (în UE); certificare PCI DSS"],
+                        ["SmartBill (Intelligent IT S.R.L.)", "Emiterea facturilor pentru abonamente și pachete SMS", "România", "— (în UE)"],
                         ["Cloudflare, Inc.", "Stocarea temporară a pozelor din inspecțiile ITP (Cloudflare R2)", "SUA (datele sunt stocate în UE)", "Stocare în jurisdicția UE a R2; DPA Cloudflare cu SCC"],
-                        ["Google LLC", "Google Maps embed, Analytics (opțional)", "SUA", "SCC + Privacy Shield successor"],
+                        ["Anthropic, PBC", "Citirea automată a numărului de înmatriculare dintr-o fotografie, doar la cererea utilizatorului", "SUA", "Clauze contractuale standard (SCC)"],
+                        ["Meta Platforms Ireland Ltd.", "Măsurarea reclamelor Velos (Meta Pixel, Conversions API) — doar cu acordul dat în bannerul de cookie-uri", "Irlanda", "— (în UE); transferuri ulterioare în SUA conform DPF / SCC"],
+                        ["Google LLC", "Harta stației pe paginile publice de programare (Google Maps)", "SUA", "Clauze contractuale standard (SCC) / Data Privacy Framework"],
+                        ["ANAF (autoritate publică)", "Preluarea datelor publice ale firmei după CUI, pentru facturare", "România", "— (în UE)"],
                       ].map(([furnizor, rol, sediu, garantie], i) => (
                         <tr key={i} className={i % 2 === 0 ? "bg-white" : "bg-[#F9FAFB]"}>
                           <td className="px-4 py-3 font-medium align-top">{furnizor}</td>
@@ -365,7 +370,7 @@ export default function ConfidentialitateePage() {
             {/* 7. Transferuri internaționale */}
             <Section number="7" title="Transferuri de date în afara Spațiului Economic European (SEE)">
               <p>
-                Unii subprocesori (Supabase, Vercel, Cloudflare) au servere sau sedii în Statele Unite ale Americii, o țară
+                Unii subprocesori (Supabase, Vercel, Resend, Cloudflare, Anthropic, Google) au sedii în Statele Unite ale Americii, o țară
                 care nu beneficiază de o decizie de adecvare din partea Comisiei Europene în baza Art. 45 GDPR.
               </p>
               <p>

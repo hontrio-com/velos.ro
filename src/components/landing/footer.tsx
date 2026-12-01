@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ButonPreferinteCookies, ConsimtamantMarketing } from "@/components/consimtamant/consimtamant-marketing";
 
 const PRODUS_LINKS = [
   { label: "Functii", href: "#functii" },
@@ -103,6 +104,9 @@ export default function LandingFooter() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <ButonPreferinteCookies className="text-sm text-[#6B7280] hover:text-[#111318] transition-colors" />
+                </li>
               </ul>
             </div>
 
@@ -161,6 +165,8 @@ export default function LandingFooter() {
           </p>
         </div>
       </div>
+      {/* Bannerul de cookie-uri (și Meta Pixel, doar cu acord) pe toate paginile de prezentare. */}
+      <ConsimtamantMarketing />
     </footer>
   );
 }

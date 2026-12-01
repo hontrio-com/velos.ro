@@ -522,6 +522,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          consimtamant_marketing_la: string | null
           avatar_url: string | null
           billing_cycle: string | null
           created_at: string
@@ -546,6 +547,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          consimtamant_marketing_la?: string | null
           avatar_url?: string | null
           billing_cycle?: string | null
           created_at?: string
@@ -570,6 +572,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          consimtamant_marketing_la?: string | null
           avatar_url?: string | null
           billing_cycle?: string | null
           created_at?: string

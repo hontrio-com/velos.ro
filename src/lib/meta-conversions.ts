@@ -1,6 +1,10 @@
-import crypto from "crypto";
+import "server-only";
 
-const PIXEL_ID = process.env.META_PIXEL_ID ?? "1013846584554854";
+import crypto from "crypto";
+import { createServiceClient } from "@/lib/supabase/service";
+import { META_PIXEL_ID } from "@/lib/consimtamant";
+
+const PIXEL_ID = process.env.META_PIXEL_ID ?? META_PIXEL_ID;
 const ACCESS_TOKEN = process.env.META_PIXEL_ACCESS_TOKEN;
 const API_VERSION = "v21.0";
 
@@ -26,8 +30,21 @@ interface MetaEventOptions {
   customData?: Record<string, unknown>;
 }
 
+/**
+ * Trimite un eveniment la Meta DOAR pentru un cont care a acceptat cookie-urile de
+ * marketing (profiles.consimtamant_marketing_la, migrația 033). Se apelează în after():
+ * răspunsul nu așteaptă Meta, iar cererea are un timeout de 3 secunde.
+ */
 export async function sendMetaEvent(options: MetaEventOptions): Promise<void> {
   if (!ACCESS_TOKEN) return;
+  const profileId = options.user.externalId;
+  if (!profileId) return;
+  const { data: profil } = await createServiceClient()
+    .from("profiles")
+    .select("consimtamant_marketing_la")
+    .eq("id", profileId)
+    .maybeSingle();
+  if (!profil?.consimtamant_marketing_la) return;
 
   const { eventName, eventId, sourceUrl, user, customData } = options;
 
@@ -62,6 +79,7 @@ export async function sendMetaEvent(options: MetaEventOptions): Promise<void> {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(3000),
       }
     );
     if (!res.ok) {

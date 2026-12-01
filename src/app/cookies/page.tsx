@@ -1,5 +1,6 @@
 import LandingNavbar from "@/components/landing/navbar";
 import LandingFooter from "@/components/landing/footer";
+import { ButonPreferinteCookies } from "@/components/consimtamant/consimtamant-marketing";
 
 function Section({
   number,
@@ -177,7 +178,7 @@ export default function CookiesPage() {
                   <strong>Primare (First-party)</strong> — plasate de velos.ro direct.
                 </li>
                 <li>
-                  <strong>Terțe (Third-party)</strong> — plasate de domenii externe (de ex. Google Analytics).
+                  <strong>Terțe (Third-party)</strong> — plasate de domenii externe (de ex. Meta Pixel, doar cu acord).
                 </li>
               </ul>
             </Section>
@@ -219,11 +220,11 @@ export default function CookiesPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      <CookieRow name="sb-access-token" furnizor="Supabase / velos.ro" scop="Token autentificare JWT — menține sesiunea activă" durata="1 oră" tip="Session" />
-                      <CookieRow name="sb-refresh-token" furnizor="Supabase / velos.ro" scop="Reînnoire automată a sesiunii fără reautentificare" durata="60 zile" tip="Persistent" />
-                      <CookieRow name="__session" furnizor="velos.ro" scop="Identificator sesiune server (Next.js)" durata="Session" tip="Session" />
-                      <CookieRow name="csrf-token" furnizor="velos.ro" scop="Protecție împotriva atacurilor Cross-Site Request Forgery" durata="Session" tip="Session" />
-                      <CookieRow name="cookie_consent" furnizor="velos.ro" scop="Reține preferințele dumneavoastră de consimțământ cookie-uri" durata="13 luni" tip="Persistent" />
+                      <CookieRow name="sb-…-auth-token" furnizor="velos.ro (Supabase)" scop="Sesiunea de autentificare (tokenuri de acces și de reînnoire) — doar după autentificare" durata="Până la deconectare" tip="Persistent" />
+                      <CookieRow name="itp_statie_activa" furnizor="velos.ro" scop="Stația aleasă în comutatorul din aplicație" durata="1 an" tip="Persistent" />
+                      <CookieRow name="velos_ascunde_banner_cui" furnizor="velos.ro" scop="Ascunde temporar mesajul despre datele de facturare" durata="Scurtă" tip="Persistent" />
+                      <CookieRow name="itp_admin_session / itp_impersonare" furnizor="velos.ro" scop="Doar pentru administratorii platformei, în timpul asistenței unui cont" durata="Maximum 1 oră" tip="Persistent" />
+                      <CookieRow name="velos_consimtamant_marketing" furnizor="velos.ro" scop="Reține alegerea dumneavoastră privind cookie-urile de marketing" durata="6 luni" tip="Persistent" />
                     </tbody>
                   </table>
                 </CategoryCard>
@@ -247,9 +248,11 @@ export default function CookiesPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      <CookieRow name="velos-statie-id" furnizor="velos.ro" scop="Rețin stația activă selectată de utilizator" durata="30 zile" tip="Persistent" />
-                      <CookieRow name="velos-sidebar" furnizor="velos.ro" scop="Preferința de afișare sidebar (extins/restrâns)" durata="30 zile" tip="Persistent" />
-                      <CookieRow name="velos-theme" furnizor="velos.ro" scop="Preferința temă interfață (light/dark)" durata="30 zile" tip="Persistent" />
+                      <tr>
+                        <td colSpan={5} className="py-2 text-xs text-[#6B7280]">
+                          În prezent nu folosim cookie-uri funcționale separate de cele strict necesare de mai sus.
+                        </td>
+                      </tr>
                     </tbody>
                   </table>
                 </CategoryCard>
@@ -273,17 +276,13 @@ export default function CookiesPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      <CookieRow name="_ga" furnizor="Google Analytics" scop="Distinge utilizatorii unici prin atribuirea unui ID generat aleatoriu" durata="13 luni" tip="Persistent" />
-                      <CookieRow name="_ga_XXXXXX" furnizor="Google Analytics" scop="Păstrează starea sesiunii pentru Google Analytics 4" durata="13 luni" tip="Persistent" />
-                      <CookieRow name="_gid" furnizor="Google Analytics" scop="Distinge utilizatorii — durată scurtă" durata="24 ore" tip="Persistent" />
-                      <CookieRow name="_gat" furnizor="Google Analytics" scop="Limitează rata de solicitări (throttle)" durata="1 minut" tip="Session" />
+                      <tr>
+                        <td colSpan={5} className="py-2 text-xs text-[#6B7280]">
+                          Nu folosim cookie-uri de analiză (de exemplu Google Analytics).
+                        </td>
+                      </tr>
                     </tbody>
                   </table>
-                  <p className="text-xs text-[#9CA3AF] mt-3">
-                    Google Analytics este configurat cu anonimizarea IP activată (anonymizeIp). Nu transmitem date
-                    personal identificabile către Google Analytics. Datele sunt procesate de Google LLC (SUA) conform
-                    Clauzelor Contractuale Standard.
-                  </p>
                 </CategoryCard>
 
                 {/* Marketing */}
@@ -291,14 +290,29 @@ export default function CookiesPage() {
                   color="border-[#EA580C]/20 bg-[#FFF7ED]"
                   label="Cookie-uri de marketing și publicitate"
                   badge="Consimțământ obligatoriu"
-                  description="Utilizate pentru a urmări vizitatorii pe site-uri și pentru a afișa reclame relevante. Aceste cookie-uri nu sunt active în mod implicit pe platforma Velos. Pot fi activate numai cu consimțământul dumneavoastră explicit."
+                  description="Măsoară eficiența reclamelor Velos. NU sunt active implicit: Meta Pixel se încarcă numai după ce apăsați „Accept” în bannerul de pe prima pagină sau de pe pagina de înregistrare, și numai pe aceste pagini de prezentare — niciodată în aplicație (CRM), în panoul de administrare sau pe paginile publice ale stațiilor ITP."
                   temei="Art. 6(1)(a) GDPR — consimțământ explicit"
                 >
-                  <p className="text-xs text-[#6B7280]">
-                    În prezent <strong>nu utilizăm cookie-uri de marketing/publicitate</strong> pe paginile interne
-                    ale platformei. Dacă în viitor vom introduce astfel de cookie-uri (de ex. Meta Pixel, Google Ads),
-                    această politică va fi actualizată și vă vom solicita consimțământul explicit înainte de
-                    activarea lor.
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-[#F3F4F6]">
+                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Nume</th>
+                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Furnizor</th>
+                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Scop</th>
+                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2 pr-3">Durată</th>
+                        <th className="text-left text-xs font-semibold text-[#9CA3AF] pb-2">Tip</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <CookieRow name="_fbp" furnizor="Meta Platforms (Meta Pixel)" scop="Identifică browserul pentru măsurarea reclamelor — doar cu acord" durata="3 luni" tip="Persistent" />
+                      <CookieRow name="_fbc" furnizor="Meta Platforms (Meta Pixel)" scop="Reține clicul pe o reclamă Velos — doar cu acord" durata="3 luni" tip="Persistent" />
+                    </tbody>
+                  </table>
+                  <p className="text-xs text-[#6B7280] mt-3">
+                    Cu acordul dumneavoastră, la crearea contului sau la plată trimitem către Meta și evenimentul
+                    respectiv (Conversions API), cu adresa de email și numele în formă criptată (hash). Fără acord nu
+                    trimitem nimic. Vă puteți retrage acordul oricând:{" "}
+                    <ButonPreferinteCookies className="text-[#1877F2] underline" />.
                   </p>
                 </CategoryCard>
 
@@ -323,7 +337,7 @@ export default function CookiesPage() {
                   <tbody>
                     {[
                       ["Google Maps", "Afișare hartă locație stație ITP (pagina de programări publice)", "policies.google.com/privacy"],
-                      ["Google Analytics", "Statistici agregate de utilizare (cu consimțământ)", "policies.google.com/privacy"],
+                      ["Meta Platforms (Meta Pixel)", "Măsurarea reclamelor Velos — doar cu acord, doar pe paginile de prezentare", "facebook.com/privacy/policy"],
                       ["Supabase", "Autentificare și API backend — cookie-uri tehnice strict necesare", "supabase.com/privacy"],
                       ["Vercel", "Hosting CDN — cookie-uri de securitate și performanță", "vercel.com/legal/privacy-policy"],
                     ].map(([serviciu, utilizare, link], i) => (
@@ -417,10 +431,8 @@ export default function CookiesPage() {
                 />
               </div>
               <p className="mt-4">
-                <strong>Opt-out Google Analytics:</strong> Puteți dezactiva urmărirea Google Analytics pentru
-                toate site-urile instalând extensia de browser{" "}
-                <strong>Google Analytics Opt-out Browser Add-on</strong> disponibilă la{" "}
-                <span className="font-mono text-xs bg-[#F3F4F6] px-1.5 py-0.5 rounded">tools.google.com/dlpage/gaoptout</span>.
+                <strong>Retragerea acordului pentru marketing:</strong> oricând, din{" "}
+                <ButonPreferinteCookies className="text-[#1877F2] underline" /> (alegeți „Refuz”).
               </p>
             </Section>
 
@@ -447,10 +459,8 @@ export default function CookiesPage() {
               <ul className="list-disc pl-5 space-y-1.5 mt-2">
                 <li>Cookie-urile de sesiune sunt șterse automat la închiderea browserului.</li>
                 <li>Cookie-urile de autentificare expiră la maxim <strong>60 de zile</strong> sau la delogare.</li>
-                <li>Cookie-urile de preferințe sunt stocate maxim <strong>30 de zile</strong>.</li>
-                <li>Cookie-urile de analiză (Google Analytics) sunt stocate maxim <strong>13 luni</strong>, conform
-                  recomandărilor EDPB și ANSPDCP.</li>
-                <li>Cookie-ul de consimțământ este stocat <strong>13 luni</strong>, după care bannerul va reapărea.</li>
+                <li>Cookie-urile de marketing (Meta Pixel, doar cu acord) sunt stocate maxim <strong>3 luni</strong>.</li>
+                <li>Alegerea privind cookie-urile de marketing este păstrată <strong>6 luni</strong>, după care bannerul va reapărea.</li>
               </ul>
             </Section>
 

@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, after, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { stripe, planVelos, isValidPlan } from "@/lib/stripe";
 import { sendMetaEvent } from "@/lib/meta-conversions";
@@ -91,8 +91,8 @@ async function proceseazaAchizitieSms(supabase: Db, session: Stripe.Checkout.Ses
 
   const { data: prof } = await supabase.from("profiles").select("email").eq("id", profileId).maybeSingle();
 
-  // Meta Pixel — Purchase SMS (Meta deduplică după eventId)
-  await sendMetaEvent({
+  // Meta — Purchase SMS (Meta deduplică după eventId); doar cu acord, după răspuns.
+  after(() => sendMetaEvent({
     eventName: "Purchase",
     eventId: `sms_${session.id}`,
     sourceUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://velos.ro"}/remindere`,
@@ -102,7 +102,7 @@ async function proceseazaAchizitieSms(supabase: Db, session: Stripe.Checkout.Ses
       currency: (session.currency ?? "eur").toUpperCase(),
       content_name: `${cantitate} SMS-uri Velos`,
     },
-  }).catch(console.error);
+  }).catch(console.error));
 }
 
 // ── Abonament nou (checkout în mod "subscription") ────────────────────────
@@ -161,7 +161,7 @@ async function proceseazaAbonamentNou(supabase: Db, session: Stripe.Checkout.Ses
     .eq("id", profileId)
     .maybeSingle();
   const subNameParts = subProf?.full_name?.trim().split(/\s+/) ?? [];
-  await sendMetaEvent({
+  after(() => sendMetaEvent({
     eventName: "Subscribe",
     eventId: `sub_${subscriptionId}`,
     sourceUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://velos.ro"}/setari/abonament`,
@@ -176,7 +176,7 @@ async function proceseazaAbonamentNou(supabase: Db, session: Stripe.Checkout.Ses
       currency: (session.currency ?? "ron").toUpperCase(),
       content_name: `Abonament ${activare.plan} ${activare.ciclu}`,
     },
-  }).catch(console.error);
+  }).catch(console.error));
 }
 
 async function handleWebhook(request: NextRequest) {

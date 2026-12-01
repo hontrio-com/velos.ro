@@ -4,6 +4,7 @@ import { RegisterForm } from "@/components/auth/register-form";
 import { GoogleButton } from "@/components/auth/google-button";
 import { AuthDivider } from "@/components/auth/auth-divider";
 import { AuthCard } from "@/components/auth/auth-card";
+import { ConsimtamantMarketing } from "@/components/consimtamant/consimtamant-marketing";
 
 export const metadata: Metadata = { title: "Cont nou" };
 
@@ -31,6 +32,7 @@ export default function RegisterPage() {
       {/* Form */}
       <RegisterForm />
 
+      <ConsimtamantMarketing />
       <p className="mt-6 text-center text-sm text-[#6B7280]">
         Ai deja cont?{" "}
         <Link href="/login" className="text-[#1877F2] font-medium hover:underline transition-colors">

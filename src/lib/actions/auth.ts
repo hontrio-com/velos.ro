@@ -10,6 +10,8 @@ import {
 import { sendConfirmareEmail, sendResetParolaEmail } from "@/lib/email";
 import { createServiceClient } from "@/lib/supabase/service";
 import { headers, cookies } from "next/headers";
+import { after } from "next/server";
+import { COOKIE_CONSIMTAMANT, alegereDinCookie } from "@/lib/consimtamant";
 import { sendMetaEvent } from "@/lib/meta-conversions";
 import { clearImpersonareCookies } from "@/lib/impersonation";
 import { destinatieDupaAutentificare } from "@/lib/destinatie-acces";
@@ -153,9 +155,16 @@ export async function registerAction(
     console.error("[register] emailul de confirmare nu a plecat:", err);
   }
 
-  {
+  // Evenimentele de marketing (Meta) doar cu acordul dat în banner; momentul acordului
+  // se păstrează pe profil (sendMetaEvent trimite doar pentru conturile cu acord).
+  const cookieStore = await cookies();
+  if (alegereDinCookie(cookieStore.get(COOKIE_CONSIMTAMANT)?.value) === "acceptat") {
+    await createServiceClient()
+      .from("profiles")
+      .update({ consimtamant_marketing_la: new Date().toISOString() })
+      .eq("id", contNou.id);
+
     const headersList = await headers();
-    const cookieStore = await cookies();
     const userAgent = headersList.get("user-agent") ?? undefined;
     const fbc = cookieStore.get("_fbc")?.value;
     const fbp = cookieStore.get("_fbp")?.value;
@@ -165,10 +174,12 @@ export async function registerAction(
     const userId = contNou.id;
     const metaUser = { email, firstName, lastName, externalId: userId, userAgent, fbc, fbp };
 
-    await Promise.all([
-      sendMetaEvent({ eventName: "CompleteRegistration", eventId: `reg_${userId}`, sourceUrl: `${APP_URL}/register`, user: metaUser }),
-      sendMetaEvent({ eventName: "StartTrial", eventId: `trial_${userId}`, sourceUrl: `${APP_URL}/register`, user: metaUser }),
-    ]).catch(console.error);
+    after(() =>
+      Promise.all([
+        sendMetaEvent({ eventName: "CompleteRegistration", eventId: `reg_${userId}`, sourceUrl: `${APP_URL}/register`, user: metaUser }),
+        sendMetaEvent({ eventName: "StartTrial", eventId: `trial_${userId}`, sourceUrl: `${APP_URL}/register`, user: metaUser }),
+      ]).catch(console.error)
+    );
   }
 
   return { error: "", confirmare: email };
