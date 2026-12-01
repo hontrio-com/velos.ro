@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { pregatesteCheckoutAbonament } from "@/lib/abonamente";
 import { createServiceClient } from "@/lib/supabase/service";
 import { stripe, PLAN_CONFIG, isValidPlan, isValidCycle, type PlanId, type BillingCycle } from "@/lib/stripe";
 import { redirect } from "next/navigation";
@@ -162,6 +163,12 @@ export async function startPaidOnboardingAction(
         .eq("id", user.id);
     }
 
+    // Un abonament Velos deja viu în Stripe (ex. plată reluată după ce webhook-ul a
+    // întârziat): fără un al doilea; sesiunile de abonament deschise se închid.
+    if ((await pregatesteCheckoutAbonament(customerId)).areAbonamentViu) {
+      return { error: "Ai deja un abonament activ. Îl găsești în Setări → Abonament." };
+    }
+
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://velos.ro";
 
     const session = await stripe.checkout.sessions.create({
@@ -183,6 +190,7 @@ export async function startPaidOnboardingAction(
 
     return { checkoutUrl: session.url ?? undefined };
   } catch (e: unknown) {
-    return { error: e instanceof Error ? e.message : "Eroare la inițializarea plații" };
+    console.error("[onboarding] checkout:", e);
+    return { error: "Plata nu a putut fi pornită. Încearcă din nou peste câteva minute." };
   }
 }

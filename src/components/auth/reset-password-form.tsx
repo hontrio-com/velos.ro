@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { bunVenitDupaConfirmareAction } from "@/lib/actions/auth";
 import { resetPasswordSchema, type ResetPasswordInput } from "@/lib/validations/auth";
 import { PasswordInput } from "@/components/auth/password-input";
 import { cn } from "@/lib/utils";
@@ -59,10 +60,17 @@ export function ResetPasswordForm() {
           if (error) throw error;
           // Curatam tokenurile din bara de adrese.
           window.history.replaceState({}, "", window.location.pathname);
+          // „Am uitat parola” pe un cont neconfirmat îl confirmă: bun venit, dacă e cazul.
+          bunVenitDupaConfirmareAction().catch(() => null);
         } else if (tokenHash) {
-          const { error } = await supabase.auth.verifyOtp({ type: "recovery", token_hash: tokenHash });
+          // Resetarea parolei sau invitația unui angajat (își alege prima parolă).
+          const tip = url.searchParams.get("type") === "invite" ? "invite" : "recovery";
+          const { error } = await supabase.auth.verifyOtp({ type: tip, token_hash: tokenHash });
           if (error) throw error;
           window.history.replaceState({}, "", window.location.pathname);
+          // Linkul „Confirmă și alege parola” al unui cont nou: emailul de bun venit
+          // (serverul verifică dacă adresa tocmai a fost confirmată).
+          if (tip === "recovery") bunVenitDupaConfirmareAction().catch(() => null);
         } else if (code) {
           const { error } = await supabase.auth.exchangeCodeForSession(code);
           if (error) throw error;

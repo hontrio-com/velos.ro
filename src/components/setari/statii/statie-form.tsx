@@ -256,8 +256,13 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
             <Switch
               checked={statie.activa}
               onCheckedChange={async (v) => {
-                await toggleStatieActivaAction(statie.id, v);
+                const r = await toggleStatieActivaAction(statie.id, v);
+                if ("error" in r) {
+                  toast.error(r.error);
+                  return;
+                }
                 setStatie((s) => ({ ...s, activa: v }));
+                toast.success(v ? "Stație activată" : "Stație dezactivată");
               }}
             />
           </div>
@@ -477,7 +482,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
             <div className="space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">Reminder programare</p>
               {[
-                { key: "reminder_ziua_programarii", label: "În ziua programării (trimis dimineața, ~10:00, programărilor care încă nu au început)" },
+                { key: "reminder_ziua_programarii", label: "Cu o zi înainte de programare (trimis în jur de 10:00, pentru programările de a doua zi)" },
               ].map(({ key, label }) => (
                 <div key={key} className="flex items-center justify-between">
                   <Label className="text-sm font-normal cursor-pointer">{label}</Label>

@@ -2,6 +2,7 @@
 
 import { createServiceClient } from "@/lib/supabase/service";
 import { createClient } from "@/lib/supabase/server";
+import { cereMfaAdmin } from "@/lib/mfa-admin";
 import { telefonE164 } from "@/lib/phone";
 import { normalizeazaSms } from "@/lib/sms-utils";
 import { revalidatePath } from "next/cache";
@@ -24,6 +25,7 @@ async function cereAdmin(): Promise<{ id: string; email: string }> {
     .single();
 
   if (!profil?.is_admin) throw new Error("Acces interzis");
+  await cereMfaAdmin(supabase, user);
   return { id: user.id, email: profil.email };
 }
 

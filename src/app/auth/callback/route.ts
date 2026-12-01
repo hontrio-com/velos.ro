@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { sendBunVenitEmail } from "@/lib/email";
+import { trimiteBunVenitDacaAbiaConfirmat } from "@/lib/cont-email";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -41,17 +41,8 @@ export async function GET(request: NextRequest) {
 
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      // Send welcome email for new OAuth users (first sign-in)
-      const user = data?.user;
-      if (user?.email) {
-        const createdAt = new Date(user.created_at).getTime();
-        const lastSignIn = new Date(user.last_sign_in_at ?? user.created_at).getTime();
-        const isNewUser = Math.abs(lastSignIn - createdAt) < 5000;
-        if (isNewUser) {
-          const name = user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.email;
-          await sendBunVenitEmail(user.email, name).catch(() => null);
-        }
-      }
+      // Cont nou (prima autentificare cu Google): emailul de bun venit, o singură dată.
+      if (data?.user) await trimiteBunVenitDacaAbiaConfirmat(data.user);
       return response;
     }
     return NextResponse.redirect(`${origin}/login`);
@@ -82,12 +73,16 @@ export async function GET(request: NextRequest) {
       }
     );
 
-    const { error } = await supabase.auth.verifyOtp({
+    const { data: verificat, error } = await supabase.auth.verifyOtp({
       type: tip as "magiclink" | "signup" | "invite" | "email_change",
       token_hash: tokenHash,
     });
 
-    if (!error) return response;
+    if (!error) {
+      // Adresa abia confirmată (cont nou): emailul de bun venit, o singură dată.
+      if (verificat?.user) await trimiteBunVenitDacaAbiaConfirmat(verificat.user);
+      return response;
+    }
     return NextResponse.redirect(`${origin}/login?error=link_invalid`);
   }
 

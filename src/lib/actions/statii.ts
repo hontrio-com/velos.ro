@@ -95,7 +95,9 @@ export async function createStatieAction(data: {
 // ── updateStatieAction ───────────────────────────────────────────
 export async function updateStatieAction(
   id: string,
-  section: "base" | "locatie" | "program" | "booking" | "avansat",
+  // „activa” NU se schimbă de aici: doar prin toggleStatieActivaAction (care respectă
+  // blocarea pusă de admin).
+  section: "base" | "locatie" | "program" | "booking",
   data: Record<string, unknown>
 ): Promise<{ success: true } | { error: string }> {
   const supabase = await createClient();
@@ -150,8 +152,6 @@ export async function updateStatieAction(
       afiseaza_tarife: Boolean(data.afiseaza_tarife),
       afiseaza_program: Boolean(data.afiseaza_program),
     };
-  } else if (section === "avansat") {
-    updateData = { activa: Boolean(data.activa) };
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -347,13 +347,32 @@ export async function toggleStatieActivaAction(
   if (!user) return { error: "Neautentificat" };
   if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
+  if (activa) {
+    // Fail closed: fără citirea stării de blocare, stația nu se reactivează.
+    const { data: statie, error: eroareCitire } = await supabase
+      .from("statii")
+      .select("blocata_de_admin")
+      .eq("id", id)
+      .eq("owner_id", user.id)
+      .maybeSingle();
+    if (eroareCitire || !statie) {
+      return { error: "Starea stației nu a putut fi schimbată. Încearcă din nou." };
+    }
+    if (statie.blocata_de_admin) {
+      return { error: "Stația a fost dezactivată de administratorul platformei. Scrie-ne ca s-o reactivăm." };
+    }
+  }
+
   const { error } = await supabase
     .from("statii")
     .update({ activa })
     .eq("id", id)
     .eq("owner_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error) {
+    console.error("[statii] activare:", error.message);
+    return { error: "Starea stației nu a putut fi schimbată. Încearcă din nou." };
+  }
 
   revalidatePath("/setari/statii");
   return { success: true };

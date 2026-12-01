@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
-import { format, parseISO, differenceInDays, addYears } from "date-fns";
+import { format, parseISO, differenceInDays, addMonths } from "date-fns";
+import { propunereExpirareItp } from "@/lib/itp-periodicitate";
 import { ro } from "date-fns/locale";
 import {
   X,
@@ -63,6 +64,8 @@ export function ProgramareDrawer({
   const queryClient = useQueryClient();
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [showRezultatForm, setShowRezultatForm] = useState(false);
+  // „Admis” rapid fără anul fabricației: formularul se deschide cu rezultatul ales.
+  const [rezultatPreselectat, setRezultatPreselectat] = useState<"admis" | null>(null);
   const [updatingAngajat, setUpdatingAngajat] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -147,9 +150,17 @@ export function ProgramareDrawer({
   // Admis / Respins: salvează rezultatul ITP (o singură apăsare) și finalizează.
   async function handleRezultat(rez: "admis" | "respins") {
     if (!programareId || !p) return;
+    // Expirarea după vechime (regula RAR). Fără anul fabricației, data nu se ghicește:
+    // se deschide formularul, cu propunerea prudentă (1 an), ca operatorul s-o confirme.
+    const propunere = propunereExpirareItp(p.vehicul?.an_fabricatie ?? null, new Date());
+    if (rez === "admis" && !propunere.sigur) {
+      setRezultatPreselectat("admis");
+      setShowRezultatForm(true);
+      return;
+    }
     setUpdatingStatus(true);
     const today = format(new Date(), "yyyy-MM-dd");
-    const expirareNoua = rez === "admis" ? format(addYears(new Date(), 2), "yyyy-MM-dd") : null;
+    const expirareNoua = rez === "admis" ? format(addMonths(new Date(), propunere.luni), "yyyy-MM-dd") : null;
 
     const res = await saveRezultatItpAction({
       programareId,
@@ -481,8 +492,11 @@ export function ProgramareDrawer({
                       programareId={p.id}
                       vehiculId={p.vehicul?.id ?? ""}
                       initialRezultat={rezultat}
+                      anFabricatie={p.vehicul?.an_fabricatie ?? null}
+                      rezultatInitial={rezultatPreselectat}
                       onSave={() => {
                         setShowRezultatForm(false);
+                        setRezultatPreselectat(null);
                         invalidate();
                       }}
                     />

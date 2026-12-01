@@ -9,8 +9,7 @@ import {
   KeyRound,
   Shield,
   ShieldOff,
-  Eye,
-  EyeOff,
+  Send,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -25,6 +24,7 @@ import {
   updateAngajatAction,
   createContAngajatAction,
   deleteContAngajatAction,
+  retrimiteInvitatieAngajatAction,
 } from "@/lib/actions/angajati";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -90,12 +90,11 @@ export function AngajatDrawer({
   // Cont creation (only for new angajat or existing without cont)
   const [vreauCont, setVreauCont] = useState(false);
   const [contEmail, setContEmail] = useState("");
-  const [contParola, setContParola] = useState("");
-  const [showParola, setShowParola] = useState(false);
 
   // Loading states
   const [saving, setSaving] = useState(false);
   const [deletingCont, setDeletingCont] = useState(false);
+  const [retrimitere, setRetrimitere] = useState(false);
 
   // ── Sync form when angajat changes ─────────────────────────────────────────
   useEffect(() => {
@@ -119,8 +118,6 @@ export function AngajatDrawer({
 
     setVreauCont(false);
     setContEmail("");
-    setContParola("");
-    setShowParola(false);
   }, [open, angajat]);
 
   // ── Helpers ────────────────────────────────────────────────────────────────
@@ -146,10 +143,6 @@ export function AngajatDrawer({
       const emailPentruCont = contEmail.trim() || form.email.trim();
       if (!emailPentruCont) {
         toast.error("Email-ul este obligatoriu pentru crearea contului");
-        return;
-      }
-      if (contParola.length < 8) {
-        toast.error("Parola trebuie să aibă cel puțin 8 caractere");
         return;
       }
     }
@@ -182,7 +175,6 @@ export function AngajatDrawer({
             statieNume,
             form.nume.trim(),
             emailPentruCont,
-            contParola,
             permisiuni
           );
           if (!contResult.success) {
@@ -192,7 +184,8 @@ export function AngajatDrawer({
             onSuccess();
             return;
           }
-          toast.success("Angajat actualizat și cont creat!");
+          if (contResult.avertisment) toast.warning(contResult.avertisment);
+          else toast.success("Angajat actualizat. Invitația a fost trimisă pe email.");
         } else {
           toast.success("Angajat actualizat");
         }
@@ -222,7 +215,6 @@ export function AngajatDrawer({
             statieNume,
             form.nume.trim(),
             emailPentruCont,
-            contParola,
             permisiuni
           );
           if (!contResult.success) {
@@ -232,7 +224,8 @@ export function AngajatDrawer({
             onSuccess();
             return;
           }
-          toast.success("Angajat adăugat cu cont de acces! Email trimis.");
+          if (contResult.avertisment) toast.warning(contResult.avertisment);
+          else toast.success("Angajat adăugat. Invitația a fost trimisă pe email.");
         } else {
           toast.success("Angajat adăugat");
         }
@@ -269,6 +262,16 @@ export function AngajatDrawer({
     } else {
       toast.error(result.error);
     }
+  }
+
+  // ── Retrimite invitația (link expirat sau email pierdut) ─────────────────────
+  async function handleRetrimiteInvitatia() {
+    if (!angajat?.id) return;
+    setRetrimitere(true);
+    const result = await retrimiteInvitatieAngajatAction(angajat.id, statieId);
+    setRetrimitere(false);
+    if (result.success) toast.success("Invitația a fost retrimisă. Linkul e valabil o oră.");
+    else toast.error(result.error);
   }
 
   // ── Render guard ───────────────────────────────────────────────────────────
@@ -428,6 +431,16 @@ export function AngajatDrawer({
 
                   <button
                     type="button"
+                    onClick={handleRetrimiteInvitatia}
+                    disabled={retrimitere}
+                    className="flex items-center gap-1.5 text-xs text-[#1877F2] hover:text-[#1260C7] transition-colors disabled:opacity-50"
+                  >
+                    <Send className="h-3.5 w-3.5" aria-hidden />
+                    {retrimitere ? "Se retrimite invitația..." : "Retrimite invitația (dacă nu și-a activat contul)"}
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={handleDeleteCont}
                     disabled={deletingCont}
                     className="flex items-center gap-1.5 text-xs text-red-500 hover:text-red-700 transition-colors disabled:opacity-50"
@@ -486,42 +499,11 @@ export function AngajatDrawer({
                         )}
                       </div>
 
-                      {/* Parolă */}
-                      <div>
-                        <label className="block text-xs font-medium text-[#374151] mb-1.5">
-                          Parolă inițială{" "}
-                          <span className="text-red-500">*</span>
-                        </label>
-                        <div className="relative">
-                          <input
-                            type={showParola ? "text" : "password"}
-                            value={contParola}
-                            onChange={(e) => setContParola(e.target.value)}
-                            placeholder="minim 8 caractere"
-                            autoComplete="new-password"
-                            className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 pr-9 outline-none focus:border-[#1877F2] focus:ring-2 focus:ring-[#1877F2]/20 transition-all font-mono"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowParola((v) => !v)}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#6B7280]"
-                          >
-                            {showParola ? (
-                              <EyeOff className="h-4 w-4" />
-                            ) : (
-                              <Eye className="h-4 w-4" />
-                            )}
-                          </button>
-                        </div>
-                        {contParola && contParola.length < 8 && (
-                          <p className="text-[11px] text-amber-500 mt-1">
-                            Parola trebuie să aibă minim 8 caractere ({contParola.length}/8)
-                          </p>
-                        )}
-                        <p className="text-[11px] text-[#9CA3AF] mt-1">
-                          Va fi trimisă prin email angajatului.
-                        </p>
-                      </div>
+                      {/* Parola o alege angajatul, din linkul primit pe email */}
+                      <p className="flex items-start gap-1.5 text-[11px] text-[#4B5563]">
+                        <KeyRound className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden />
+                        Angajatul primește pe email un link ca să-și aleagă singur parola. Parola nu se mai trimite pe email.
+                      </p>
 
                       {/* Permisiuni */}
                       <div>

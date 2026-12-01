@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { cereMfaAdmin } from "@/lib/mfa-admin";
 import { createServiceClient } from "@/lib/supabase/service";
 import { revalidatePath } from "next/cache";
 
@@ -148,7 +149,9 @@ async function verifyAdmin() {
     .select("is_admin")
     .eq("id", user.id)
     .single();
-  return profile?.is_admin ? user : null;
+  if (!profile?.is_admin) return null;
+  await cereMfaAdmin(supabase, user);
+  return user;
 }
 
 export async function adminGetTicheteAction(): Promise<Tichet[]> {

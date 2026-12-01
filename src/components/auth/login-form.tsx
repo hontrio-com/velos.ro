@@ -9,6 +9,7 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 import { loginAction } from "@/lib/actions/auth";
 import { PasswordInput } from "./password-input";
+import { RetrimiteConfirmare } from "./retrimite-confirmare";
 import { cn } from "@/lib/utils";
 
 const inputClass = cn(
@@ -38,6 +39,7 @@ export function LoginForm() {
     handleSubmit,
     formState: { errors },
     clearErrors,
+    getValues,
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
   });
@@ -67,6 +69,7 @@ export function LoginForm() {
           </motion.div>
         )}
       </AnimatePresence>
+      {state?.neconfirmat && <RetrimiteConfirmare email={getValues("email") ?? ""} />}
 
       {/* Email */}
       <motion.div {...fieldAnim(0)}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { X, Loader2, Car, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import { capitalizeName, capitalizeNameOrNull } from "@/lib/format-name";
 import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
+import { normalizeazaTelefon } from "@/lib/phone";
 
 interface VehiculInitial {
   id: string;
@@ -45,7 +46,8 @@ export function VehiculFormDialog({
   onClose,
   onSave,
 }: VehiculFormDialogProps) {
-  const supabase = createClient();
+  // O singură instanță (altfel efectul de căutare ar rula la fiecare randare).
+  const [supabase] = useState(() => createClient());
   const [isPending, startTransition] = useTransition();
   const isEdit = !!initial;
 
@@ -54,6 +56,38 @@ export function VehiculFormDialog({
   const [nume, setNume] = useState(initial?.client?.nume ?? "");
   const [prenume, setPrenume] = useState(initial?.client?.prenume ?? "");
   const [email, setEmail] = useState(initial?.client?.email ?? "");
+  // La „Vehicul nou”: clientul stației care are deja telefonul introdus. Vehiculul i
+  // se adaugă lui, fără să i se schimbe numele sau emailul.
+  const [clientExistent, setClientExistent] = useState<{ id: string; nume: string; email: string | null } | null>(null);
+
+  useEffect(() => {
+    if (isEdit) return;
+    const normalizat = normalizeazaTelefon(telefon);
+    let anulat = false;
+    const t = setTimeout(async () => {
+      if (!normalizat) {
+        if (!anulat) setClientExistent(null);
+        return;
+      }
+      const variante = Array.from(new Set([normalizat, telefon.trim()]));
+      const { data } = await supabase
+        .from("clienti")
+        .select("id, nume, prenume, email")
+        .eq("statie_id", statieId)
+        .in("telefon", variante)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (anulat) return;
+      setClientExistent(
+        data ? { id: data.id, nume: [data.nume, data.prenume].filter(Boolean).join(" "), email: data.email } : null
+      );
+    }, 400);
+    return () => {
+      anulat = true;
+      clearTimeout(t);
+    };
+  }, [telefon, isEdit, statieId, supabase]);
 
   // Vehicul
   const [nrInmatriculare, setNrInmatriculare] = useState(
@@ -74,6 +108,11 @@ export function VehiculFormDialog({
       toast.error("Telefonul proprietarului este obligatoriu");
       return;
     }
+    const telefonNormalizat = normalizeazaTelefon(telefon);
+    if (!telefonNormalizat) {
+      toast.error("Telefonul nu este valid (ex. 0722 123 456 sau +39 333 1234567)");
+      return;
+    }
     if (!nume.trim()) {
       toast.error("Numele proprietarului este obligatoriu");
       return;
@@ -85,6 +124,7 @@ export function VehiculFormDialog({
 
     startTransition(async () => {
       let clientId = initial?.client?.id ?? null;
+      let adaugatLa: string | null = null;
 
       if (isEdit && clientId) {
         // Update existing client
@@ -103,24 +143,24 @@ export function VehiculFormDialog({
           return;
         }
       } else {
-        // Upsert client by phone
+        // Clientul stației cu același telefon (normalizat): vehiculul i se adaugă lui.
+        // Numele lui nu se schimbă niciodată; emailul se completează doar dacă lipsea.
+        const variante = Array.from(new Set([telefonNormalizat, telefon.trim()]));
         const { data: existing } = await supabase
           .from("clienti")
-          .select("id")
+          .select("id, nume, prenume, email")
           .eq("statie_id", statieId)
-          .eq("telefon", telefon.trim())
+          .in("telefon", variante)
+          .order("created_at", { ascending: true })
+          .limit(1)
           .maybeSingle();
 
         if (existing) {
           clientId = existing.id;
-          await supabase
-            .from("clienti")
-            .update({
-              nume: capitalizeName(nume),
-              prenume: capitalizeNameOrNull(prenume),
-              email: email.trim() || null,
-            })
-            .eq("id", existing.id);
+          adaugatLa = [existing.nume, existing.prenume].filter(Boolean).join(" ");
+          if (!existing.email && email.trim()) {
+            await supabase.from("clienti").update({ email: email.trim() }).eq("id", existing.id);
+          }
         } else {
           const { data: newClient, error } = await supabase
             .from("clienti")
@@ -128,7 +168,7 @@ export function VehiculFormDialog({
               statie_id: statieId,
               nume: capitalizeName(nume),
               prenume: capitalizeNameOrNull(prenume),
-              telefon: telefon.trim(),
+              telefon: telefonNormalizat,
               email: email.trim() || null,
             })
             .select("id")
@@ -179,7 +219,7 @@ export function VehiculFormDialog({
           }
           return;
         }
-        toast.success("Vehicul adaugat");
+        toast.success(adaugatLa ? `Vehicul adăugat clientului existent ${adaugatLa}` : "Vehicul adăugat");
       }
 
       onSave();
@@ -237,7 +277,14 @@ export function VehiculFormDialog({
                     onChange={(e) => setTelefon(e.target.value)}
                     placeholder="0722 123 456 sau +39 333 1234567"
                     type="tel"
+                    aria-describedby={clientExistent ? "client-existent" : undefined}
                   />
+                  {!isEdit && clientExistent && (
+                    <p id="client-existent" className="text-xs text-[#1D4ED8]">
+                      Telefon deja înregistrat la <strong>{clientExistent.nume}</strong>: vehiculul se adaugă acestui
+                      client, fără să-i schimbe datele.
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label>Email</Label>

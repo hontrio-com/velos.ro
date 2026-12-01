@@ -16,7 +16,8 @@ interface Props {
   numeAngajat: string;
   numeStatie: string;
   email: string;
-  parola: string;
+  /** Link de unică folosință pentru alegerea parolei. */
+  linkParola: string;
   permisiuni: string[];
   appUrl: string;
 }
@@ -25,7 +26,7 @@ export function AngajatInvitatieEmail({
   numeAngajat,
   numeStatie,
   email,
-  parola,
+  linkParola,
   permisiuni,
   appUrl,
 }: Props) {
@@ -46,27 +47,20 @@ export function AngajatInvitatieEmail({
             </Text>
             <Text style={para}>
               Ai primit acces ca angajat pe platforma <strong>{numeStatie}</strong>.
-              Folosește datele de mai jos pentru a te conecta.
+              Contul tău este <strong>{email}</strong>; alege-ți acum parola.
             </Text>
-
-            <Section style={credentialsBox}>
-              <Text style={credLabel}>Email</Text>
-              <Text style={credValue}>{email}</Text>
-              <Hr style={credDivider} />
-              <Text style={credLabel}>Parolă temporară</Text>
-              <Text style={credValue}>{parola}</Text>
-            </Section>
 
             <Text style={para}>
               Vei avea acces la secțiunile: <strong>{permisiuni.join(", ")}</strong>.
             </Text>
 
-            <Button href={`${appUrl}/login`} style={button}>
-              Intră în platformă
+            <Button href={linkParola} style={button}>
+              Alege-ți parola
             </Button>
 
             <Text style={warning}>
-              Te rugăm să îți schimbi parola după prima autentificare.
+              Linkul e valabil o oră și funcționează o singură dată. Dacă a expirat, intră pe{" "}
+              {appUrl}/forgot-password și folosește „Am uitat parola” cu adresa de mai sus.
             </Text>
           </Section>
 
@@ -122,36 +116,6 @@ const para = {
   fontSize: "14px",
   lineHeight: "1.6",
   margin: "0 0 12px",
-};
-
-const credentialsBox = {
-  backgroundColor: "#F9FAFB",
-  border: "1px solid #E5E7EB",
-  borderRadius: "8px",
-  padding: "16px",
-  margin: "16px 0",
-};
-
-const credLabel = {
-  color: "#9CA3AF",
-  fontSize: "11px",
-  fontWeight: "600",
-  textTransform: "uppercase" as const,
-  letterSpacing: "0.05em",
-  margin: "0 0 4px",
-};
-
-const credValue = {
-  color: "#111318",
-  fontSize: "15px",
-  fontWeight: "600",
-  fontFamily: "monospace",
-  margin: "0 0 8px",
-};
-
-const credDivider = {
-  borderColor: "#E5E7EB",
-  margin: "8px 0",
 };
 
 const button = {

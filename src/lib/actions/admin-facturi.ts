@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { cereMfaAdmin } from "@/lib/mfa-admin";
 import { stripe } from "@/lib/stripe";
 import { getInvoiceSubscriptionMetadata } from "@/lib/stripe-compat";
 import { factureazaPlata, trimiteFacturaPeEmail, type TipFactura } from "@/lib/facturare";
@@ -24,7 +25,10 @@ async function cereAdmin(): Promise<{ id: string; email: string } | null> {
     .select("is_admin, email")
     .eq("id", user.id)
     .single();
-  return profile?.is_admin ? { id: user.id, email: profile.email ?? user.email ?? "" } : null;
+  if (!profile?.is_admin) return null;
+  // Verificarea în doi pași, proaspătă (ca pentru paginile /admin); altfel, la /mfa.
+  await cereMfaAdmin(supabase, user);
+  return { id: user.id, email: profile.email ?? user.email ?? "" };
 }
 
 async function jurnal(admin: { id: string; email: string }, actiune: string, tinta: string, detalii: Record<string, unknown>) {

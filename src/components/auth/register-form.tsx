@@ -9,6 +9,7 @@ import { AlertCircle, Loader2, Check } from "lucide-react";
 import { registerSchema, type RegisterInput } from "@/lib/validations/auth";
 import { registerAction } from "@/lib/actions/auth";
 import { PasswordInput } from "./password-input";
+import { RetrimiteConfirmare } from "./retrimite-confirmare";
 import { cn } from "@/lib/utils";
 
 const inputClass = cn(
@@ -66,6 +67,24 @@ export function RegisterForm() {
     e?.preventDefault();
     const form = e?.target as HTMLFormElement;
     startTransition(() => formAction(new FormData(form)));
+  }
+
+  if (state?.confirmare) {
+    return (
+      <div className="space-y-4" role="status">
+        <div className="flex items-start gap-3 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-3">
+          <Check className="h-5 w-5 text-[#047857] shrink-0 mt-0.5" aria-hidden />
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-[#065F46]">Verifică-ți emailul</p>
+            <p className="text-sm text-[#065F46]">
+              Ți-am trimis un link la <strong>{state.confirmare}</strong>. Deschide-l ca să-ți confirmi adresa și să
+              intri în cont. Linkul e valabil o oră.
+            </p>
+          </div>
+        </div>
+        <RetrimiteConfirmare email={state.confirmare} />
+      </div>
+    );
   }
 
   return (

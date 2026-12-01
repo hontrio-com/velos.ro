@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { sendSms, getProfileIdForStatie } from "@/lib/sms";
 import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
+import { createServiceClient } from "@/lib/supabase/service";
 
 export async function trimiteRecenzieAction(
   programareId: string
@@ -50,14 +51,37 @@ export async function trimiteRecenzieAction(
 
   const mesaj = `Multumim ca ati ales ${statie?.nume ?? "statia noastra"} pentru ITP-ul vehiculului ${vehicul?.nr_inmatriculare ?? ""}! Ne-ar ajuta mult o recenzie: ${setari.google_review_url}`;
 
-  const result = await sendSms({
-    telefon: client.telefon,
-    mesaj,
-    profileId,
-    statieId: p.statie_id,
-    clientId: client.id,
-  });
+  // O singură recenzie pe programare: rezervare atomică (dublu-click, „Admis” apăsat
+  // de două ori, rezultat reeditat). Programarea a fost citită mai sus prin RLS.
+  const db = createServiceClient();
+  const { data: rezervat } = await db
+    .from("programari")
+    .update({ recenzie_trimisa_la: new Date().toISOString() })
+    .eq("id", programareId)
+    .eq("statie_id", p.statie_id)
+    .is("recenzie_trimisa_la", null)
+    .select("id");
+  if (!rezervat?.length) return { success: true };
 
-  if (!result.success) return { error: result.error ?? "Eroare SMS" };
+  // Netrimis (eroare întoarsă sau aruncată): rezervarea se eliberează, se poate reîncerca.
+  const elibereaza = () => db.from("programari").update({ recenzie_trimisa_la: null }).eq("id", programareId);
+  let result: Awaited<ReturnType<typeof sendSms>>;
+  try {
+    result = await sendSms({
+      telefon: client.telefon,
+      mesaj,
+      profileId,
+      statieId: p.statie_id,
+      clientId: client.id,
+    });
+  } catch (err) {
+    await elibereaza();
+    throw err;
+  }
+
+  if (!result.success) {
+    await elibereaza();
+    return { error: result.error ?? "Eroare SMS" };
+  }
   return { success: true };
 }

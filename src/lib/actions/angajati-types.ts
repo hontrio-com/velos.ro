@@ -31,5 +31,6 @@ export const DEFAULT_PERMISIUNI: Permisiuni = {
 };
 
 export type ActionResult<T = undefined> =
-  | (T extends undefined ? { success: true } : { success: true; data: T })
+  // avertisment: reușită cu o problemă de semnalat (ex. emailul de invitație nu a plecat).
+  | (T extends undefined ? { success: true; avertisment?: string } : { success: true; data: T; avertisment?: string })
   | { success: false; error: string };

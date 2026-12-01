@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { format, addYears } from "date-fns";
+import { format, addMonths } from "date-fns";
+import { propunereExpirareItp } from "@/lib/itp-periodicitate";
 import { CheckCircle2, XCircle, RefreshCw, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,10 @@ interface RezultatItpFormProps {
   programareId: string;
   vehiculId: string;
   initialRezultat?: RezultatExistent | null;
+  /** Anul fabricației vehiculului: din el se propune expirarea (1 sau 2 ani). */
+  anFabricatie?: number | null;
+  /** Rezultatul preselectat (butonul rapid „Admis” fără anul fabricației). */
+  rezultatInitial?: Rezultat | null;
   onSave: () => void;
 }
 
@@ -58,18 +63,23 @@ export function RezultatItpForm({
   programareId,
   vehiculId,
   initialRezultat,
+  anFabricatie,
+  rezultatInitial,
   onSave,
 }: RezultatItpFormProps) {
   const [isPending, startTransition] = useTransition();
 
   const [rezultat, setRezultat] = useState<Rezultat | null>(
-    initialRezultat?.rezultat ?? null
+    initialRezultat?.rezultat ?? rezultatInitial ?? null
   );
   const [dataInspectie, setDataInspectie] = useState(
     initialRezultat?.data_inspectie ?? format(new Date(), "yyyy-MM-dd")
   );
   const [expirareNoua, setExpirareNoua] = useState(
-    initialRezultat?.expirare_noua ?? ""
+    initialRezultat?.expirare_noua ??
+      (rezultatInitial === "admis"
+        ? format(addMonths(new Date(), propunereExpirareItp(anFabricatie, new Date()).luni), "yyyy-MM-dd")
+        : "")
   );
   const [inspector, setInspector] = useState(
     initialRezultat?.inspector ?? ""
@@ -78,11 +88,14 @@ export function RezultatItpForm({
     initialRezultat?.observatii_tehnice ?? ""
   );
 
+  // Expirarea propusă după vechimea vehiculului (regula RAR), mereu editabilă.
+  const propunere = propunereExpirareItp(anFabricatie, dataInspectie ? new Date(dataInspectie) : new Date());
+
   function selectRezultat(rez: Rezultat) {
     setRezultat(rez);
     if (rez === "admis" || rez === "readmis") {
       const base = dataInspectie ? new Date(dataInspectie) : new Date();
-      setExpirareNoua(format(addYears(base, 1), "yyyy-MM-dd"));
+      setExpirareNoua(format(addMonths(base, propunereExpirareItp(anFabricatie, base).luni), "yyyy-MM-dd"));
     } else {
       setExpirareNoua("");
     }
@@ -163,6 +176,9 @@ export function RezultatItpForm({
               value={expirareNoua}
               onChange={setExpirareNoua}
             />
+            <p className={cn("text-[11px]", propunere.sigur ? "text-[#4B5563]" : "text-[#B45309]")}>
+              {propunere.motiv}
+            </p>
           </div>
         )}
       </div>

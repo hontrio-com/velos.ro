@@ -205,7 +205,8 @@ export default async function DashboardPage() {
   const finalizateAziCount = finalizateAziArr.length;
 
   // Venitul contorizează toate programările active (nu anulate/neprezent)
-  const contorizeazaVenit = (s: string) => s !== "anulat" && s !== "neprezent";
+  // Venitul = doar programările finalizate (încasate), ca în Rapoarte.
+  const contorizeazaVenit = (s: string) => s === "finalizat";
 
   // Luna curentă stats
   const programariLuna = programariLunaResult.data ?? [];

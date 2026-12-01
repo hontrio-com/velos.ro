@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { stareMfaAdmin } from "@/lib/mfa-admin";
 import { createServiceClient } from "@/lib/supabase/service";
 import { descarcaPdfFactura } from "@/lib/smartbill";
 
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
  * PDF-ul unei facturi, direct din SmartBill. Doar pentru clientul facturii
  * (sau un administrator) — id-ul facturii nu e suficient.
  */
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) {
     return NextResponse.json({ error: "Factură invalidă" }, { status: 400 });
@@ -25,7 +26,16 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     db.from("profiles").select("is_admin").eq("id", user.id).maybeSingle(),
   ]);
 
-  if (!factura || (factura.profile_id !== user.id && !profil?.is_admin)) {
+  // Clientul își vede facturile; adminul pe ale tuturor, doar cu verificarea în doi pași
+  // proaspătă (altfel e dus la /mfa, nu primește un „nu există” derutant).
+  const esteAlLui = !!factura && factura.profile_id === user.id;
+  let adminVerificat = false;
+  if (!esteAlLui && profil?.is_admin) {
+    const mfa = await stareMfaAdmin(supabase, user);
+    if (mfa !== "ok") return NextResponse.redirect(new URL(mfa === "inrolare" ? "/mfa/inrolare" : "/mfa", request.url));
+    adminVerificat = true;
+  }
+  if (!factura || (!esteAlLui && !adminVerificat)) {
     return NextResponse.json({ error: "Factura nu există" }, { status: 404 });
   }
   if (!factura.smartbill_serie || !factura.smartbill_numar) {

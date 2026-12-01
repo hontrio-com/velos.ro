@@ -13,7 +13,7 @@ export const TIP_CONFIG: Record<
   "1_zi":                { label: "ITP · 1 zi",             labelShort: "1z",   colorClass: "text-red-600",    bgClass: "bg-red-50",    urgency: 5 },
   "expirat":             { label: "ITP · Expirat",          labelShort: "exp",  colorClass: "text-red-700",    bgClass: "bg-red-100",   urgency: 6 },
   "confirmare_programare": { label: "Confirmare",           labelShort: "conf", colorClass: "text-green-600",  bgClass: "bg-green-50",  urgency: 0 },
-  "ziua_programarii":    { label: "Ziua programării",       labelShort: "azi",  colorClass: "text-[#1877F2]",  bgClass: "bg-[#EFF6FF]", urgency: 0 },
+  "ziua_programarii":    { label: "Înainte de programare",  labelShort: "mâine",  colorClass: "text-[#1877F2]",  bgClass: "bg-[#EFF6FF]", urgency: 0 },
 };
 
 export const STATUS_CONFIG: Record<
@@ -49,7 +49,7 @@ export const DEFAULT_TEMPLATES: Record<TipReminder, string> = {
   "confirmare_programare":
     "Programare confirmata la {{statie}}: {{nr_inmatriculare}}, {{data}}, ora {{ora}}. Pentru modificari: {{telefon_statie}}",
   "ziua_programarii":
-    "Reminder: azi la ora {{ora}} aveti programare ITP la {{statie}} pentru {{nr_inmatriculare}}. Tel: {{telefon_statie}}",
+    "Reminder: aveti programare ITP {{data}}, ora {{ora}}, la {{statie}} pentru {{nr_inmatriculare}}. Tel: {{telefon_statie}}",
 };
 
 export const PREVIEW_VARS: Record<string, string> = {

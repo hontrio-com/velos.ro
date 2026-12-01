@@ -25,11 +25,11 @@ function calcTrend(current: number, prev: number): number {
 }
 
 /**
- * O programare contorizează la venit dacă are un preț și nu a fost
- * anulată sau marcată ca neprezentare. (programat / în lucru / finalizat)
+ * Venitul = doar programările FINALIZATE (inspecția s-a făcut, banii s-au încasat).
+ * O programare viitoare sau una din trecut rămasă „programat” (neînchisă) nu e venit.
  */
 function contorizeazaVenit(status: string): boolean {
-  return status !== "anulat" && status !== "neprezent";
+  return status === "finalizat";
 }
 
 // ─── Types ────────────────────────────────────────────────────
@@ -544,7 +544,7 @@ const TIP_REMINDER_LABELS: Record<string, string> = {
   "1_zi": "ITP 1 zi",
   "expirat": "ITP Expirat",
   "confirmare_programare": "Confirmare programare",
-  "ziua_programarii": "Ziua programării",
+  "ziua_programarii": "Înainte de programare",
 };
 
 /** Proprietarul stației (contul din care se consumă SMS-urile), derivat pe server. */

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { cereMfaAdmin } from "@/lib/mfa-admin";
 import { createServiceClient } from "@/lib/supabase/service";
 import { sendContSuspendatEmail, sendContReactivatEmail } from "@/lib/email";
 
@@ -15,6 +16,7 @@ async function requireAdmin(): Promise<AdminUser> {
   const { data: profile } = await supabase
     .from("profiles").select("is_admin").eq("id", user.id).single();
   if (!profile?.is_admin) throw new Error("Acces interzis");
+  await cereMfaAdmin(supabase, user);
   return { id: user.id, email: user.email ?? "" };
 }
 
@@ -160,7 +162,10 @@ export async function toggleStation(statieId: string, activa: boolean) {
   const admin = await requireAdmin();
   const supabase = createServiceClient();
   const { data } = await supabase.from("statii").select("nume").eq("id", statieId).single();
-  await supabase.from("statii").update({ activa }).eq("id", statieId);
+  // Dezactivată de admin = blocată: proprietarul nu o mai poate reactiva (migrația 021).
+  const { error } = await supabase.from("statii").update({ activa, blocata_de_admin: !activa }).eq("id", statieId);
+  // Fără jurnal „reușit” pentru o schimbare care nu s-a făcut.
+  if (error) throw new Error(error.message);
   await logAudit(admin, activa ? "activate_station" : "deactivate_station", "statie", statieId, data?.nume ?? statieId);
   revalidatePath("/admin/statii");
 }

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { pregatesteCheckoutAbonament } from "@/lib/abonamente";
 import { createServerClient } from "@supabase/ssr";
 import { stripe, PLAN_CONFIG, isValidPlan, isValidCycle, type PlanId, type BillingCycle } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -78,6 +79,12 @@ export async function POST(request: NextRequest) {
       .from("profiles")
       .update({ stripe_customer_id: customerId } as never)
       .eq("id", user.id);
+  }
+
+  // Verificat în Stripe (profilul se actualizează abia după plată): abonament viu =>
+  // portal; sesiunile de abonament rămase deschise se închid înaintea uneia noi.
+  if ((await pregatesteCheckoutAbonament(customerId)).areAbonamentViu) {
+    return NextResponse.json({ portal: true });
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://velos.ro";

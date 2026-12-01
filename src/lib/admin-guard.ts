@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { cereMfaAdmin } from "@/lib/mfa-admin";
 
 /**
  * Prima instrucțiune din FIECARE pagină /admin. Layout-ul (admin) nu e o barieră:
@@ -23,6 +24,9 @@ export const cereAdminPagina = cache(async () => {
     .eq("id", user.id)
     .maybeSingle();
   if (!profil?.is_admin) redirect("/dashboard");
+
+  // Verificarea în doi pași (TOTP), proaspătă: contul de admin vede toate datele.
+  await cereMfaAdmin(supabase, user);
 
   return { user, profil };
 });

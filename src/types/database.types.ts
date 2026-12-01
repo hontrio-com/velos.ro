@@ -87,6 +87,7 @@ export type Database = {
           functie: string | null
           id: string
           nume: string
+          permisiuni: Json | null
           profile_id: string | null
           statie_id: string
           telefon: string | null
@@ -99,6 +100,7 @@ export type Database = {
           functie?: string | null
           id?: string
           nume: string
+          permisiuni?: Json | null
           profile_id?: string | null
           statie_id: string
           telefon?: string | null
@@ -111,6 +113,7 @@ export type Database = {
           functie?: string | null
           id?: string
           nume?: string
+          permisiuni?: Json | null
           profile_id?: string | null
           statie_id?: string
           telefon?: string | null
@@ -588,6 +591,7 @@ export type Database = {
       }
       programari: {
         Row: {
+          recenzie_trimisa_la: string | null
           angajat_id: string | null
           client_id: string
           created_at: string
@@ -606,6 +610,7 @@ export type Database = {
           vehicul_id: string
         }
         Insert: {
+          recenzie_trimisa_la?: string | null
           angajat_id?: string | null
           client_id: string
           created_at?: string
@@ -624,6 +629,7 @@ export type Database = {
           vehicul_id: string
         }
         Update: {
+          recenzie_trimisa_la?: string | null
           angajat_id?: string | null
           client_id?: string
           created_at?: string
@@ -1202,6 +1208,7 @@ export type Database = {
       }
       statii: {
         Row: {
+          blocata_de_admin: boolean
           activa: boolean
           adresa: string | null
           afiseaza_program: boolean
@@ -1233,6 +1240,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          blocata_de_admin?: boolean
           activa?: boolean
           adresa?: string | null
           afiseaza_program?: boolean
@@ -1264,6 +1272,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          blocata_de_admin?: boolean
           activa?: boolean
           adresa?: string | null
           afiseaza_program?: boolean

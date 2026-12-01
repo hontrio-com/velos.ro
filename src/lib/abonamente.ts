@@ -3,6 +3,7 @@ import "server-only";
 import { stripe, planVelos } from "@/lib/stripe";
 import type { createServiceClient } from "@/lib/supabase/service";
 import { getPeriodEnd, getPeriodStart, toIso } from "@/lib/stripe-compat";
+import { anuntaAdministratorii } from "@/lib/notificari-admin";
 
 // Starea abonamentelor Stripe în baza de date — folosită de webhook, de pagina de
 // după plată (când webhook-ul întârzie sau lipsește) și de reconcilierea zilnică.
@@ -161,6 +162,15 @@ export async function sincronizeazaAbonament(
   const abonamente = lista.data as unknown as AbonamentStripe[];
   const planul = (s: AbonamentStripe) => planVelos(s.items?.data?.[0]?.price?.id, s.metadata);
   const deVelos = abonamente.filter((s) => !!planul(s));
+  // Două abonamente Velos vii pe același client = plată dublă: adminii află imediat.
+  const vii = deVelos.filter((s) => STATUSURI_VII.includes(s.status));
+  if (vii.length > 1) {
+    await anuntaAdministratorii(
+      db,
+      "Abonament Stripe dublat",
+      `Profilul ${profil.id} are ${vii.length} abonamente Velos active în Stripe (${vii.map((s) => s.id).join(", ")}). Anulează-l pe cel în plus, cu rambursare.`
+    );
+  }
   const curent =
     deVelos.find((s) => s.id === profil.stripe_subscription_id && STATUSURI_VII.includes(s.status)) ??
     deVelos.find((s) => s.status === "active" || s.status === "trialing") ??
@@ -240,6 +250,29 @@ export async function sincronizeazaAbonament(
 }
 
 /** Sincronizează profilul unui client Stripe (după id-ul clientului). */
+/**
+ * Înainte de un Checkout de abonament, verificat în STRIPE (nu în profil, care se
+ * actualizează abia după plată / webhook): un abonament Velos încă viu => planul se
+ * schimbă din portal. Sesiunile de plată de abonament rămase deschise se închid,
+ * altfel clientul ar putea plăti două (două taburi) și ar avea două abonamente.
+ */
+export async function pregatesteCheckoutAbonament(customerId: string): Promise<{ areAbonamentViu: boolean }> {
+  const lista = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 20 });
+  const vii = (lista.data as unknown as AbonamentStripe[]).filter(
+    (s) => STATUSURI_VII.includes(s.status) && !!planVelos(s.items?.data?.[0]?.price?.id, s.metadata)
+  );
+  if (vii.length > 0) return { areAbonamentViu: true };
+
+  const deschise = await stripe.checkout.sessions.list({ customer: customerId, status: "open", limit: 20 });
+  for (const sesiune of deschise.data) {
+    // Doar sesiunile Velos (contul Stripe e folosit și de alte afaceri).
+    if (sesiune.mode === "subscription" && sesiune.metadata?.profile_id) {
+      await stripe.checkout.sessions.expire(sesiune.id).catch(() => null);
+    }
+  }
+  return { areAbonamentViu: false };
+}
+
 export async function sincronizeazaClientStripe(db: Db, customerId: string): Promise<string | null> {
   const { data: profil } = await db
     .from("profiles")

@@ -6,6 +6,8 @@ import { revalidatePath } from "next/cache";
 import { sendAngajatInvitatieEmail } from "@/lib/email";
 import type { Angajat, Permisiuni, ActionResult } from "@/lib/actions/angajati-types";
 import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
+import { contDupaEmail, emailValid, normalizeazaEmail } from "@/lib/cont-email";
+import { inLimita, MESAJ_LIMITA } from "@/lib/limita-rata";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers (private)
@@ -257,13 +259,51 @@ export async function deleteAngajatAction(
 // CREATE CONT (auth.admin — creează user în auth + linkuiește cu angajat)
 // ─────────────────────────────────────────────────────────────────────────────
 
+const PERMISIUNI_LABEL: Record<keyof Permisiuni, string> = {
+  programari: "Programări",
+  clienti: "Clienți",
+  vehicule: "Vehicule",
+  rapoarte: "Rapoarte",
+  remindere: "Remindere",
+};
+
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.velos.ro";
+const MESAJ_INVITATIE_NETRIMISA =
+  "Contul a fost creat, dar emailul de invitație nu a plecat. Folosește „Retrimite invitația” din fișa angajatului.";
+
+/** Trimite emailul de invitație (așteptat: e singura cale de acces a angajatului). */
+async function trimiteEmailInvitatie(
+  emailNorm: string,
+  tokenInvitatie: string,
+  numeAngajat: string,
+  statieNume: string,
+  permisiuni: Permisiuni
+): Promise<boolean> {
+  const linkParola = `${APP_URL}/reset-password?type=invite&token_hash=${encodeURIComponent(tokenInvitatie)}`;
+  try {
+    const r = await sendAngajatInvitatieEmail(emailNorm, {
+      numeAngajat,
+      numeStatie: statieNume,
+      email: emailNorm,
+      linkParola,
+      permisiuni: (Object.keys(permisiuni) as (keyof Permisiuni)[])
+        .filter((k) => permisiuni[k])
+        .map((k) => PERMISIUNI_LABEL[k]),
+    });
+    if (!r.success) console.error("[invitatie angajat] emailul nu a plecat:", r.error);
+    return r.success;
+  } catch (err) {
+    console.error("[invitatie angajat] emailul nu a plecat:", err);
+    return false;
+  }
+}
+
 export async function createContAngajatAction(
   angajatId: string,
   statieId: string,
   statieNume: string,
   numeAngajat: string,
   email: string,
-  parola: string,
   permisiuni: Permisiuni
 ): Promise<ActionResult> {
   try {
@@ -274,32 +314,49 @@ export async function createContAngajatAction(
     const owns = await assertOwnsStatie(user.id, statieId);
     if (!owns) return { success: false, error: "Acces interzis" };
 
+    const emailNorm = normalizeazaEmail(email);
+    if (!emailValid(emailNorm)) return { success: false, error: "Adresa de email nu e validă." };
+
+    // Adresa are deja un cont (confirmat sau doar început de cineva): invitația nu-l
+    // preia. Altfel contul altcuiva ar deveni angajatul acestei stații (și ar putea fi
+    // apoi șters de aici).
+    if (await contDupaEmail(emailNorm)) {
+      return { success: false, error: "Există deja un cont cu acest email. Folosește altă adresă pentru angajat." };
+    }
+
     const adminDb = createServiceClient();
 
-    // 1. Crează contul în auth.users
-    const { data: newAuthUser, error: authError } =
-      await adminDb.auth.admin.createUser({
-        email: email.trim(),
-        password: parola,
-        email_confirm: true,
-      });
-
-    if (authError || !newAuthUser.user) {
+    // 1. Contul se creează prin INVITAȚIE: fără parolă aleasă de proprietar și
+    //    trimisă în clar pe email; angajatul își alege singur parola din link.
+    const { data: invitatie, error: authError } = await adminDb.auth.admin.generateLink({
+      type: "invite",
+      email: emailNorm,
+    });
+    const tokenInvitatie = invitatie?.properties?.hashed_token;
+    if (authError || !invitatie?.user || !tokenInvitatie) {
+      console.error("[createContAngajatAction] invitatie:", authError?.message);
+      const existent = /already|exist|registered/i.test(authError?.message ?? "");
       return {
         success: false,
-        error: authError?.message ?? "Eroare la crearea contului",
+        error: existent ? "Există deja un cont cu acest email." : "Contul nu a putut fi creat. Încearcă din nou.",
       };
     }
 
-    const newUserId = newAuthUser.user.id;
+    // Plasă de siguranță: un cont existent (creat între verificare și acum) e întors
+    // de invitație ca atare. Nu se atinge: fără profil rescris, fără ștergere.
+    if (Date.now() - Date.parse(invitatie.user.created_at) > 60_000) {
+      return { success: false, error: "Există deja un cont cu acest email. Folosește altă adresă pentru angajat." };
+    }
 
-    // 2. Crează profilul (sau actualizează dacă există deja)
+    const newUserId = invitatie.user.id;
+
+    // 2. Profilul contului nou
     const { error: profileError } = await adminDb
       .from("profiles")
       .upsert(
         {
           id: newUserId,
-          email: email.trim(),
+          email: emailNorm,
           full_name: numeAngajat,
           role: "angajat",
           owner_profile_id: user.id,
@@ -314,7 +371,7 @@ export async function createContAngajatAction(
       );
 
     if (profileError) {
-      // Rollback: șterge userul creat
+      // Rollback: contul tocmai creat de invitație
       await adminDb.auth.admin.deleteUser(newUserId).catch(console.error);
       return { success: false, error: profileError.message };
     }
@@ -324,7 +381,7 @@ export async function createContAngajatAction(
       .from("angajati")
       .update({
         profile_id: newUserId,
-        email: email.trim(),
+        email: emailNorm,
         permisiuni,
         updated_at: new Date().toISOString(),
       } as never)
@@ -336,34 +393,73 @@ export async function createContAngajatAction(
       return { success: false, error: linkError.message };
     }
 
-    // 4. Trimite email de invitație (fire-and-forget)
-    const permisiuniLabel: Record<keyof Permisiuni, string> = {
-      programari: "Programări",
-      clienti: "Clienți",
-      vehicule: "Vehicule",
-      rapoarte: "Rapoarte",
-      remindere: "Remindere",
-    };
-    const permisiuniActive = (Object.keys(permisiuni) as (keyof Permisiuni)[])
-      .filter((k) => permisiuni[k])
-      .map((k) => permisiuniLabel[k]);
-
-    sendAngajatInvitatieEmail(email.trim(), {
-      numeAngajat,
-      numeStatie: statieNume,
-      email: email.trim(),
-      parola,
-      permisiuni: permisiuniActive,
-    }).catch(console.error);
+    // 4. Emailul de invitație: singura cale de acces a angajatului, deci așteptat.
+    const trimis = await trimiteEmailInvitatie(emailNorm, tokenInvitatie, numeAngajat, statieNume, permisiuni);
 
     revalidatePath("/angajati");
-    return { success: true };
+    return trimis ? { success: true } : { success: true, avertisment: MESAJ_INVITATIE_NETRIMISA };
   } catch (err) {
     console.error("[createContAngajatAction] catch:", err);
     return {
       success: false,
       error: err instanceof Error ? err.message : "Eroare neașteptată",
     };
+  }
+}
+
+/**
+ * Retrimite invitația unui angajat care nu și-a activat încă contul (link expirat,
+ * email pierdut). Linkul nou îl anulează pe cel vechi. Cel mult 5 pe oră per angajat.
+ */
+export async function retrimiteInvitatieAngajatAction(
+  angajatId: string,
+  statieId: string
+): Promise<ActionResult> {
+  try {
+    const user = await getUser();
+    if (!user) return { success: false, error: "Neautentificat" };
+    if (!(await areAccesActiune())) return { success: false, error: MESAJ_FARA_ACCES };
+    if (!(await assertOwnsStatie(user.id, statieId))) return { success: false, error: "Acces interzis" };
+
+    const adminDb = createServiceClient();
+    const { data: angajat } = await adminDb
+      .from("angajati")
+      .select("profile_id, nume, permisiuni")
+      .eq("id", angajatId)
+      .eq("statie_id", statieId)
+      .maybeSingle();
+    if (!angajat?.profile_id) return { success: false, error: "Angajatul nu are cont de acces." };
+
+    const { data: cont } = await adminDb.auth.admin.getUserById(angajat.profile_id);
+    const emailCont = cont?.user?.email;
+    if (!cont?.user || !emailCont) return { success: false, error: "Contul angajatului nu a fost găsit." };
+    if (cont.user.email_confirmed_at) {
+      return {
+        success: false,
+        error: "Angajatul și-a activat deja contul. Dacă și-a uitat parola, o poate reseta din „Am uitat parola”.",
+      };
+    }
+    if (!(await inLimita(`invitatie:${angajatId}`, 3600, 5))) return { success: false, error: MESAJ_LIMITA };
+
+    const { data: invitatie, error } = await adminDb.auth.admin.generateLink({ type: "invite", email: emailCont });
+    const tokenInvitatie = invitatie?.properties?.hashed_token;
+    if (error || !tokenInvitatie || invitatie.user?.id !== angajat.profile_id) {
+      console.error("[retrimiteInvitatie]", error?.message);
+      return { success: false, error: "Invitația nu a putut fi generată. Încearcă din nou." };
+    }
+
+    const { data: statie } = await adminDb.from("statii").select("nume").eq("id", statieId).maybeSingle();
+    const trimis = await trimiteEmailInvitatie(
+      emailCont,
+      tokenInvitatie,
+      angajat.nume,
+      statie?.nume ?? "",
+      (angajat.permisiuni ?? {}) as Permisiuni
+    );
+    return trimis ? { success: true } : { success: false, error: "Emailul nu a putut fi trimis. Încearcă din nou." };
+  } catch (err) {
+    console.error("[retrimiteInvitatieAngajatAction]", err);
+    return { success: false, error: "Eroare neașteptată" };
   }
 }
 

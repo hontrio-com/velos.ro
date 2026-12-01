@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { cereMfaAdmin } from "@/lib/mfa-admin";
 import { createServiceClient } from "@/lib/supabase/service";
 import {
   DURATA_MINUTE,
@@ -29,6 +30,7 @@ export async function startImpersonation(profileId: string) {
   const { data: adminProfile } = await svc
     .from("profiles").select("is_admin, email").eq("id", user.id).single();
   if (!adminProfile?.is_admin) throw new Error("Acces interzis");
+  await cereMfaAdmin(supabase, user);
 
   if (profileId === user.id) throw new Error("Ești deja conectat în acest cont");
 

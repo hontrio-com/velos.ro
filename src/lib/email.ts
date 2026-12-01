@@ -5,6 +5,7 @@ import "server-only";
 import { sendEmail } from "@/lib/resend";
 import { BunVenitEmail } from "@/emails/bun-venit";
 import { ResetParolaEmail } from "@/emails/reset-parola";
+import { ConfirmareEmail } from "@/emails/confirmare-email";
 import { ConfirmareProgramareEmail } from "@/emails/confirmare-programare";
 import { ReminderProgramareEmail } from "@/emails/reminder-programare";
 import { ProgramareAnulataEmail } from "@/emails/programare-anulata";
@@ -27,6 +28,21 @@ export async function sendBunVenitEmail(to: string, numeComplet: string) {
     to,
     subject: "Bun venit pe Velos.ro! 👋",
     react: React.createElement(BunVenitEmail, { numeComplet, email: to, appUrl: APP_URL }),
+  });
+}
+
+export async function sendConfirmareEmail(
+  to: string,
+  numeComplet: string,
+  confirmareUrl: string,
+  optiuni: { alegeParola?: boolean } = {}
+) {
+  return sendEmail({
+    to,
+    subject: optiuni.alegeParola
+      ? "Confirmă adresa și alege parola — Velos.ro"
+      : "Confirmă adresa de email — Velos.ro",
+    react: React.createElement(ConfirmareEmail, { numeComplet, confirmareUrl, alegeParola: optiuni.alegeParola }),
   });
 }
 
@@ -234,13 +250,14 @@ export async function sendAngajatInvitatieEmail(
     numeAngajat: string;
     numeStatie: string;
     email: string;
-    parola: string;
+    /** Link de unică folosință în care angajatul își alege parola. */
+    linkParola: string;
     permisiuni: string[];
   }
 ) {
   return sendEmail({
     to,
-    subject: `Cont creat pe Velos.ro — ${params.numeStatie}`,
+    subject: `Invitație pe Velos.ro — ${params.numeStatie}`,
     react: React.createElement(AngajatInvitatieEmail, { ...params, appUrl: APP_URL }),
   });
 }

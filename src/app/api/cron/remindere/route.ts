@@ -14,6 +14,7 @@ import type { TipReminder } from "@/lib/remindere-generator";
 import { stareEfectiva, areAcces } from "@/lib/acces-cont";
 import { motivReminderNeactual } from "@/lib/remindere-actualitate";
 import { reconciliazaPlati, type RaportReconciliere } from "@/lib/reconciliere-plati";
+import { anuntaAdministratorii } from "@/lib/notificari-admin";
 import type { Database } from "@/types/database.types";
 
 // 300 s = maximul pe orice plan Vercel cu Fluid Compute. Pe un proiect fără
@@ -193,28 +194,6 @@ async function opresteRemindereScadente(
   return marcate;
 }
 
-/**
- * Notificare în platformă pentru administratori (clopoțelul din antet), cel mult
- * una la 20 de ore pentru același titlu — cronul rulează zilnic.
- */
-async function anuntaAdministratorii(supabase: Db, titlu: string, mesaj: string) {
-  try {
-    const { data: admini } = await supabase.from("profiles").select("id").eq("is_admin", true);
-    const deLa = new Date(Date.now() - 20 * 3600 * 1000).toISOString();
-    for (const a of admini ?? []) {
-      const { count } = await supabase
-        .from("notificari")
-        .select("id", { count: "exact", head: true })
-        .eq("profile_id", a.id)
-        .eq("titlu", titlu)
-        .gte("created_at", deLa);
-      if ((count ?? 0) > 0) continue;
-      await supabase.from("notificari").insert({ profile_id: a.id, titlu, mesaj, tip: "warning" });
-    }
-  } catch (err) {
-    console.error("[CRON] Notificarea administratorilor a eșuat:", err);
-  }
-}
 
 export async function GET(request: Request) {
   // Support both Vercel native cron (Authorization: Bearer) and manual trigger (x-cron-secret)
