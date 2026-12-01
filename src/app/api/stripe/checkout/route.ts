@@ -37,10 +37,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const body = await request.json();
-  const cantitate = Math.max(50, Math.round(Number(body.cantitate)));
-  if (!cantitate || cantitate < 50) {
-    return NextResponse.json({ error: "Minim 50 SMS-uri" }, { status: 400 });
+  // Un corp invalid nu mai dă 500; cantitatea: întreg între 50 și 100.000 (plafonul din fereastră).
+  const body = (await request.json().catch(() => null)) as { cantitate?: unknown } | null;
+  const cerut = Number(body?.cantitate);
+  const cantitate = Math.round(cerut);
+  if (!Number.isFinite(cerut) || cantitate < 50 || cantitate > 100_000) {
+    return NextResponse.json({ error: "Alege între 50 și 100.000 de SMS-uri." }, { status: 400 });
   }
 
   // Citim prețul din admin_settings (fallback 0.05€)
