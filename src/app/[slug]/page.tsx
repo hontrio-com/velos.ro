@@ -19,6 +19,14 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+// Generată la prima vizită și păstrată 5 minute (ISR): vizitatorii nu mai așteaptă
+// baza de date la fiecare deschidere. Setările stației o reîmprospătează imediat
+// (revalidatePath("/[slug]", "page") în acțiuni); orele libere vin oricum live.
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return [];
+}
+
 type ProgramLucru = Record<string, { start: string; end: string } | null>;
 
 const ZILE: Record<string, string> = {

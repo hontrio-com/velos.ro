@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
@@ -53,6 +54,7 @@ export async function upsertSmartPageAction(
     .from("smart_page")
     .upsert({ statie_id: statieId, ...update }, { onConflict: "statie_id" });
   if (error) return { error: error.message };
+  revalidatePath("/[slug]", "page");
   return { success: true };
 }
 
@@ -108,6 +110,7 @@ export async function uploadSmartMediaAction(
       );
   }
 
+  revalidatePath("/[slug]", "page");
   return { url: publicUrl };
 }
 
@@ -134,6 +137,7 @@ export async function deleteSmartGalerieImageAction(
     await supabase.storage.from("smart-page-media").remove([parts[1]]);
   }
 
+  revalidatePath("/[slug]", "page");
   return { success: true };
 }
 
@@ -269,5 +273,6 @@ export async function deleteSmartMediaAction(
       { onConflict: "statie_id" }
     );
 
+  revalidatePath("/[slug]", "page");
   return { success: true };
 }

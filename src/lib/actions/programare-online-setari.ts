@@ -43,7 +43,7 @@ export async function setProgramareOnlineAction(statieId: string, activ: boolean
     console.error("[programare-online] comutare:", error.message);
     return { error: "Setarea nu a putut fi salvată. Încearcă din nou." };
   }
-  revalidatePath(`/${ctx.statie.slug}`);
+  revalidatePath("/[slug]", "page");
   revalidatePath(`/setari/statii/${statieId}`);
   return { success: true };
 }
@@ -115,7 +115,7 @@ export async function adaugaZileInchiseAction(
     console.error("[zile-inchise] adaugare:", error.message);
     return { error: "Zilele nu au putut fi salvate. Încearcă din nou." };
   }
-  revalidatePath(`/${ctx.statie.slug}`);
+  revalidatePath("/[slug]", "page");
   return { success: true, data: { adaugate: curate.size } };
 }
 
@@ -124,6 +124,6 @@ export async function stergeZiInchisaAction(statieId: string, id: string): Promi
   if (!ctx.ok) return { error: ctx.error };
   const { error } = await ctx.supabase.from("sloturi_blocate").delete().eq("id", id).eq("statie_id", statieId);
   if (error) return { error: "Ziua nu a putut fi ștearsă. Încearcă din nou." };
-  revalidatePath(`/${ctx.statie.slug}`);
+  revalidatePath("/[slug]", "page");
   return { success: true };
 }

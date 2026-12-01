@@ -168,6 +168,7 @@ export async function toggleStation(statieId: string, activa: boolean) {
   if (error) throw new Error(error.message);
   await logAudit(admin, activa ? "activate_station" : "deactivate_station", "statie", statieId, data?.nume ?? statieId);
   revalidatePath("/admin/statii");
+  revalidatePath("/[slug]", "page");
 }
 
 export async function deleteStation(statieId: string) {
@@ -178,6 +179,7 @@ export async function deleteStation(statieId: string) {
   if (error) throw new Error(error.message);
   await logAudit(admin, "delete_station", "statie", statieId, data?.nume ?? statieId);
   revalidatePath("/admin/statii");
+  revalidatePath("/[slug]", "page");
 }
 
 export async function getStatieStats(statieId: string): Promise<{

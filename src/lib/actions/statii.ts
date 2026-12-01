@@ -94,6 +94,7 @@ export async function createStatieAction(data: {
   }
 
   revalidatePath("/setari/statii");
+  revalidatePath("/[slug]", "page");
   return { id: statie.id, slug: statie.slug };
 }
 
@@ -165,6 +166,7 @@ export async function updateStatieAction(
   if (error) return { error: error.message };
 
   revalidatePath("/setari/statii");
+  revalidatePath("/[slug]", "page");
   revalidatePath(`/setari/statii/${id}`);
   return { success: true };
 }
@@ -203,6 +205,7 @@ export async function updateLogoAction(
     .eq("owner_id", user.id);
 
   revalidatePath(`/setari/statii/${statieId}`);
+  revalidatePath("/[slug]", "page");
   return { logo_url: publicUrl };
 }
 
@@ -236,6 +239,7 @@ export async function deleteLogoAction(
     .eq("id", statieId);
 
   revalidatePath(`/setari/statii/${statieId}`);
+  revalidatePath("/[slug]", "page");
   return { success: true };
 }
 
@@ -292,6 +296,7 @@ export async function deleteStatieAction(
   if (error) return { error: error.message };
 
   revalidatePath("/setari/statii");
+  revalidatePath("/[slug]", "page");
   redirect("/setari/statii");
 }
 
@@ -316,6 +321,7 @@ export async function updateTarifeAction(
   if (error) return { error: error.message };
 
   revalidatePath(`/setari/statii/${statieId}`);
+  revalidatePath("/[slug]", "page");
   return { success: true };
 }
 
@@ -338,6 +344,7 @@ export async function updateSetariSmsAction(
   if (error) return { error: error.message };
 
   revalidatePath(`/setari/statii/${statieId}`);
+  revalidatePath("/[slug]", "page");
   return { success: true };
 }
 
@@ -382,6 +389,7 @@ export async function toggleStatieActivaAction(
   }
 
   revalidatePath("/setari/statii");
+  revalidatePath("/[slug]", "page");
   return { success: true };
 }
 
@@ -414,6 +422,7 @@ export async function updateRecenziiAction(
 
   if (error) return { error: error.message };
   revalidatePath(`/setari/statii/${statieId}`);
+  revalidatePath("/[slug]", "page");
   return { success: true };
 }
 
