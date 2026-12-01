@@ -43,7 +43,7 @@ export default async function AdminOverviewPage() {
   await cereAdminPagina();
   const supabase = createServiceClient();
   const thisMonth = new Date().toISOString().substring(0, 7) + "-01";
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const thirtyDaysAgo = new Date(new Date().getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
   const sixMonthsAgo = new Date();
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 

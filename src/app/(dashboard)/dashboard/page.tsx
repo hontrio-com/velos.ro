@@ -67,12 +67,12 @@ export default async function DashboardPage() {
   }
 
   const azi = format(new Date(), "yyyy-MM-dd");
-  const ieri = format(new Date(Date.now() - 86400000), "yyyy-MM-dd");
+  const ieri = format(new Date(new Date().getTime() - 86400000), "yyyy-MM-dd");
   const lunaStart = format(startOfMonth(new Date()), "yyyy-MM-dd");
   const lunaEnd = format(endOfMonth(new Date()), "yyyy-MM-dd");
   const lunaPreStart = format(startOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd");
   const lunaPreEnd = format(endOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd");
-  const in30 = format(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), "yyyy-MM-dd");
+  const in30 = format(new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000), "yyyy-MM-dd");
   const lunaLabel = format(new Date(), "MMMM yyyy", { locale: ro });
   const lunaLabelCap = lunaLabel.charAt(0).toUpperCase() + lunaLabel.slice(1);
   const dataAzi = format(new Date(), "EEEE, d MMMM yyyy", { locale: ro });

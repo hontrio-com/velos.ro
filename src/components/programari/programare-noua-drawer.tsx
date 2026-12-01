@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
@@ -97,7 +97,20 @@ export function ProgramareNouaDrawer({
   const [observatii, setObservatii] = useState("");
   const [angajatId, setAngajatId] = useState<string | null>(null);
 
-  useEffect(() => {
+  // La deschidere (sau dacă data / ora implicite se schimbă): formularul pornește de la
+  // zero. Ajustare la randare, cu dependențele vechiului efect, nu dintr-un efect.
+  const [resetatPentru, setResetatPentru] = useState<{
+    open: boolean;
+    defaultDate?: string;
+    defaultTime?: string | null;
+  } | null>(null);
+  if (
+    resetatPentru === null ||
+    resetatPentru.open !== open ||
+    resetatPentru.defaultDate !== defaultDate ||
+    resetatPentru.defaultTime !== defaultTime
+  ) {
+    setResetatPentru({ open, defaultDate, defaultTime });
     if (open) {
       setStep(1);
       setPlateSearch("");
@@ -109,7 +122,7 @@ export function ProgramareNouaDrawer({
       setSelectedSlot(defaultTime ?? null);
       setTipServiciu("ITP"); setPret(""); setObservatii(""); setAngajatId(null);
     }
-  }, [open, defaultDate, defaultTime]);
+  }
 
   const { data: angajati = [] } = useQuery<{ id: string; nume: string; functie: string | null }[]>({
     queryKey: ["angajati-activi", statieId],

@@ -101,11 +101,20 @@ function SlugPreview({
   slug: string;
   onEdit: () => void;
 }) {
-  const [status, setStatus] = useState<"idle" | "checking" | "ok" | "taken">("idle");
+  const slugValid = (s: string) => !!s && s.length >= 3;
+  const [status, setStatus] = useState<"idle" | "checking" | "ok" | "taken">(() =>
+    slugValid(slug) ? "checking" : "idle"
+  );
+  // Slug nou și valid: „se verifică” din randare (nu dintr-un efect); un slug prea
+  // scurt păstrează starea de dinainte, ca până acum.
+  const [slugAnterior, setSlugAnterior] = useState(slug);
+  if (slug !== slugAnterior) {
+    setSlugAnterior(slug);
+    if (slugValid(slug)) setStatus("checking");
+  }
 
   useEffect(() => {
     if (!slug || slug.length < 3) return;
-    setStatus("checking");
     const t = setTimeout(async () => {
       const r = await checkSlugUnicAction(slug);
       setStatus(r.available ? "ok" : "taken");

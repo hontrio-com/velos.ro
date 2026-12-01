@@ -87,6 +87,11 @@ function QuotaCard({ luna, trimise, limita }: { luna: string; trimise: number; l
 type SortKey = "created_at" | "client" | "status";
 type SortDir = "asc" | "desc";
 
+function SortIcon({ k, sortKey, sortDir }: { k: SortKey; sortKey: SortKey; sortDir: SortDir }) {
+  if (sortKey !== k) return null;
+  return sortDir === "asc" ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />;
+}
+
 const STATUS_BADGE: Record<string, string> = {
   livrat: "bg-[#DCFCE7] text-[#15803D]",
   trimis: "bg-[#DBEAFE] text-[#1877F2]",
@@ -135,11 +140,6 @@ export function TabSms({ statieId, profileId, from, to }: TabSmsProps) {
     if (sortKey === k) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
     else { setSortKey(k); setSortDir("asc"); }
     setPage(0);
-  }
-
-  function SortIcon({ k }: { k: SortKey }) {
-    if (sortKey !== k) return null;
-    return sortDir === "asc" ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />;
   }
 
   const maxTip = Math.max(...data.tipDist.map((t) => t.count), 1);
@@ -298,15 +298,15 @@ export function TabSms({ statieId, profileId, from, to }: TabSmsProps) {
             <thead>
               <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB]">
                 <th className="text-left px-4 py-2.5 text-[#6B7280] font-medium cursor-pointer hover:text-[#111318] select-none" onClick={() => toggleSort("created_at")}>
-                  <span className="inline-flex items-center gap-1">Data<SortIcon k="created_at" /></span>
+                  <span className="inline-flex items-center gap-1">Data<SortIcon k="created_at" sortKey={sortKey} sortDir={sortDir} /></span>
                 </th>
                 <th className="text-left px-4 py-2.5 text-[#6B7280] font-medium cursor-pointer hover:text-[#111318] select-none" onClick={() => toggleSort("client")}>
-                  <span className="inline-flex items-center gap-1">Client<SortIcon k="client" /></span>
+                  <span className="inline-flex items-center gap-1">Client<SortIcon k="client" sortKey={sortKey} sortDir={sortDir} /></span>
                 </th>
                 <th className="text-left px-4 py-2.5 text-[#6B7280] font-medium">Telefon</th>
                 <th className="text-left px-4 py-2.5 text-[#6B7280] font-medium">Mesaj</th>
                 <th className="text-left px-4 py-2.5 text-[#6B7280] font-medium cursor-pointer hover:text-[#111318] select-none" onClick={() => toggleSort("status")}>
-                  <span className="inline-flex items-center gap-1">Status<SortIcon k="status" /></span>
+                  <span className="inline-flex items-center gap-1">Status<SortIcon k="status" sortKey={sortKey} sortDir={sortDir} /></span>
                 </th>
               </tr>
             </thead>

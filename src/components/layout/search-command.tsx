@@ -101,13 +101,16 @@ export function SearchCommand({ open, onOpenChange, statieId = null }: SearchCom
     return () => clearTimeout(timer);
   }, [query, search]);
 
-  useEffect(() => {
+  // La închidere: căutarea și rezultatele se golesc (ajustare la randare, nu dintr-un efect).
+  const [openAnterior, setOpenAnterior] = useState(open);
+  if (open !== openAnterior) {
+    setOpenAnterior(open);
     if (!open) {
       setQuery("");
       setClienti([]);
       setVehicule([]);
     }
-  }, [open]);
+  }
 
   function navigate(href: string) {
     router.push(href);
