@@ -25,6 +25,7 @@ import { ActivitateRecenta } from "@/components/dashboard/activitate-recenta";
 import { QuickActions } from "@/components/dashboard/quick-actions";
 import { SmartPageBanner } from "@/components/dashboard/smart-page-banner";
 import { FadeUp } from "@/components/layout/fade-up";
+import { PrimiiPasi, type PasConfigurare } from "@/components/dashboard/primii-pasi";
 import { createServiceClient } from "@/lib/supabase/service";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -88,6 +89,14 @@ export default async function DashboardPage() {
   const dataAzi = format(acum, "EEEE, d MMMM yyyy", { locale: ro });
   const dataAziCap = dataAzi.charAt(0).toUpperCase() + dataAzi.slice(1);
 
+  // Smart Page: citită în aceeași rundă cu restul (înainte, după — PERF-14).
+  const svc = createServiceClient();
+  const now = new Date();
+  const ago7 = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const ago30 = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  // „Primii pași” (UX-16): doar pentru proprietar, care configurează stația.
+  const esteProprietar = profile?.role !== "angajat";
+
   const [
     programariAziResult,
     finalizateAziResult,
@@ -99,6 +108,12 @@ export default async function DashboardPage() {
     programariLunaResult,
     programariLunaPreResult,
     activitateResult,
+    smartPageResult,
+    smartViewsResult,
+    pasiStatieResult,
+    pasiClientiResult,
+    pasiProgramariResult,
+    pasiRemindereResult,
   ] = await Promise.all([
     supabase
       .from("programari")
@@ -180,23 +195,76 @@ export default async function DashboardPage() {
       .eq("statie_id", statie.id)
       .order("updated_at", { ascending: false })
       .limit(8),
-  ]);
-
-  // Smart Page stats
-  const svc = createServiceClient();
-  const now = new Date();
-  const ago7 = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
-  const ago30 = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  // Ziua (în România) a fiecărei vizite, calculată o singură dată.
-
-  const [smartPageResult, smartViewsResult] = await Promise.all([
     svc.from("smart_page").select("id, activa").eq("statie_id", statie.id).maybeSingle(),
     svc.from("smart_page_views").select("viewed_at").eq("statie_id", statie.id).gte("viewed_at", ago30).order("viewed_at", { ascending: true }),
+    esteProprietar
+      ? supabase.from("statii").select("adresa, localitate, program_lucru, booking_activ").eq("id", statie.id).maybeSingle()
+      : null,
+    esteProprietar
+      ? supabase.from("clienti").select("id", { count: "exact", head: true }).eq("statie_id", statie.id)
+      : null,
+    esteProprietar
+      ? supabase.from("programari").select("id", { count: "exact", head: true }).eq("statie_id", statie.id)
+      : null,
+    esteProprietar
+      ? supabase
+          .from("remindere")
+          .select("id", { count: "exact", head: true })
+          .eq("statie_id", statie.id)
+          .in("status", ["trimis", "livrat"])
+      : null,
   ]);
 
   const hasSmartPage = !!smartPageResult?.data;
   // Pagina publică e vizibilă dacă nu a fost dezactivată din editor (fără rând = pagina implicită).
   const paginaPublica = (smartPageResult?.data as { activa?: boolean } | null)?.activa !== false;
+
+  // „Primii pași”: ce mai e de configurat la o stație nouă (lista dispare când e gata).
+  const detaliiStatie = pasiStatieResult?.data as
+    | { adresa: string | null; localitate: string | null; program_lucru: Record<string, unknown> | null; booking_activ: boolean | null }
+    | null
+    | undefined;
+  const areProgram = Object.values(detaliiStatie?.program_lucru ?? {}).some((zi) => zi !== null);
+  const pasiConfigurare: PasConfigurare[] | null = esteProprietar
+    ? [
+        {
+          cheie: "statie",
+          titlu: "Completează adresa și programul stației",
+          descriere: "Apar pe pagina publică și stabilesc orele în care se pot face programări.",
+          href: `/setari/statii/${statie.id}`,
+          gata: !!detaliiStatie?.adresa?.trim() && !!detaliiStatie?.localitate?.trim() && areProgram,
+        },
+        {
+          cheie: "clienti",
+          titlu: "Adaugă sau importă clienții",
+          descriere: "Din Clienți: unul câte unul sau dintr-un fișier CSV exportat din Excel.",
+          href: "/clienti",
+          gata: (pasiClientiResult?.count ?? 0) > 0,
+        },
+        {
+          cheie: "pagina",
+          titlu: "Activează programările online",
+          descriere: "Trimite clienților linkul paginii publice sau pune codul QR la recepție.",
+          href: "/smart-page",
+          gata: paginaPublica && detaliiStatie?.booking_activ !== false,
+        },
+        {
+          cheie: "programare",
+          titlu: "Fă prima programare",
+          descriere: "Din Programări sau direct din calendarul de mai jos.",
+          href: "/programari",
+          gata: (pasiProgramariResult?.count ?? 0) > 0,
+        },
+        {
+          cheie: "sms",
+          titlu: "Pregătește SMS-urile de reamintire",
+          descriere: "Verifică mesajele din Remindere: pleacă automat înainte de expirarea ITP.",
+          href: "/remindere",
+          gata: (pasiRemindereResult?.count ?? 0) > 0,
+        },
+      ]
+    : null;
+  // Ziua (în România) a fiecărei vizite, calculată o singură dată.
   const smartViews = ((smartViewsResult?.data ?? []) as { viewed_at: string }[]).map((r) => ({
     viewed_at: r.viewed_at,
     zi: aziInRomania(Date.parse(r.viewed_at)),
@@ -306,6 +374,12 @@ export default async function DashboardPage() {
           {dataAziCap} · {statie.nume}
         </p>
       </FadeUp>
+
+      {pasiConfigurare && (
+        <FadeUp delay={0.04}>
+          <PrimiiPasi statieId={statie.id} pasi={pasiConfigurare} />
+        </FadeUp>
+      )}
 
       {/* Banner Smart Page / Programări */}
       {paginaPublica && statie.slug && (
