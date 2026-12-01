@@ -57,9 +57,11 @@ function exportCsv(rows: ClientRow[]) {
       new Date(r.created_at).toLocaleDateString("ro-RO"),
     ]
       .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-      .join(",")
+      .join(";")
   );
-  const csv = [headers.join(","), ...lines].join("\n");
+  // „;” ca separator (Excel cu setări românești pune altfel totul într-o singură
+  // coloană), ca exporturile din Rapoarte.
+  const csv = [headers.map((h) => `"${h}"`).join(";"), ...lines].join("\r\n");
   // BOM-ul UTF-8: fără el, Excel deschide fișierul în altă codificare și strică diacriticele.
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
