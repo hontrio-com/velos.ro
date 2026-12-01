@@ -48,7 +48,10 @@ export async function POST(request: NextRequest) {
   // Citim prețul din admin_settings (fallback 0.05€)
   const { data: priceSetting } = await serviceSupabase
     .from("admin_settings").select("valoare").eq("cheie", "sms_pret_eur").single();
-  const pretPerSms = parseFloat(priceSetting?.valoare ?? "0.05");
+  // O valoare stricată în setări nu mai oprește plata: prețul implicit + jurnal.
+  const pretSetat = Number(String(priceSetting?.valoare ?? "0.05").replace(",", "."));
+  const pretPerSms = pretSetat >= 0.01 && pretSetat <= 1 ? pretSetat : 0.05;
+  if (pretPerSms !== pretSetat) console.error("[checkout] sms_pret_eur invalid în setări, folosit 0.05:", priceSetting?.valoare);
 
   const pretTotal = Math.round(cantitate * pretPerSms * 100); // în cenți
 

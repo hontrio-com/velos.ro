@@ -254,7 +254,27 @@ export async function updateAdminSetting(
 ): Promise<{ error?: string }> {
   const admin = await requireAdmin();
 
+  // Doar setările cunoscute, fiecare validată (BUGBILL-19): un preț „0,06” sau „abc”
+  // ajungea în checkout ca 0 / NaN și oprea plata SMS-urilor pentru toți clienții.
+  if (!["trial_zile", "sms_pret_eur", "trial_sms_limita"].includes(cheie)) {
+    return { error: "Setare necunoscută." };
+  }
   let deSalvat = valoare;
+  if (cheie === "sms_pret_eur") {
+    const text = String(valoare).trim().replace(",", ".");
+    const pret = Number(text);
+    if (!/^\d+(\.\d{1,4})?$/.test(text) || !(pret >= 0.01 && pret <= 1)) {
+      return { error: "Prețul unui SMS: între 0,01 și 1 €, ex. 0.05." };
+    }
+    deSalvat = String(pret);
+  }
+  if (cheie === "trial_sms_limita") {
+    const text = String(valoare).trim();
+    if (!/^\d{1,5}$/.test(text) || Number(text) > 10_000) {
+      return { error: "SMS-urile din trial: un număr întreg între 0 și 10.000." };
+    }
+    deSalvat = String(Number(text));
+  }
   if (cheie === "trial_zile") {
     // Aceeași regulă ca set_trial_expires_at (migrația 015): ^[0-9]{1,3}$ și 1..365,
     // altfel triggerul pune 30 de zile fără nicio eroare. Fără parseInt/Number pe
