@@ -29,7 +29,7 @@ export function VehiculeStats({ statieId }: VehiculeStatsProps) {
       bg: "bg-red-50",
     },
     {
-      label: "Expira in 30 zile",
+      label: "Expiră în 30 zile",
       value: data?.expira_curand ?? 0,
       icon: Clock,
       color: "text-amber-600",

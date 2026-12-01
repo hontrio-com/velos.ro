@@ -78,7 +78,7 @@ export function SlotPicker({
   if (!statie) {
     return (
       <p className="text-sm text-muted-foreground">
-        Nu s-au putut incarca sloturile.
+        Nu s-au putut încărca sloturile.
       </p>
     );
   }
@@ -96,7 +96,7 @@ export function SlotPicker({
     return (
       <div className="rounded-xl bg-muted/50 border border-border px-4 py-6 text-center">
         <p className="text-sm text-muted-foreground">
-          Statia este inchisa in aceasta zi.
+          Stația este închisă în această zi.
         </p>
       </div>
     );
@@ -129,7 +129,7 @@ export function SlotPicker({
     return (
       <div className="rounded-xl bg-muted/50 border border-border px-4 py-6 text-center">
         <p className="text-sm text-muted-foreground">
-          Niciun slot disponibil pentru aceasta zi.
+          Niciun slot disponibil pentru această zi.
         </p>
       </div>
     );

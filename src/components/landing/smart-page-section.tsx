@@ -19,37 +19,37 @@ const FEATURES = [
     icon: Search,
     title: "Optimizat SEO",
     description:
-      "Pagina ta apare pe Google cand cineva cauta \"ITP\" + orasul tau. Clienti noi, fara publicitate platita.",
+      "Pagina ta apare pe Google când cineva caută \"ITP\" + orașul tău. Clienți noi, fără publicitate plătită.",
   },
   {
     icon: CalendarCheck,
     title: "Calendar sincronizat",
     description:
-      "Clientii se programeaza direct din pagina. Rezervarile apar instant in platforma, fara dubluri.",
+      "Clienții se programează direct din pagină. Rezervările apar instant în platformă, fără dubluri.",
   },
   {
     icon: ImageIcon,
     title: "Galerie foto",
     description:
-      "Prezinta statia ta cu imagini. Clientii vad spatiul inainte sa vina si capata incredere.",
+      "Prezintă stația ta cu imagini. Clienții văd spațiul înainte să vină și capătă încredere.",
   },
   {
     icon: Wrench,
-    title: "Servicii si preturi",
+    title: "Servicii și prețuri",
     description:
-      "Lista completa: ITP auto, ITP moto, service, inlocuire piese. Fiecare cu pretul afisat.",
+      "Lista completă: ITP auto, ITP moto, service, înlocuire piese. Fiecare cu prețul afișat.",
   },
   {
     icon: MapPin,
-    title: "Locatie interactiva",
+    title: "Locație interactivă",
     description:
-      "Un click deschide direct Google Maps sau Waze cu ruta catre tine. Fara sa caute adresa manual.",
+      "Un click deschide direct Google Maps sau Waze cu ruta către tine. Fără să caute adresa manual.",
   },
   {
     icon: Clock,
     title: "Program de lucru",
     description:
-      "Clientii stiu exact cand esti deschis, inclusiv sambata si duminica. Fara apeluri inutile.",
+      "Clienții știu exact când ești deschis, inclusiv sâmbăta și duminica. Fără apeluri inutile.",
   },
 ];
 
@@ -64,16 +64,16 @@ export default function LandingSmartPage() {
             variant="outline"
             className="text-[#0891B2] border-[#A5F3FC] bg-[#ECFEFF] px-4 py-1 rounded-full text-xs font-semibold tracking-wide h-auto mb-4"
           >
-            Functie exclusiva
+            Funcție exclusivă
           </Badge>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0A0F1E] leading-tight mb-5">
-            Mini-site-ul tau ITP,
+            Mini-site-ul tău ITP,
             <br />
-            <span className="text-[#0891B2]">gata in 5 minute.</span>
+            <span className="text-[#0891B2]">gata în 5 minute.</span>
           </h2>
           <p className="text-lg text-[#6B7280] leading-relaxed">
-            Fiecare statie primeste automat o pagina de prezentare completa, cu URL propriu
-            si optimizata pentru Google. Clientii te gasesc, citesc, si se programeaza direct.
+            Fiecare stație primește automat o pagină de prezentare completă, cu URL propriu
+            și optimizată pentru Google. Clienții te găsesc, citesc, și se programează direct.
             Tu nu faci nimic.
           </p>
         </div>
@@ -85,7 +85,7 @@ export default function LandingSmartPage() {
           <div className="order-2 lg:order-1">
             <BookingMockup />
             <p className="text-xs text-center text-[#6B7280] mt-3">
-              Demo interactiv. Pagina ta va arata similar, personalizata cu datele statiei tale.
+              Demo interactiv. Pagina ta va arăta similar, personalizată cu datele stației tale.
             </p>
           </div>
 
@@ -114,7 +114,7 @@ export default function LandingSmartPage() {
             {[
               "URL propriu: velos.ro/itp/numele-statiei",
               "Optimizat pentru mobile",
-              "Fara costuri suplimentare",
+              "Fără costuri suplimentare",
             ].map((item) => (
               <div key={item} className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-[#059669] shrink-0" />
@@ -129,7 +129,7 @@ export default function LandingSmartPage() {
               "gap-2 px-7 h-11 shrink-0"
             )}
           >
-            Creeaza pagina ta
+            Creează pagina ta
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

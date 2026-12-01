@@ -23,7 +23,7 @@ export default async function ReminderePage() {
     <PageTransition>
       <PageHeader
         title="Remindere"
-        description="Notificari automate pentru expirarea ITP catre clientii tai"
+        description="Notificări automate pentru expirarea ITP către clienții tăi"
       />
       <RemindereClient
         statieId={statie.id}

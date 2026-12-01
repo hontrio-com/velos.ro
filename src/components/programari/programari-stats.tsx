@@ -39,10 +39,10 @@ export function ProgramariStats({ statieId, date }: ProgramariStatsProps) {
   });
 
   const items = [
-    { label: "Total programari", value: data?.total ?? 0, icon: CalendarDays },
+    { label: "Total programări", value: data?.total ?? 0, icon: CalendarDays },
     { label: "Finalizate", value: data?.finalizate ?? 0, icon: CheckCircle2 },
-    { label: "In lucru", value: data?.in_lucru ?? 0, icon: Clock },
-    { label: "Rata prezenta", value: `${data?.rata ?? 0}%`, icon: TrendingUp },
+    { label: "În lucru", value: data?.in_lucru ?? 0, icon: Clock },
+    { label: "Rată prezență", value: `${data?.rata ?? 0}%`, icon: TrendingUp },
   ] as const;
 
   if (isLoading) {

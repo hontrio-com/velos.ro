@@ -22,13 +22,13 @@ const PLANS = [
     id: "basic",
     name: "Basic",
     price: { monthly: 149, yearly: 119 },
-    description: "Pentru statiile cu un singur punct de lucru.",
+    description: "Pentru stațiile cu un singur punct de lucru.",
     features: [
-      "250 SMS-uri / luna",
-      "1 statie ITP",
-      "Programari online",
+      "250 SMS-uri / lună",
+      "1 stație ITP",
+      "Programări online",
       "CRM complet",
-      "Rapoarte de baza",
+      "Rapoarte de bază",
       "Suport prin email",
     ],
     cta: "Alege Basic",
@@ -38,14 +38,14 @@ const PLANS = [
     id: "pro",
     name: "Pro",
     price: { monthly: 249, yearly: 199 },
-    description: "Cel mai ales de statiile in crestere.",
+    description: "Cel mai ales de stațiile în creștere.",
     features: [
-      "500 SMS-uri / luna",
-      "3 statii ITP",
-      "Programari online",
+      "500 SMS-uri / lună",
+      "3 stații ITP",
+      "Programări online",
       "CRM complet",
       "Rapoarte avansate",
-      "Export PDF si CSV",
+      "Export PDF și CSV",
       "Suport prioritar",
     ],
     cta: "Alege Pro",
@@ -55,14 +55,14 @@ const PLANS = [
     id: "enterprise",
     name: "Enterprise",
     price: { monthly: 499, yearly: 399 },
-    description: "Pentru retele mari cu nevoi specifice.",
+    description: "Pentru rețele mari cu nevoi specifice.",
     features: [
-      "1000 SMS-uri / luna",
-      "Statii nelimitate",
-      "Programari online",
+      "1000 SMS-uri / lună",
+      "Stații nelimitate",
+      "Programări online",
       "CRM complet",
       "Rapoarte avansate",
-      "Export PDF si CSV",
+      "Export PDF și CSV",
       "Suport dedicat",
       "Onboarding personalizat",
     ],
@@ -76,7 +76,7 @@ type PlanId = (typeof PLANS)[number]["id"];
 const STATUS_CONFIG: Record<SubscriptionStatus, { label: string; color: string; bg: string; borderColor: string; icon: React.ElementType }> = {
   trial:         { label: "Trial activ",    color: "#1877F2", bg: "#EFF6FF", borderColor: "#BFDBFE", icon: Clock },
   active:        { label: "Activ",          color: "#059669", bg: "#ECFDF5", borderColor: "#A7F3D0", icon: CheckCircle2 },
-  past_due:      { label: "Plata esalata",  color: "#DC2626", bg: "#FEF2F2", borderColor: "#FECACA", icon: XCircle },
+  past_due:      { label: "Plată eșuată",   color: "#DC2626", bg: "#FEF2F2", borderColor: "#FECACA", icon: XCircle },
   canceled:      { label: "Anulat",         color: "#EA580C", bg: "#FFF7ED", borderColor: "#FED7AA", icon: AlertTriangle },
   trial_expired: { label: "Trial expirat",  color: "#DC2626", bg: "#FEF2F2", borderColor: "#FECACA", icon: XCircle },
 };
@@ -226,7 +226,7 @@ export function AbonamentClient({
           <CheckCircle2 className="h-5 w-5 text-[#059669] shrink-0" />
           <div>
             <p className="text-sm font-semibold text-[#065F46]">Abonament activat cu succes!</p>
-            <p className="text-xs text-[#047857]">Planul tau a fost actualizat. Poti folosi toate functiile platformei.</p>
+            <p className="text-xs text-[#047857]">Planul tău a fost actualizat. Poți folosi toate funcțiile platformei.</p>
           </div>
         </div>
       )}
@@ -234,8 +234,8 @@ export function AbonamentClient({
         <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-3 flex items-center gap-3">
           <CheckCircle2 className="h-5 w-5 text-[#059669] shrink-0" />
           <div>
-            <p className="text-sm font-semibold text-[#065F46]">{smsSuccessCantitate} SMS-uri adaugate cu succes!</p>
-            <p className="text-xs text-[#047857]">Creditul tau SMS a fost actualizat. SMS-urile nu expira niciodata.</p>
+            <p className="text-sm font-semibold text-[#065F46]">{smsSuccessCantitate} SMS-uri adăugate cu succes!</p>
+            <p className="text-xs text-[#047857]">Creditul tău SMS a fost actualizat. SMS-urile nu expiră niciodată.</p>
           </div>
         </div>
       )}
@@ -275,7 +275,7 @@ export function AbonamentClient({
       {wasCanceled && (
         <div className="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] px-4 py-3 flex items-center gap-3">
           <AlertTriangle className="h-5 w-5 text-[#C2410C] shrink-0" />
-          <p className="text-sm text-[#92400E]">Plata a fost anulata. Poti alege un plan oricand.</p>
+          <p className="text-sm text-[#92400E]">Plata a fost anulată. Poți alege un plan oricând.</p>
         </div>
       )}
 
@@ -310,7 +310,7 @@ export function AbonamentClient({
             </p>
           ) : (
             <p className="text-xs text-[#6B7280] mt-0.5">
-              Trial activ pana pe{" "}
+              Trial activ până pe{" "}
               <strong className="text-[#374151]">
                 {format(parseISO(trialEndsAt), "d MMMM yyyy", { locale: ro })}
               </strong>
@@ -318,16 +318,16 @@ export function AbonamentClient({
           ))}
           {subscriptionStatus === "active" && subscriptionEndsAt && (
             <p className="text-xs text-[#6B7280] mt-0.5">
-              Reinnoire automata pe{" "}
+              Reînnoire automată pe{" "}
               <strong className="text-[#374151]">
                 {format(parseISO(subscriptionEndsAt), "d MMMM yyyy", { locale: ro })}
               </strong>
-              {" "}· Facturare {yearly ? "anuala" : "lunara"}
+              {" "}· Facturare {yearly ? "anuală" : "lunară"}
             </p>
           )}
           {subscriptionStatus === "past_due" && (
             <p className="text-xs text-[#DC2626] mt-0.5">
-              Ultima plata a esuat. Actualizeaza metoda de plata pentru a evita suspendarea.
+              Ultima plată a eșuat. Actualizează metoda de plată pentru a evita suspendarea.
             </p>
           )}
           {subscriptionStatus === "canceled" && (
@@ -362,19 +362,19 @@ export function AbonamentClient({
           {subscriptionStatus === "past_due" && (
             <Button size="sm" variant="destructive" onClick={handleBillingPortal} className="gap-1.5">
               <CreditCard className="h-3.5 w-3.5" />
-              Actualizeaza plata
+              Actualizează plata
             </Button>
           )}
           {subscriptionStatus === "active" && hasStripeCustomer && (
             <Button size="sm" variant="outline" onClick={handleBillingPortal} className="gap-1.5">
               <ExternalLink className="h-3.5 w-3.5" />
-              Gestioneaza facturarea
+              Gestionează facturarea
             </Button>
           )}
           {subscriptionStatus === "canceled" && (
             <Button size="sm" className="gap-1.5" onClick={() => handleSelectPlan(currentPlan !== "trial" ? currentPlan : "basic")}>
               <RefreshCw className="h-3.5 w-3.5" />
-              Reactiveaza
+              Reactivează
             </Button>
           )}
         </div>
@@ -436,10 +436,10 @@ export function AbonamentClient({
                 <div>
                   <div className="flex items-end gap-1">
                     <span className="text-3xl font-bold text-[#111318]">{price} lei</span>
-                    <span className="text-sm text-[#6B7280] mb-1">/luna</span>
+                    <span className="text-sm text-[#6B7280] mb-1">/lună</span>
                   </div>
                   {yearly && plan.price.monthly > 0 && (
-                    <p className="text-xs text-[#6B7280] mt-0.5 line-through">{plan.price.monthly} lei/luna</p>
+                    <p className="text-xs text-[#6B7280] mt-0.5 line-through">{plan.price.monthly} lei/lună</p>
                   )}
                 </div>
 
@@ -458,7 +458,7 @@ export function AbonamentClient({
                   disabled={isDisabled}
                   onClick={() => handleSelectPlan(plan.id)}
                 >
-                  {isLoading ? "Se proceseaza..." : isCurrent ? "Plan curent" : plan.cta}
+                  {isLoading ? "Se procesează..." : isCurrent ? "Plan curent" : plan.cta}
                 </Button>
               </CardContent>
             </Card>
@@ -485,8 +485,8 @@ export function AbonamentClient({
                   ? `Ai ${smsText(smsCredit)} în credit. Creditul nu expiră și rămâne în cont și după ce alegi un plan.`
                   : `Perioada de probă nu include SMS-uri. Cumpără credit ca să trimiți remindere și mesaje clienților — ${PRET_SMS_AFISAT}/SMS, creditul nu expiră.`
               : smsCredit > 0
-                ? `Ai ${smsCredit} SMS-uri cumparate suplimentar care nu expira.`
-                : "Nu ai SMS-uri suplimentare. Le poti cumpara in orice moment."}
+                ? `Ai ${smsCredit} SMS-uri cumpărate suplimentar care nu expiră.`
+                : "Nu ai SMS-uri suplimentare. Le poți cumpăra în orice moment."}
           </p>
         </div>
         <Button
@@ -495,7 +495,7 @@ export function AbonamentClient({
           onClick={() => setSmsModalOpen(true)}
           className="shrink-0"
         >
-          {trialNou ? "Cumpără SMS-uri" : "Cumpara SMS-uri"}
+          Cumpără SMS-uri
         </Button>
       </div>
 
@@ -553,7 +553,7 @@ export function AbonamentClient({
 
       {/* FAQ */}
       <div className="bg-white border border-[#E5E7EB] rounded-xl p-5">
-        <h3 className="text-sm font-semibold text-[#111318] mb-4">Intrebari frecvente</h3>
+        <h3 className="text-sm font-semibold text-[#111318] mb-4">Întrebări frecvente</h3>
         <div className="grid gap-4 sm:grid-cols-2 text-xs text-[#6B7280]">
           {(trialNou
             ? [
@@ -563,10 +563,10 @@ export function AbonamentClient({
                 ["Ce se întâmplă la finalul perioadei de probă?", "Datele nu se șterg. Alegi un plan oricând pentru a continua să folosești platforma."],
               ]
             : [
-                ["Pot anula oricand?", "Da. Poti anula din portalul de facturare Stripe. Accesul ramane activ pana la sfarsitul perioadei platite."],
-                ["Cum se reseteaza SMS-urile?", "Quota de SMS-uri din plan se reseteaza in prima zi a fiecarei luni. Credit-ul suplimentar cumparat nu expira niciodata."],
-                ["Pot schimba planul?", "Da, oricand. La upgrade platesti diferenta proportional. La downgrade, noul plan intra in vigoare de la reinnoire."],
-                ["Ce se intampla la expirare trial?", "Datele nu se sterg. Poti alege un plan oricand pentru a recapata accesul complet."],
+                ["Pot anula oricând?", "Da. Poți anula din portalul de facturare Stripe. Accesul rămâne activ până la sfârșitul perioadei plătite."],
+                ["Cum se resetează SMS-urile?", "Quota de SMS-uri din plan se resetează în prima zi a fiecărei luni. Credit-ul suplimentar cumpărat nu expiră niciodată."],
+                ["Pot schimba planul?", "Da, oricând. La upgrade plătești diferența proporțional. La downgrade, noul plan intră în vigoare de la reînnoire."],
+                ["Ce se întâmplă la expirare trial?", "Datele nu se șterg. Poți alege un plan oricând pentru a recăpăta accesul complet."],
               ]
           ).map(([q, a]) => (
             <div key={q}>

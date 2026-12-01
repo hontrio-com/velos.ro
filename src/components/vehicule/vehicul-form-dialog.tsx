@@ -119,7 +119,7 @@ export function VehiculFormDialog({
       return;
     }
     if (!nrInmatriculare.trim()) {
-      toast.error("Numarul de inmatriculare este obligatoriu");
+      toast.error("Numărul de înmatriculare este obligatoriu");
       return;
     }
 
@@ -214,9 +214,9 @@ export function VehiculFormDialog({
 
         if (error) {
           if (error.code === "23505") {
-            toast.error("Exista deja un vehicul cu acest numar de inmatriculare");
+            toast.error("Există deja un vehicul cu acest număr de înmatriculare");
           } else {
-            toast.error("Eroare la adaugarea vehiculului");
+            toast.error("Eroare la adăugarea vehiculului");
           }
           return;
         }
@@ -240,12 +240,12 @@ export function VehiculFormDialog({
           <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
             <div>
               <p className="font-semibold text-base">
-                {isEdit ? "Editeaza vehicul" : "Vehicul nou"}
+                {isEdit ? "Editează vehicul" : "Vehicul nou"}
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {isEdit
-                  ? "Modifica datele vehiculului si proprietarului"
-                  : "Adauga un vehicul si proprietarul acestuia"}
+                  ? "Modifică datele vehiculului și proprietarului"
+                  : "Adaugă un vehicul și proprietarul acestuia"}
               </p>
             </div>
             <button
@@ -331,7 +331,7 @@ export function VehiculFormDialog({
 
               <div className="space-y-1.5">
                 <Label>
-                  Nr. inmatriculare <span className="text-destructive">*</span>
+                  Nr. înmatriculare <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   value={nrInmatriculare}
@@ -364,7 +364,7 @@ export function VehiculFormDialog({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label>An fabricatie</Label>
+                  <Label>An fabricație</Label>
                   <Input
                     value={anFabricatie}
                     onChange={(e) => setAnFabricatie(e.target.value)}
@@ -386,7 +386,7 @@ export function VehiculFormDialog({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label>Serie sasiu (VIN)</Label>
+                  <Label>Serie șasiu (VIN)</Label>
                   <Input
                     value={serieSasiu}
                     onChange={(e) => setSerieSasiu(e.target.value.toUpperCase())}
@@ -404,7 +404,7 @@ export function VehiculFormDialog({
               </div>
 
               <div className="space-y-1.5">
-                <Label>Observatii</Label>
+                <Label>Observații</Label>
                 <Textarea
                   value={observatii}
                   onChange={(e) => setObservatii(e.target.value)}
@@ -418,11 +418,11 @@ export function VehiculFormDialog({
           {/* Footer */}
           <div className="border-t border-border p-4 shrink-0 flex gap-2">
             <Button variant="outline" onClick={onClose} className="flex-1">
-              Anuleaza
+              Anulează
             </Button>
             <Button onClick={salveaza} disabled={isPending} className="flex-1">
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isEdit ? "Salveaza modificarile" : "Adauga vehicul"}
+              {isEdit ? "Salvează modificările" : "Adaugă vehicul"}
             </Button>
           </div>
         </div>

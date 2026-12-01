@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ButonPreferinteCookies, ConsimtamantMarketing } from "@/components/consimtamant/consimtamant-marketing";
 
 const PRODUS_LINKS = [
-  { label: "Functii", href: "#functii" },
+  { label: "Funcții", href: "#functii" },
   { label: "ITP Smart Page", href: "#functii" },
-  { label: "Preturi", href: "#preturi" },
+  { label: "Prețuri", href: "#preturi" },
   { label: "Testimoniale", href: "#testimoniale" },
   { label: "FAQ", href: "#faq" },
 ];
@@ -24,8 +24,8 @@ const CONTACT_LINKS = [
 ];
 
 const LEGAL_LINKS = [
-  { label: "Termeni si conditii", href: "/termeni" },
-  { label: "Politica de confidentialitate", href: "/confidentialitate" },
+  { label: "Termeni și condiții", href: "/termeni" },
+  { label: "Politica de confidențialitate", href: "/confidentialitate" },
   { label: "Politica cookies", href: "/cookies" },
   { label: "GDPR", href: "/gdpr" },
 ];
@@ -49,7 +49,7 @@ export default function LandingFooter() {
               className="h-9 w-auto mb-5"
             />
             <p className="text-sm text-[#6B7280] leading-relaxed">
-              Platforma CRM dedicata statiilor ITP din Romania. SMS-uri automate, programari online si CRM complet.
+              Platforma CRM dedicată stațiilor ITP din România. SMS-uri automate, programări online și CRM complet.
             </p>
           </div>
 
@@ -124,11 +124,11 @@ export default function LandingFooter() {
             href="https://anpc.ro/ce-este-sal/"
             target="_blank"
             rel="noopener noreferrer"
-            title="Solutionarea Alternativa a Litigiilor"
+            title="Soluționarea Alternativă a Litigiilor"
           >
             <Image
               src="/SAL.png"
-              alt="SAL - Solutionarea Alternativa a Litigiilor"
+              alt="SAL - Soluționarea Alternativă a Litigiilor"
               width={200}
               height={50}
               quality={100}
@@ -139,11 +139,11 @@ export default function LandingFooter() {
             href="https://ec.europa.eu/consumers/odr"
             target="_blank"
             rel="noopener noreferrer"
-            title="Solutionarea Online a Litigiilor"
+            title="Soluționarea Online a Litigiilor"
           >
             <Image
               src="/SOL.png"
-              alt="SOL - Solutionarea Online a Litigiilor"
+              alt="SOL - Soluționarea Online a Litigiilor"
               width={200}
               height={50}
               quality={100}

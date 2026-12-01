@@ -205,7 +205,7 @@ export function TrialBanner({ subscriptionStatus, trialEndsAt, plan, trialFaraSm
           ) : daysLeft === 1 ? (
             <><strong>1 zi rămasă din trial.</strong> Alege un plan ca să nu pierzi accesul.</>
           ) : (
-            <><strong>{daysLeft} zile ramase din trial.</strong> Testezi gratuit, alege un plan oricand.</>
+            <><strong>{daysLeft} zile rămase din trial.</strong> Testezi gratuit, alege un plan oricând.</>
 
           )}
         </p>

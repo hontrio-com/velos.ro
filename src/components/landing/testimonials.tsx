@@ -3,17 +3,17 @@ import { Card, CardContent } from "@/components/ui/card";
 const TESTIMONIALS = [
   {
     quote:
-      "Sincer, am luat abonamentul mai mult sa incerc. Dupa vreo luna si jumatate mi-a sunat un client sa zica ca a primit SMS-ul si vrea sa vina. Nu il mai vazusem de doi ani. Aia m-a convins.",
+      "Sincer, am luat abonamentul mai mult să încerc. După vreo lună și jumătate mi-a sunat un client să zică că a primit SMS-ul și vrea să vină. Nu îl mai văzusem de doi ani. Aia m-a convins.",
     name: "Relu Cojocaru",
     role: "Proprietar",
-    company: "Statie ITP Buzau",
-    city: "Buzau",
+    company: "Stație ITP Buzău",
+    city: "Buzău",
     initials: "RC",
     color: "#1877F2",
   },
   {
     quote:
-      "Eu nu prea ma pricep la calculatoare dar baiatul meu mi-a zis sa incerc. L-a setat el in vreo ora si de atunci merge singur. Clientii primesc mesaj, unii suna inapoi sa faca programare. Nu ma asteptam sa functioneze asa.",
+      "Eu nu prea mă pricep la calculatoare dar băiatul meu mi-a zis să încerc. L-a setat el în vreo oră și de atunci merge singur. Clienții primesc mesaj, unii sună înapoi să facă programare. Nu mă așteptam să funcționeze așa.",
     name: "Gheorghe Vlaicu",
     role: "Proprietar",
     company: "ITP Vlaicu",
@@ -23,21 +23,21 @@ const TESTIMONIALS = [
   },
   {
     quote:
-      "Am stat vreo saptamana sa ma gandesc daca merita banii. Pana la urma am zis sa incerc trial-ul. In trial deja mi-au venit doi clienti vechi care nu mai venisera de ceva vreme. Asa ca am ramas.",
+      "Am stat vreo săptămână să mă gândesc dacă merită banii. Până la urmă am zis să încerc trial-ul. În trial deja mi-au venit doi clienți vechi care nu mai veniseră de ceva vreme. Așa că am rămas.",
     name: "Daniela Stoica",
     role: "Proprietar",
-    company: "AutoITP Ploiesti",
-    city: "Ploiesti",
+    company: "AutoITP Ploiești",
+    city: "Ploiești",
     initials: "DS",
     color: "#7C3AED",
   },
   {
     quote:
-      "Aveam impresia ca clientii oricum stiu cand le expira ITP-ul. Dar nu e asa. Acum cand le trimitem mesaj, multi zic ca uitasera complet. Si vin la noi ca i-am anuntat noi, nu se duc sa caute altundeva.",
-    name: "Ionut Badea",
+      "Aveam impresia că clienții oricum știu când le expiră ITP-ul. Dar nu e așa. Acum când le trimitem mesaj, mulți zic că uitaseră complet. Și vin la noi că i-am anunțat noi, nu se duc să caute altundeva.",
+    name: "Ionuț Badea",
     role: "Proprietar",
-    company: "Statie ITP Sector 4",
-    city: "Bucuresti",
+    company: "Stație ITP Sector 4",
+    city: "București",
     initials: "IB",
     color: "#EA580C",
   },
@@ -64,7 +64,7 @@ export default function LandingTestimonials() {
             Testimoniale
           </p>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0A0F1E] leading-tight mb-5">
-            Ce spun statiile
+            Ce spun stațiile
             <br />
             <span className="text-[#6B7280]">care folosesc Velos.</span>
           </h2>

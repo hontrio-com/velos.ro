@@ -40,7 +40,7 @@ export function ProgramariAzi({ programari }: { programari: Programare[] }) {
         <div className="flex items-center justify-between">
           <CardTitle className="text-base flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-primary" />
-            Programari azi
+            Programări azi
             <Badge variant="secondary" className="text-xs font-medium">
               {programari.length}
             </Badge>
@@ -59,7 +59,7 @@ export function ProgramariAzi({ programari }: { programari: Programare[] }) {
           <div className="space-y-1 mt-2">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>{finalizate} finalizate</span>
-              <span>{active} ramase</span>
+              <span>{active} rămase</span>
             </div>
             <div className="h-1.5 bg-muted rounded-full overflow-hidden">
               <div
@@ -83,7 +83,7 @@ export function ProgramariAzi({ programari }: { programari: Programare[] }) {
               className="mt-3 flex items-center gap-1 h-7 px-3 text-xs font-medium border border-border rounded-md hover:bg-muted transition-colors"
             >
               <ArrowRight className="h-3.5 w-3.5" />
-              Adauga programare
+              Adaugă programare
             </Link>
           </div>
         ) : (

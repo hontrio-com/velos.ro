@@ -14,9 +14,9 @@ const FAQ_ITEMS = [
       "Timp de 30 de zile folosești gratuit platforma: programări online, CRM, remindere automate, rapoarte. Nu este necesar niciun card bancar. Perioada de probă nu include SMS-uri: le cumperi din cont, la 0,05 € / SMS, doar când ai nevoie, iar creditul cumpărat nu expiră.",
   },
   {
-    question: "Ce se intampla dupa expirarea trial-ului?",
+    question: "Ce se întâmplă după expirarea trial-ului?",
     answer:
-      "La sfarsitul perioadei de trial, contul tau trece in starea inactiva. Nu se sterge nimic. Poti alege oricand un plan platit si iti reia activitatea de unde ai lasat-o, cu toate datele intacte.",
+      "La sfârșitul perioadei de trial, contul tău trece în starea inactivă. Nu se șterge nimic. Poți alege oricând un plan plătit și îți reia activitatea de unde ai lăsat-o, cu toate datele intacte.",
   },
   {
     question: "Cum funcționează SMS-urile cumpărate?",
@@ -24,24 +24,24 @@ const FAQ_ITEMS = [
       "Cumperi pachete de SMS-uri direct din cont, cu cardul. În perioada de probă sunt singura sursă de SMS-uri; în planurile plătite se consumă după ce se termină cota lunară inclusă. SMS-urile cumpărate nu expiră.",
   },
   {
-    question: "Pot gestiona mai multe statii ITP dintr-un singur cont?",
+    question: "Pot gestiona mai multe stații ITP dintr-un singur cont?",
     answer:
-      "Da, incepand cu planul Pro poti adauga pana la 3 statii. Planul Enterprise permite statii nelimitate. Fiecare statie are clientii, programarile si setarile ei separate, dar le gestionezi din acelasi dashboard.",
+      "Da, începând cu planul Pro poți adăuga până la 3 stații. Planul Enterprise permite stații nelimitate. Fiecare stație are clienții, programările și setările ei separate, dar le gestionezi din același dashboard.",
   },
   {
-    question: "Datele clientilor mei sunt in siguranta?",
+    question: "Datele clienților mei sunt în siguranță?",
     answer:
-      "Toate datele sunt stocate pe servere securizate in Europa, conforme GDPR. Conexiunile sunt criptate SSL. Nu vindem sau partajam datele tale cu terti. Ai control complet si poti exporta sau sterge datele oricand.",
+      "Toate datele sunt stocate pe servere securizate în Europa, conforme GDPR. Conexiunile sunt criptate SSL. Nu vindem sau partajăm datele tale cu terți. Ai control complet și poți exporta sau șterge datele oricând.",
   },
   {
-    question: "Functioneaza si pentru statii RAR sau alte tipuri de inspectii?",
+    question: "Funcționează și pentru stații RAR sau alte tipuri de inspecții?",
     answer:
-      "Platforma este construita cu accent pe ITP, dar functioneaza pentru orice business care lucreaza cu programari periodice si doreste sa trimita remindere automate clientilor. Templateurile SMS sunt complet personalizabile.",
+      "Platforma este construită cu accent pe ITP, dar funcționează pentru orice business care lucrează cu programări periodice și dorește să trimită remindere automate clienților. Templateurile SMS sunt complet personalizabile.",
   },
   {
-    question: "Pot importa clientii pe care ii am deja?",
+    question: "Pot importa clienții pe care îi am deja?",
     answer:
-      "Da. Poti importa clientii existenti printr-un fisier CSV cu campurile: nume, telefon, numar de inmatriculare si data expirarii ITP. Dupa import, platforma genereaza automat reminderele viitoare.",
+      "Da. Poți importa clienții existenți printr-un fișier CSV cu câmpurile: nume, telefon, număr de înmatriculare și data expirării ITP. După import, platforma generează automat reminderele viitoare.",
   },
 ];
 
@@ -51,12 +51,12 @@ export default function LandingFaq() {
       <div className="max-w-3xl mx-auto px-6">
         <div className="text-center mb-14">
           <p className="text-sm font-semibold text-[#1877F2] uppercase tracking-widest mb-3">
-            Intrebari frecvente
+            Întrebări frecvente
           </p>
           <h2 className="text-3xl sm:text-4xl font-bold text-[#0A0F1E] leading-tight mb-4">
-            Ai intrebari?
+            Ai întrebări?
             <br />
-            <span className="text-[#6B7280]">Avem raspunsurile.</span>
+            <span className="text-[#6B7280]">Avem răspunsurile.</span>
           </h2>
         </div>
 
@@ -77,11 +77,11 @@ export default function LandingFaq() {
 
         <div className="text-center mt-10">
           <p className="text-sm text-[#6B7280]">
-            Nu ai gasit raspunsul?{" "}
+            Nu ai găsit răspunsul?{" "}
             <a href="mailto:contact@velos.ro" className="text-[#1877F2] hover:underline font-medium">
               Scrie-ne pe email
             </a>{" "}
-            si iti raspundem in maxim 24 de ore.
+            și îți răspundem în maxim 24 de ore.
           </p>
         </div>
       </div>

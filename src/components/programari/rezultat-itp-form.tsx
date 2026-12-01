@@ -103,7 +103,7 @@ export function RezultatItpForm({
 
   function salveaza() {
     if (!rezultat) {
-      toast.error("Selecteaza rezultatul ITP");
+      toast.error("Selectează rezultatul ITP");
       return;
     }
 
@@ -163,7 +163,7 @@ export function RezultatItpForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label>Data inspectie</Label>
+          <Label>Data inspecție</Label>
           <DatePicker
             value={dataInspectie}
             onChange={setDataInspectie}
@@ -171,7 +171,7 @@ export function RezultatItpForm({
         </div>
         {rezultat && rezultat !== "respins" && (
           <div className="space-y-1.5">
-            <Label>Expira la</Label>
+            <Label>Expiră la</Label>
             <DatePicker
               value={expirareNoua}
               onChange={setExpirareNoua}
@@ -184,7 +184,7 @@ export function RezultatItpForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label>Inspector (optional)</Label>
+        <Label>Inspector (opțional)</Label>
         <Input
           value={inspector}
           onChange={(e) => setInspector(e.target.value)}
@@ -193,18 +193,18 @@ export function RezultatItpForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label>Observatii tehnice (optional)</Label>
+        <Label>Observații tehnice (opțional)</Label>
         <Textarea
           value={observatii}
           onChange={(e) => setObservatii(e.target.value)}
           rows={2}
-          placeholder="Ex: Uzura placute frana spate..."
+          placeholder="Ex: Uzură plăcuțe frână spate..."
         />
       </div>
 
       <Button onClick={salveaza} disabled={isPending} className="w-full">
         {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {initialRezultat ? "Actualizeaza rezultatul" : "Salveaza rezultatul ITP"}
+        {initialRezultat ? "Actualizează rezultatul" : "Salvează rezultatul ITP"}
       </Button>
     </div>
   );

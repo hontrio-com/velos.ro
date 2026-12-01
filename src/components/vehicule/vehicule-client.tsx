@@ -46,7 +46,7 @@ function ItpBadge({ expirare }: { expirare: string | null }) {
   if (!expirare) {
     return (
       <Badge className="text-xs border-0 bg-muted text-muted-foreground">
-        Fara ITP
+        Fără ITP
       </Badge>
     );
   }
@@ -86,9 +86,9 @@ function ItpBadge({ expirare }: { expirare: string | null }) {
 const filterConfig: { key: ItpFilter; label: string }[] = [
   { key: "toate", label: "Toate" },
   { key: "expirati", label: "Expirate" },
-  { key: "expira_curand", label: "Expira curand" },
+  { key: "expira_curand", label: "Expiră curând" },
   { key: "valabile", label: "Valabile" },
-  { key: "fara_itp", label: "Fara ITP" },
+  { key: "fara_itp", label: "Fără ITP" },
 ];
 
 export function VehiculeClient({ statieId }: VehiculeClientProps) {
@@ -214,7 +214,7 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Nr. inmatriculare, marca, proprietar, telefon..."
+                placeholder="Nr. înmatriculare, marcă, proprietar, telefon..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-9 text-sm"
@@ -336,12 +336,12 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
           title={search || itpFilter !== "toate" ? "Niciun rezultat" : "Niciun vehicul"}
           description={
             search || itpFilter !== "toate"
-              ? "Incearca alta cautare sau schimba filtrul."
-              : "Adauga primul vehicul pentru a incepe."
+              ? "Încearcă altă căutare sau schimbă filtrul."
+              : "Adaugă primul vehicul pentru a începe."
           }
           action={
             !search && itpFilter === "toate"
-              ? { label: "Adauga vehicul", onClick: () => setShowAddDialog(true) }
+              ? { label: "Adaugă vehicul", onClick: () => setShowAddDialog(true) }
               : undefined
           }
         />

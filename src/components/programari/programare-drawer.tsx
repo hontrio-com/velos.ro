@@ -377,7 +377,7 @@ export function ProgramareDrawer({
                       >
                         {itpExpira < 0
                           ? `Expirat ${Math.abs(itpExpira)}z`
-                          : `Expira in ${itpExpira}z`}
+                          : `Expiră în ${itpExpira}z`}
                       </Badge>
                     )}
                   </div>
@@ -448,7 +448,7 @@ export function ProgramareDrawer({
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-2 text-muted-foreground">
                         <DollarSign className="h-3.5 w-3.5" />
-                        Pret
+                        Preț
                       </span>
                       <span className="font-medium">
                         {Number(p.pret).toLocaleString("ro-RO")} RON
@@ -514,7 +514,7 @@ export function ProgramareDrawer({
                         onClick={() => setShowRezultatForm(!showRezultatForm)}
                         className="text-xs text-primary underline-offset-2 hover:underline"
                       >
-                        {showRezultatForm ? "Ascunde" : "Editeaza"}
+                        {showRezultatForm ? "Ascunde" : "Editează"}
                       </button>
                     )}
                   </div>
@@ -535,7 +535,7 @@ export function ProgramareDrawer({
                       {rezultat.expirare_noua && (
                         <div className="flex items-center justify-between">
                           <span className="text-muted-foreground">
-                            Expira la
+                            Expiră la
                           </span>
                           <span className="font-medium">
                             {format(
@@ -574,14 +574,14 @@ export function ProgramareDrawer({
                     <div className="rounded-xl border border-dashed border-border px-4 py-4 text-center space-y-2">
                       <ClipboardList className="h-5 w-5 text-muted-foreground mx-auto" />
                       <p className="text-sm text-muted-foreground">
-                        Completeaza rezultatul ITP
+                        Completează rezultatul ITP
                       </p>
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => setShowRezultatForm(true)}
                       >
-                        Adauga rezultat
+                        Adaugă rezultat
                       </Button>
                     </div>
                   )}

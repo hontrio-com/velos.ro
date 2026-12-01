@@ -41,7 +41,7 @@ const rezultatConfig = {
 
 const statusConfig = {
   programat: { label: "Programat", className: "bg-primary/10 text-primary border-primary/20" },
-  in_lucru: { label: "In lucru", className: "bg-amber-100 text-amber-700 border-amber-200" },
+  in_lucru: { label: "În lucru", className: "bg-amber-100 text-amber-700 border-amber-200" },
   finalizat: { label: "Finalizat", className: "bg-emerald-100 text-emerald-700 border-emerald-200" },
   anulat: { label: "Anulat", className: "bg-red-100 text-red-700 border-red-200" },
   neprezent: { label: "Neprezent", className: "bg-gray-100 text-gray-600 border-gray-200" },
@@ -68,7 +68,7 @@ function ItpBadge({ expirare }: { expirare: string | null }) {
     return (
       <Badge className="border-0 bg-red-100 text-red-700">
         <AlertTriangle className="h-3 w-3 mr-1" />
-        Expira in {days} zile
+        Expiră în {days} zile
       </Badge>
     );
   }
@@ -76,7 +76,7 @@ function ItpBadge({ expirare }: { expirare: string | null }) {
     return (
       <Badge className="border-0 bg-amber-100 text-amber-700">
         <Clock className="h-3 w-3 mr-1" />
-        Expira in {days} zile
+        Expiră în {days} zile
       </Badge>
     );
   }
@@ -163,7 +163,7 @@ export function VehiculDrawer({
       toast.error(rezultat.error);
       setConfirmDelete(false);
     } else {
-      toast.success("Vehicul sters");
+      toast.success("Vehicul șters");
       onClose();
       queryClient.invalidateQueries({ queryKey: ["vehicule-list", statieId] });
       queryClient.invalidateQueries({ queryKey: ["vehicule-stats", statieId] });
@@ -249,7 +249,7 @@ export function VehiculDrawer({
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-2 text-muted-foreground">
                       <Calendar className="h-3.5 w-3.5" />
-                      An fabricatie
+                      An fabricație
                     </span>
                     <span className="font-medium">{v.an_fabricatie ?? "-"}</span>
                   </div>
@@ -266,7 +266,7 @@ export function VehiculDrawer({
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-2 text-muted-foreground">
                         <Hash className="h-3.5 w-3.5" />
-                        Serie sasiu
+                        Serie șasiu
                       </span>
                       <span className="font-mono text-xs font-medium">
                         {v.serie_sasiu}
@@ -326,7 +326,7 @@ export function VehiculDrawer({
               {programariViitoare.length > 0 && (
                 <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Programari active
+                    Programări active
                   </p>
                   <div className="space-y-2">
                     {programariViitoare.map((p) => (
@@ -364,7 +364,7 @@ export function VehiculDrawer({
                 {inspectii.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-border px-4 py-5 text-center">
                     <p className="text-sm text-muted-foreground">
-                      Nicio inspectie inregistrata
+                      Nicio inspecție înregistrată
                     </p>
                   </div>
                 ) : (
@@ -399,7 +399,7 @@ export function VehiculDrawer({
                           <div className="flex items-center gap-3 text-xs text-muted-foreground">
                             {rez.expirare_noua && (
                               <span>
-                                Expira:{" "}
+                                Expiră:{" "}
                                 {format(
                                   parseISO(rez.expirare_noua + "T12:00:00"),
                                   "d MMM yyyy",
@@ -420,7 +420,7 @@ export function VehiculDrawer({
 
               {/* Added info */}
               <p className="text-xs text-muted-foreground text-center">
-                Adaugat{" "}
+                Adăugat{" "}
                 {formatDistanceToNow(parseISO(v.created_at), {
                   addSuffix: true,
                   locale: ro,
@@ -436,7 +436,7 @@ export function VehiculDrawer({
             {confirmDelete ? (
               <div className="space-y-2">
                 <p className="text-sm text-center text-muted-foreground">
-                  Esti sigur? Aceasta actiune nu poate fi anulata.
+                  Ești sigur? Această acțiune nu poate fi anulată.
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <Button
@@ -444,7 +444,7 @@ export function VehiculDrawer({
                     size="sm"
                     onClick={() => setConfirmDelete(false)}
                   >
-                    Renunta
+                    Renunță
                   </Button>
                   <Button
                     size="sm"
@@ -453,7 +453,7 @@ export function VehiculDrawer({
                     onClick={sterge}
                   >
                     <Trash2 className="h-3.5 w-3.5 mr-1.5" />
-                    Sterge
+                    Șterge
                   </Button>
                 </div>
               </div>
@@ -466,7 +466,7 @@ export function VehiculDrawer({
                   className="gap-1.5"
                 >
                   <Pencil className="h-3.5 w-3.5" />
-                  Editeaza
+                  Editează
                 </Button>
                 <Button
                   size="sm"
@@ -475,7 +475,7 @@ export function VehiculDrawer({
                   className="gap-1.5 text-destructive border-destructive/30 hover:bg-destructive/5"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  Sterge
+                  Șterge
                 </Button>
               </div>
             )}

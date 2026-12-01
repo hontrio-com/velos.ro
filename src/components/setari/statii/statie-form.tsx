@@ -232,8 +232,8 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
       <form onSubmit={baseForm.handleSubmit(saveGeneral)} className="space-y-8">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-base">Informatii generale</h3>
-            <p className="text-sm text-muted-foreground mt-0.5">Date principale ale statiei</p>
+            <h3 className="font-semibold text-base">Informații generale</h3>
+            <p className="text-sm text-muted-foreground mt-0.5">Date principale ale stației</p>
           </div>
           <AutoSaveIndicator status={autoSaveStatus} />
         </div>
@@ -250,8 +250,8 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
                 <Power className={cn("h-4 w-4", statie.activa ? "text-green-600" : "text-muted-foreground")} />
               </div>
               <div>
-                <p className="text-sm font-medium leading-none">Statie activa</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Vizibila in booking public</p>
+                <p className="text-sm font-medium leading-none">Stație activă</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Vizibilă în booking public</p>
               </div>
             </div>
             <Switch
@@ -273,7 +273,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
         <div className="space-y-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">Identitate</p>
           <div className="space-y-2">
-            <Label>Logo statie</Label>
+            <Label>Logo stație</Label>
             <div className="flex justify-start">
               <LogoUploader
                 currentUrl={statie.logo_url}
@@ -283,7 +283,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label>Nume statie <span className="text-destructive">*</span></Label>
+            <Label>Nume stație <span className="text-destructive">*</span></Label>
             <Input {...baseForm.register("nume")} />
             {baseForm.formState.errors.nume && (
               <p className="text-xs text-destructive flex items-center gap-1">
@@ -295,7 +295,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
           <div className="space-y-1.5">
             <Label>Slug URL <span className="text-destructive">*</span></Label>
             <Input {...baseForm.register("slug")} />
-            <p className="text-xs text-muted-foreground">Folosit in link-ul de booking public</p>
+            <p className="text-xs text-muted-foreground">Folosit în link-ul de booking public</p>
             {baseForm.formState.errors.slug && (
               <p className="text-xs text-destructive flex items-center gap-1">
                 <AlertTriangle className="h-3 w-3 shrink-0" />
@@ -337,7 +337,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
         {/* Date fiscale */}
         <div className="space-y-3">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">
-            Date fiscale <span className="normal-case font-normal">(optional)</span>
+            Date fiscale <span className="normal-case font-normal">(opțional)</span>
           </p>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
@@ -351,7 +351,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
               )}
             </div>
             <div className="space-y-1.5">
-              <Label>Nr. autorizatie RAR</Label>
+              <Label>Nr. autorizație RAR</Label>
               <Input {...baseForm.register("nr_autorizatie_rar")} placeholder="ITP-0000/2024" />
             </div>
           </div>
@@ -359,7 +359,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
 
         <Button type="submit" disabled={isPending} className="w-full">
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Salveaza modificarile
+          Salvează modificările
         </Button>
       </form>
     ),
@@ -400,8 +400,8 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
     program: (
       <div className="space-y-8">
         <div>
-          <h3 className="font-semibold text-base">Program si capacitate</h3>
-          <p className="text-sm text-muted-foreground mt-0.5">Orarul de lucru si numarul de linii de inspectie</p>
+          <h3 className="font-semibold text-base">Program și capacitate</h3>
+          <p className="text-sm text-muted-foreground mt-0.5">Orarul de lucru și numărul de linii de inspecție</p>
         </div>
         <ProgramEditor
           value={programLucru}
@@ -413,7 +413,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
         />
         <Button onClick={saveProgram} disabled={isPending} className="w-full">
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Salveaza programul
+          Salvează programul
         </Button>
 
         <ProgramareOnlineSetari
@@ -429,12 +429,12 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
       <div className="space-y-8">
         <div>
           <h3 className="font-semibold text-base">Tarife per tip vehicul</h3>
-          <p className="text-sm text-muted-foreground mt-0.5">Preturile apar in pagina de booking public daca optiunea este activata</p>
+          <p className="text-sm text-muted-foreground mt-0.5">Prețurile apar în pagina de booking public dacă opțiunea este activată</p>
         </div>
         <TarifeEditor value={tarife} onChange={setTarife} />
         <Button onClick={saveTarife} disabled={isPending} className="w-full">
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Salveaza tarifele
+          Salvează tarifele
         </Button>
       </div>
     ),
@@ -445,7 +445,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-semibold text-base">Remindere SMS</h3>
-            <p className="text-sm text-muted-foreground mt-0.5">Notificari automate catre clienti via SMSO.ro</p>
+            <p className="text-sm text-muted-foreground mt-0.5">Notificări automate către clienți via SMSO.ro</p>
           </div>
           <Switch
             checked={smsActiv}
@@ -521,7 +521,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
 
         <Button onClick={saveSms} disabled={isPending} className="w-full">
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Salveaza setarile SMS
+          Salvează setările SMS
         </Button>
       </div>
     ),
@@ -584,19 +584,19 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
     avansat: (
       <div className="space-y-8">
         <div>
-          <h3 className="font-semibold text-base">Setari avansate</h3>
-          <p className="text-sm text-muted-foreground mt-0.5">Actiuni care afecteaza starea statiei</p>
+          <h3 className="font-semibold text-base">Setări avansate</h3>
+          <p className="text-sm text-muted-foreground mt-0.5">Acțiuni care afectează starea stației</p>
         </div>
 
         <Card className="border-destructive/30">
           <CardContent className="p-5 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-destructive/70">Zona periculoasa</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-destructive/70">Zona periculoasă</p>
 
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium">Dezactiveaza statia</p>
+                <p className="text-sm font-medium">Dezactivează stația</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Statia nu va mai fi vizibila in booking public
+                  Stația nu va mai fi vizibilă în booking public
                 </p>
               </div>
               <Button
@@ -606,19 +606,19 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
                   const r = await toggleStatieActivaAction(statie.id, false);
                   if ("success" in r) {
                     setStatie((s) => ({ ...s, activa: false }));
-                    toast.success("Statie dezactivata");
+                    toast.success("Stație dezactivată");
                   }
                 }}
               >
-                Dezactiveaza
+                Dezactivează
               </Button>
             </div>
 
             <div className="border-t border-[#E5E7EB] pt-4 flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-destructive">Sterge statia</p>
+                <p className="text-sm font-medium text-destructive">Șterge stația</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Actiune ireversibila. Toate datele vor fi sterse.
+                  Acțiune ireversibilă. Toate datele vor fi șterse.
                 </p>
               </div>
               <DeleteStatieDialog statieId={statie.id} statieNume={statie.nume} />
