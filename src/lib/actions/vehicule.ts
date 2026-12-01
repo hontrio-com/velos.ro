@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { vehiculSchema } from "@/lib/validations/vehicul";
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/service";
+import { caiDocumenteVehicule, stergeFisiereDocumente } from "@/lib/documente-storage";
 
 async function getStatieId() {
   const supabase = await createClient();
@@ -110,6 +111,9 @@ export async function deleteVehiculAction(id: string): Promise<{ success: true }
     };
   }
 
+  // Fișierele documentelor (rândurile dispar în cascadă, fișierele din storage nu).
+  const fisiere = await caiDocumenteVehicule(statieId, [id]);
+
   const { data: sterse, error } = await supabase
     .from("vehicule")
     .delete()
@@ -122,6 +126,7 @@ export async function deleteVehiculAction(id: string): Promise<{ success: true }
     return { error: "Vehiculul nu a putut fi șters. Încearcă din nou." };
   }
   if (!sterse?.length) return { error: "Vehiculul nu a putut fi șters (are istoric sau nu ai permisiunea)." };
+  await stergeFisiereDocumente(fisiere);
 
   revalidatePath("/vehicule");
   return { success: true };

@@ -7,6 +7,7 @@ import { clientSchema } from "@/lib/validations/client";
 import { capitalizeName } from "@/lib/format-name";
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/service";
+import { caiDocumenteVehicule, stergeFisiereDocumente } from "@/lib/documente-storage";
 
 /** Aplică Title Case pe nume/prenume înainte de salvare (păstrează valorile goale ca atare). */
 function normalizeNames<T extends { nume: string; prenume?: string | undefined }>(data: T): T {
@@ -99,6 +100,9 @@ export async function deleteClientAction(id: string): Promise<{ success: true } 
     };
   }
 
+  // Vehiculele clientului se șterg în cascadă, cu documentele lor: fișierele din storage nu.
+  const fisiere = await caiDocumenteVehicule(statieId, idVehicule);
+
   const { data: sterse, error } = await supabase
     .from("clienti")
     .delete()
@@ -116,6 +120,7 @@ export async function deleteClientAction(id: string): Promise<{ success: true } 
     };
   }
   if (!sterse?.length) return { error: "Clientul nu a putut fi șters (are istoric sau nu ai permisiunea)." };
+  await stergeFisiereDocumente(fisiere);
 
   revalidatePath("/clienti");
   return { success: true };
