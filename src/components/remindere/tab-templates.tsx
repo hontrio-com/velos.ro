@@ -15,15 +15,28 @@ import {
   ITP_TIPS,
 } from "@/lib/remindere-generator";
 import type { TipReminder } from "@/lib/remindere-generator";
-import { countSmsChars, interpolateTemplate } from "@/lib/sms-utils";
+import {
+  interpolateTemplate,
+  normalizeazaSms,
+  analizeazaSablon,
+  textSablonCelMaiRauCaz,
+  getBookingUrlSms,
+  SMS_MAX_SEGMENTE_SABLON,
+} from "@/lib/sms-utils";
 import { cn } from "@/lib/utils";
+import { SmsContor } from "@/components/sms/sms-contor";
 
 interface TabTemplatesProps {
+  /** Șabloanele proprii ale stației. */
   templates: Record<TipReminder, string | null>;
+  /** Șabloanele globale (folosite când stația nu are unul propriu). */
+  globale?: Partial<Record<TipReminder, string>>;
+  /** Datele reale ale stației: lungimea se calculează cu ele. */
+  statie: { nume: string; telefon: string | null; slug: string | null };
   onUpdate: () => void;
 }
 
-export function TabTemplates({ templates, onUpdate }: TabTemplatesProps) {
+export function TabTemplates({ templates, globale = {}, statie, onUpdate }: TabTemplatesProps) {
   const allTips: TipReminder[] = [
     "30_zile",
     "15_zile",
@@ -41,13 +54,25 @@ export function TabTemplates({ templates, onUpdate }: TabTemplatesProps) {
   const [resetting, setResetting] = useState(false);
   const [preview, setPreview] = useState(false);
 
-  const savedTemplate = templates[activeTip] ?? DEFAULT_TEMPLATES[activeTip] ?? "";
+  // Ce se trimite efectiv: șablonul stației → cel global → cel implicit (ca la cron).
+  const savedTemplate = templates[activeTip] ?? globale[activeTip] ?? DEFAULT_TEMPLATES[activeTip] ?? "";
   const currentText = drafts[activeTip] ?? savedTemplate;
   const isDirty = currentText !== savedTemplate;
   const isCustom = !!templates[activeTip];
 
-  const { chars, smsCount, remaining } = countSmsChars(currentText);
-  const previewText = interpolateTemplate(currentText, PREVIEW_VARS);
+  // Previzualizare: un client de exemplu, cu datele reale ale stației.
+  const previewText = interpolateTemplate(currentText, {
+    ...PREVIEW_VARS,
+    statie: statie.nume,
+    telefon_statie: statie.telefon ?? PREVIEW_VARS.telefon_statie,
+    link_programare: statie.slug ? getBookingUrlSms(statie.slug) : PREVIEW_VARS.link_programare,
+  });
+  // Exact textul care ajunge la client: fără diacritice / emoji.
+  const previewTrimis = normalizeazaSms(previewText);
+  // Limita se verifică în cel mai rău caz (prenume și număr lungi), ca orice client
+  // să primească un singur SMS. Aceeași verificare o face și serverul la salvare.
+  const celMaiRauCaz = analizeazaSablon(currentText, statie);
+  const preaLung = celMaiRauCaz.segmente > SMS_MAX_SEGMENTE_SABLON;
 
   function insertVar(v: string) {
     setDrafts((d) => ({ ...d, [activeTip]: (d[activeTip] ?? savedTemplate) + v }));
@@ -172,7 +197,7 @@ export function TabTemplates({ templates, onUpdate }: TabTemplatesProps) {
             </div>
             <div className="bg-white rounded-lg p-3 border border-[#E5E7EB]">
               <p className="text-sm text-[#111318] whitespace-pre-wrap leading-relaxed">
-                {previewText || <span className="text-[#9CA3AF] italic">Mesaj gol</span>}
+                {previewTrimis || <span className="text-[#9CA3AF] italic">Mesaj gol</span>}
               </p>
             </div>
             <p className="text-[10px] text-[#9CA3AF] mt-2">
@@ -194,17 +219,17 @@ export function TabTemplates({ templates, onUpdate }: TabTemplatesProps) {
               placeholder="Scrie template-ul SMS..."
               maxLength={600}
             />
-            <div className="flex justify-between text-[10px] text-[#9CA3AF]">
-              <span>{chars} caractere</span>
-              <span
-                className={cn(
-                  "font-medium",
-                  smsCount > 1 ? "text-amber-600" : "text-[#9CA3AF]"
-                )}
-              >
-                {smsCount} SMS · {remaining} rămas
-              </span>
-            </div>
+            <SmsContor
+              text={textSablonCelMaiRauCaz(currentText, statie)}
+              nota="în cel mai rău caz (prenume și număr lungi)"
+            />
+            {preaLung && (
+              <p className="text-xs font-medium text-red-600">
+                {isDirty
+                  ? `Șablonul are ${celMaiRauCaz.caractere} de caractere în cel mai rău caz — limita este 1 SMS (160 de caractere). Scurtează-l ca să-l poți salva.`
+                  : `Șablonul salvat depășește 1 SMS (${celMaiRauCaz.caractere} de caractere în cel mai rău caz): fiecare mesaj consumă ${celMaiRauCaz.segmente} SMS-uri. Scurtează-l.`}
+              </p>
+            )}
           </div>
         )}
 
@@ -213,7 +238,7 @@ export function TabTemplates({ templates, onUpdate }: TabTemplatesProps) {
           <Button
             size="sm"
             onClick={handleSave}
-            disabled={saving || !isDirty}
+            disabled={saving || !isDirty || preaLung}
             className="gap-1.5 bg-[#1877F2] hover:bg-[#1565D8] text-white"
           >
             {saving ? (

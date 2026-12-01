@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
   const serviceSupabase = createServiceClient();
   const { data: cumparator } = await serviceSupabase
     .from("profiles")
-    .select("role")
+    .select("role, stripe_customer_id, email, full_name")
     .eq("id", user.id)
     .maybeSingle();
   if (cumparator?.role === "angajat") {
@@ -52,9 +52,30 @@ export async function POST(request: NextRequest) {
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://velos.ro";
 
+  // Același client Stripe ca la abonament: datele de facturare (firmă, cod fiscal,
+  // adresă) introduse în Checkout ajung pe factura SmartBill.
+  let customerId = cumparator?.stripe_customer_id ?? null;
+  if (!customerId) {
+    const customer = await stripe.customers.create({
+      email: cumparator?.email ?? user.email ?? undefined,
+      name: cumparator?.full_name ?? undefined,
+      metadata: { profile_id: user.id },
+    });
+    customerId = customer.id;
+    await serviceSupabase
+      .from("profiles")
+      .update({ stripe_customer_id: customerId } as never)
+      .eq("id", user.id);
+  }
+
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     currency: "eur",
+    customer: customerId,
+    customer_update: { name: "auto", address: "auto" },
+    billing_address_collection: "auto",
+    tax_id_collection: { enabled: true },
+    locale: "ro",
     line_items: [
       {
         quantity: 1,

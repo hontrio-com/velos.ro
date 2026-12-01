@@ -324,47 +324,6 @@ export async function updateSetariSmsAction(
   return { success: true };
 }
 
-// ── testSmsoAction ───────────────────────────────────────────────
-export async function testSmsoAction(
-  statieId: string,
-  apiKey: string
-): Promise<{ success: boolean; message: string }> {
-  const supabase = await createClient();
-
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { success: false, message: "Neautentificat" };
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("phone")
-    .eq("id", user.id)
-    .single();
-
-  if (!profile?.phone) {
-    return { success: false, message: "Adaugă un număr de telefon în profil" };
-  }
-
-  try {
-    const res = await fetch("https://app.smso.ro/api/v1/send", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Authorization": apiKey,
-      },
-      body: JSON.stringify({
-        to: profile.phone,
-        body: "Test SMS ITP CRM - cheia API functioneaza corect.",
-        sender: "ITPCRM",
-      }),
-    });
-
-    if (res.ok) return { success: true, message: "SMS de test trimis!" };
-    return { success: false, message: "Cheie API invalidă" };
-  } catch {
-    return { success: false, message: "Eroare de rețea" };
-  }
-}
-
 // ── toggleStatieActivaAction ─────────────────────────────────────
 export async function toggleStatieActivaAction(
   id: string,

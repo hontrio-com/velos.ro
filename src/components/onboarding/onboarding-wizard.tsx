@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { PLAN_CONFIG, type PlanId, type BillingCycle } from "@/lib/stripe-config";
 import { completeTrialOnboardingAction, startPaidOnboardingAction } from "@/lib/actions/onboarding";
 import type { StatieOnboardingData } from "@/lib/actions/onboarding";
-import { PRET_SMS_AFISAT, numarText } from "@/lib/sms-disponibil-shared";
+import { PRET_SMS_AFISAT, zileText } from "@/lib/sms-disponibil-shared";
 
 const STEPS = ["Bun venit", "Stația ta", "Alege planul"] as const;
 
@@ -30,14 +30,14 @@ export function OnboardingWizard({
   userEmail,
   hasStation,
   trialFaraSms = false,
-  trialLuni = null,
+  trialZile = null,
 }: {
   userEmail: string;
   hasStation: boolean;
   /** Cont din trialul nou, fără SMS incluse — conturile vechi neonboardate văd textele de până acum. */
   trialFaraSms?: boolean;
-  /** Durata trialului în luni (din trial_expires_at); null => 6. */
-  trialLuni?: number | null;
+  /** Durata trialului în zile (din trial_expires_at); null => 30. */
+  trialZile?: number | null;
 }) {
   const [step, setStep] = useState(hasStation ? 2 : 0);
   const [statie, setStatie] = useState<StatieOnboardingData>({ nume: "", oras: "", telefon: "" });
@@ -375,7 +375,7 @@ export function OnboardingWizard({
                       </div>
                       <div className="text-left">
                         <div className="font-semibold text-[#111318]">
-                          {trialFaraSms ? `Testează gratuit ${numarText(trialLuni ?? 6, "lună", "luni")}` : "Testeaza gratuit - 15 zile"}
+                          {trialFaraSms ? `Testează gratuit ${zileText(trialZile ?? 30)}` : "Testeaza gratuit - 15 zile"}
                         </div>
                         <div className="text-xs text-[#9CA3AF]">
                           {trialFaraSms ? "Toate funcțiile, fără card · SMS-urile se cumpără separat" : "Toate functiile Pro, fara card"}
@@ -401,7 +401,7 @@ export function OnboardingWizard({
                   {trialFaraSms && selectedPlan && selectedPlan !== "trial" && (
                     <div className="mt-3 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] px-4 py-3 text-xs text-[#92400E] leading-relaxed">
                       Dacă alegi acum un plan plătit, plata începe azi și renunți la perioada de probă
-                      gratuită de {numarText(trialLuni ?? 6, "lună", "luni")}. Poți alege un plan oricând
+                      gratuită de {zileText(trialZile ?? 30)}. Poți alege un plan oricând
                       mai târziu, din Setări → Abonament.
                     </div>
                   )}

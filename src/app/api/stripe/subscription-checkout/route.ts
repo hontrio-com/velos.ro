@@ -45,9 +45,23 @@ export async function POST(request: NextRequest) {
   const serviceSupabase = createServiceClient();
   const { data: profile } = await serviceSupabase
     .from("profiles")
-    .select("stripe_customer_id, email, full_name")
+    .select("stripe_customer_id, stripe_subscription_id, email, full_name")
     .eq("id", user.id)
     .single();
+
+  // Un abonament Stripe încă viu: planul se schimbă din portalul de facturare.
+  // Un Checkout nou ar crea al doilea abonament, iar clientul ar plăti de două ori.
+  const abonamentExistent = (profile as any)?.stripe_subscription_id as string | null;
+  if (abonamentExistent) {
+    try {
+      const sub = await stripe.subscriptions.retrieve(abonamentExistent);
+      if (["active", "trialing", "past_due"].includes(sub.status)) {
+        return NextResponse.json({ portal: true });
+      }
+    } catch {
+      /* abonamentul nu mai există în Stripe: se poate crea unul nou */
+    }
+  }
 
   let customerId = (profile as any)?.stripe_customer_id as string | null;
 
@@ -91,7 +105,9 @@ export async function POST(request: NextRequest) {
       metadata: { profile_id: user.id, plan, cycle },
     },
     metadata: { profile_id: user.id, plan, cycle, type: "subscription" },
-    success_url: `${appUrl}/setari/abonament?success=1&plan=${plan}`,
+    // session_id: pagina verifică plata la Stripe și activează abonamentul fără
+    // să aștepte webhook-ul ({CHECKOUT_SESSION_ID} îl completează Stripe).
+    success_url: `${appUrl}/setari/abonament?success=1&plan=${plan}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl}/setari/abonament?canceled=1`,
     allow_promotion_codes: true,
     billing_address_collection: "auto",

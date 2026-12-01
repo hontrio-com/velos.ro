@@ -172,7 +172,7 @@ export async function startPaidOnboardingAction(
         metadata: { profile_id: user.id, plan, cycle },
       },
       metadata: { profile_id: user.id, plan, cycle, type: "subscription" },
-      success_url: `${appUrl}/onboarding/success?plan=${plan}`,
+      success_url: `${appUrl}/onboarding/success?plan=${plan}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${appUrl}/onboarding`,
       allow_promotion_codes: true,
       billing_address_collection: "auto",

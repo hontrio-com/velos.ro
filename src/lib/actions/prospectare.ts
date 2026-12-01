@@ -3,6 +3,7 @@
 import { createServiceClient } from "@/lib/supabase/service";
 import { createClient } from "@/lib/supabase/server";
 import { telefonE164 } from "@/lib/phone";
+import { normalizeazaSms } from "@/lib/sms-utils";
 import { revalidatePath } from "next/cache";
 
 /**
@@ -108,6 +109,9 @@ export async function sendProspectareBulkSms(
 
   const sender = process.env.SMSO_SENDER_NAME;
   const results: SmsSendResult[] = [];
+  // Fără diacritice / emoji: un singur caracter Unicode triplează costul fiecărui SMS.
+  const text = normalizeazaSms(mesaj);
+  if (!text) throw new Error("Mesajul este gol.");
 
   // Send one by one (sequential to respect rate limits)
   for (const statie of statii as { id: string; telefon: string }[]) {
@@ -123,7 +127,7 @@ export async function sendProspectareBulkSms(
     }
 
     try {
-      const payload: Record<string, string> = { to: telefon, body: mesaj };
+      const payload: Record<string, string | number> = { to: telefon, body: text, remove_special_chars: 1 };
       if (sender) payload.sender = sender;
 
       const res = await fetch("https://app.smso.ro/api/v1/send", {
@@ -140,14 +144,15 @@ export async function sendProspectareBulkSms(
         throw new Error(`SMSO ${res.status}: ${err}`);
       }
 
-      const data = await res.json();
-      const smso_id = data.id ?? data.messageId ?? String(data);
+      const data = (await res.json().catch(() => null)) as { responseToken?: unknown } | null;
+      // SMSO întoarce identificatorul mesajului în responseToken.
+      const smso_id = typeof data?.responseToken === "string" ? data.responseToken : null;
 
       // Log
       await (supabase as any).from("prospectare_sms_log").insert({
         statie_rar_id: statie.id,
         telefon,
-        mesaj,
+        mesaj: text,
         status: "trimis",
         smso_id,
       });
@@ -170,11 +175,13 @@ export async function sendProspectareBulkSms(
       await (supabase as any).from("prospectare_sms_log").insert({
         statie_rar_id: statie.id,
         telefon,
-        mesaj,
+        mesaj: text,
         status: "eroare",
         eroare: error,
       });
       results.push({ statieRarId: statie.id, telefon, success: false, error });
+      // Contul SMSO nu mai are credit: toate celelalte ar eșua la fel.
+      if (error.startsWith("SMSO 402")) break;
     }
   }
 

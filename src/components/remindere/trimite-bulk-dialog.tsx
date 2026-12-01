@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Loader2,
@@ -24,7 +24,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { countSmsChars } from "@/lib/sms-utils";
-import { trimiteReminderAction } from "@/lib/actions/remindere";
+import {
+  trimiteReminderAction,
+  trimiteReminderVehiculAction,
+  previzualizeazaReminderAction,
+  previzualizeazaVehiculAction,
+} from "@/lib/actions/remindere";
+import { SmsContor } from "@/components/sms/sms-contor";
 import { cn } from "@/lib/utils";
 import type { TipReminder } from "@/lib/remindere-generator";
 import { TIP_CONFIG } from "@/lib/remindere-generator";
@@ -62,14 +68,20 @@ export function TrimiteBulkDialog({
 }: TrimiteBulkDialogProps) {
   const queryClient = useQueryClient();
   const [step, setStep] = useState(1);
-  const [templateOverride, setTemplateOverride] = useState("");
+  // Mesajul primului destinatar, randat pe server din șablonul stației — exact
+  // ce pleacă (fiecare destinatar primește șablonul cu datele lui).
+  const [exemplu, setExemplu] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<{
     ok: number;
     err: number;
+    /** Vehicule care primiseră deja reminderul (tabul „ITP expirare") — nu s-au retrimis. */
+    sarite: number;
     ramasInAsteptare: number;
     /** Bucla s-a oprit pentru că SMS-urile s-au terminat (quotaDepasita). */
     opritDinCredit: boolean;
+    /** Bucla s-a oprit pentru că furnizorul SMS a refuzat temporar trimiterea. */
+    opritFurnizor: boolean;
   } | null>(null);
 
   // SMS-urile PROPRIETARULUI stației (și când trimite un angajat) — exact contul
@@ -85,14 +97,39 @@ export function TrimiteBulkDialog({
   // acoperă SMS-urile disponibile; restul rămân „în așteptare" (nu le marcăm cu
   // eroare) și pot fi trimise după cumpărare. Altfel: ca până acum, se încearcă toate.
   const limitat = trialNou || (sms != null && sms.ramase <= 0 && sms.credit > 0);
-  const deTrimis = limitat && sms ? Math.min(n, sms.totalDisponibil) : n;
 
-  const mesajBase = templateOverride || remindere[0]?.mesaj || "";
-  const { chars, smsCount } = countSmsChars(mesajBase);
+  // Previzualizarea primului destinatar (pasul 2). Reminderele generate automat au în
+  // coloana mesaj doar marcajul „pending_template": textul real vine de pe server.
+  const primul = remindere[0];
+  useEffect(() => {
+    if (!open || step !== 2 || !primul) return;
+    let anulat = false;
+    const cerere =
+      sursa === "vehicule"
+        ? previzualizeazaVehiculAction(primul.id)
+        : previzualizeazaReminderAction(primul.id);
+    cerere
+      .then((r) => {
+        if (!anulat) setExemplu(r.mesaj ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      anulat = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- doar id-ul: obiectul se recreează la fiecare randare a părintelui
+  }, [open, step, sursa, primul?.id]);
+
+  const mesajBase =
+    exemplu ?? (primul?.mesaj && primul.mesaj !== "pending_template" ? primul.mesaj : "");
+  const { smsCount } = countSmsChars(mesajBase);
+  // Fiecare mesaj consumă câte un SMS per segment: estimăm după primul destinatar.
+  const segPerMesaj = Math.max(1, smsCount);
+  const deTrimis =
+    limitat && sms ? Math.min(n, Math.floor(sms.totalDisponibil / segPerMesaj)) : n;
 
   function reset() {
     setStep(1);
-    setTemplateOverride("");
+    setExemplu(null);
     setResults(null);
     setLoading(false);
   }
@@ -112,16 +149,30 @@ export function TrimiteBulkDialog({
     setLoading(true);
     let ok = 0;
     let err = 0;
+    let sarite = 0;
     let incercate = 0;
     let opritDinCredit = false;
+    let opritFurnizor = false;
 
     for (const r of remindere.slice(0, deTrimis)) {
       incercate++;
-      const result = await trimiteReminderAction(r.id);
+      // Tabul „ITP expirare" trimite vehicule: tipul și dublurile se verifică pe server.
+      const result: { success: boolean; quotaDepasita?: boolean; trialFaraSms?: boolean; smsoFaraCredit?: boolean; dejaTrimis?: boolean } =
+        sursa === "vehicule"
+          ? await trimiteReminderVehiculAction(r.id)
+          : await trimiteReminderAction(r.id);
       if (result.success) {
         ok++;
+      } else if (result.dejaTrimis) {
+        sarite++;
       } else {
         err++;
+        // Furnizorul SMS refuză trimiterea (contul platformei fără credit): toate
+        // celelalte ar eșua la fel.
+        if (result.smsoFaraCredit) {
+          opritFurnizor = true;
+          break;
+        }
         // SMS-urile s-au terminat între timp — ne oprim aici (trimiterea limitată și
         // trialul nou; celelalte conturi încearcă toate reminderele, ca până acum).
         if (result.quotaDepasita && (limitat || result.trialFaraSms)) {
@@ -131,7 +182,7 @@ export function TrimiteBulkDialog({
       }
     }
 
-    setResults({ ok, err, ramasInAsteptare: n - incercate, opritDinCredit });
+    setResults({ ok, err, sarite, ramasInAsteptare: n - incercate, opritDinCredit, opritFurnizor });
     setStep(3);
     setLoading(false);
     queryClient.invalidateQueries({ queryKey: SMS_DISPONIBIL_KEY });
@@ -184,8 +235,8 @@ export function TrimiteBulkDialog({
       );
     }
 
-    // Mai puține SMS-uri decât destinatari.
-    if (sms && n > sms.totalDisponibil) {
+    // Mai puține SMS-uri decât necesită destinatarii (fiecare mesaj = segPerMesaj SMS-uri).
+    if (sms && n * segPerMesaj > sms.totalDisponibil) {
       return (
         <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-700">
           <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
@@ -195,8 +246,8 @@ export function TrimiteBulkDialog({
               {poateCumpara ? "dar ai doar" : "dar stația are doar"}{" "}
               <strong>{smsText(sms.totalDisponibil)}</strong> în credit.{" "}
               {sursa === "vehicule"
-                ? `Se trimit primele ${sms.totalDisponibil}, iar celelalte nu vor fi trimise.`
-                : `Se trimit primele ${sms.totalDisponibil}, iar celelalte rămân în așteptare.`}{" "}
+                ? `Se trimit primele ${deTrimis} mesaje, iar celelalte nu vor fi trimise.`
+                : `Se trimit primele ${deTrimis} mesaje, iar celelalte rămân în așteptare.`}{" "}
               {poateCumpara && (
                 <button type="button" onClick={cumparaSms} className="underline font-medium">
                   Cumpără SMS-uri →
@@ -206,8 +257,11 @@ export function TrimiteBulkDialog({
           ) : (
             <span>
               Ai selectat {n} destinatari dar mai ai doar{" "}
-              <strong>{sms.totalDisponibil}</strong> SMS-uri disponibile{sms.credit > 0 ? "" : " luna aceasta"}.
-              Vor fi trimise doar primele {sms.totalDisponibil}.
+              <strong>{sms.totalDisponibil}</strong> SMS-uri disponibile{sms.credit > 0 ? "" : " luna aceasta"}
+              {segPerMesaj > 1 ? ` (un mesaj consumă ${segPerMesaj})` : ""}.
+              {limitat
+                ? ` Vor fi trimise doar primele ${deTrimis} mesaje.`
+                : " Mesajele de peste limită nu vor putea fi trimise."}
             </span>
           )}
         </div>
@@ -216,12 +270,13 @@ export function TrimiteBulkDialog({
 
     // Fără SMS incluse, dar creditul ajunge: cât se consumă.
     if (sms && trialNou) {
-      const rest = sms.totalDisponibil - n;
+      const necesare = n * segPerMesaj;
+      const rest = sms.totalDisponibil - necesare;
       return (
         <div className="flex items-start gap-2 p-3 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-xs text-[#1E40AF]">
           <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
           <span>
-            {n === 1 ? "Se folosește 1 SMS din credit." : `Se folosesc ${smsText(n)} din credit.`}{" "}
+            {necesare === 1 ? "Se folosește 1 SMS din credit." : `Se folosesc ${smsText(necesare)} din credit.`}{" "}
             {rest === 1 ? "Îți rămâne 1 SMS." : `Îți rămân ${smsText(rest)}.`}
           </span>
         </div>
@@ -232,13 +287,14 @@ export function TrimiteBulkDialog({
     // cumpărat, spunem asta (înainte, creditul era ignorat aici).
     if (n > 10) {
       const ramase = Math.max(0, sms?.ramase ?? 0);
+      const necesare = n * segPerMesaj;
       return (
         <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-700">
           <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
           <span>
-            {!sms || n <= ramase
-              ? `Vei trimite ${n} SMS-uri din quota lunară.`
-              : `Vei trimite ${smsText(n)}: ${ramase} din quota lunară și ${n - ramase} din creditul SMS.`}
+            {!sms || necesare <= ramase
+              ? `Vei folosi ${smsText(necesare)} din quota lunară.`
+              : `Vei folosi ${smsText(necesare)}: ${ramase} din quota lunară și ${necesare - ramase} din creditul SMS.`}
           </span>
         </div>
       );
@@ -348,21 +404,25 @@ export function TrimiteBulkDialog({
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-[#6B7280]">
-                Mesaj (bazat pe template-ul primului reminder)
+                Exemplu de mesaj (primul destinatar)
               </Label>
               <Textarea
                 value={mesajBase}
-                onChange={(e) => setTemplateOverride(e.target.value)}
+                readOnly
+                placeholder="Se încarcă mesajul…"
                 rows={4}
-                className="text-sm resize-none"
-                maxLength={600}
+                className="text-sm resize-none bg-[#F9FAFB]"
               />
-              <div className="flex justify-between text-[10px] text-[#9CA3AF]">
-                <span>{chars} caractere</span>
-                <span className={cn("font-medium", smsCount > 1 && "text-amber-600")}>
-                  {smsCount} SMS per destinatar · {remindere.length * smsCount} SMS total
-                </span>
-              </div>
+              <p className="text-[10px] text-[#9CA3AF]">
+                Fiecare destinatar primește șablonul stației cu datele lui (nume, număr, dată).
+                Șablonul se modifică din Remindere → Șabloane.
+              </p>
+              <SmsContor text={mesajBase} />
+              {smsCount > 0 && (
+                <p className="text-[10px] font-medium text-[#6B7280]">
+                  ≈ {smsText(remindere.length * smsCount)} în total pentru {numarText(remindere.length, "destinatar", "destinatari")}
+                </p>
+              )}
             </div>
 
             {bannerSms()}
@@ -379,6 +439,14 @@ export function TrimiteBulkDialog({
               </p>
               <p className="text-sm text-[#6B7280] mt-1">
                 <span className="font-medium text-[#15803D]">{results.ok} trimise</span>
+                {results.sarite > 0 && (
+                  <>
+                    {" · "}
+                    <span className="font-medium text-[#6B7280]">
+                      {results.sarite} sărite (primiseră deja reminderul)
+                    </span>
+                  </>
+                )}
                 {results.err > 0 && (
                   <>
                     {" · "}
@@ -387,9 +455,18 @@ export function TrimiteBulkDialog({
                 )}
               </p>
             </div>
+            {results.opritFurnizor && (
+              <div className="w-full text-left flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-700">
+                <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                <p>
+                  Trimiterea SMS este temporar indisponibilă (furnizorul SMS). Restul mesajelor nu au
+                  fost trimise și nu s-au consumat SMS-uri pentru ele — încearcă din nou mai târziu.
+                </p>
+              </div>
+            )}
             {/* Doar când chiar s-au terminat SMS-urile: oprire pe quotaDepasita sau
                 tot ce s-a încercat a plecat (altfel restul nu e din lipsă de credit). */}
-            {results.ramasInAsteptare > 0 && (results.opritDinCredit || results.err === 0) && (
+            {!results.opritFurnizor && results.ramasInAsteptare > 0 && (results.opritDinCredit || results.err === 0) && (
               <div className="w-full text-left flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-700">
                 <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                 <div className="flex-1 space-y-2">

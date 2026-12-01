@@ -21,7 +21,7 @@ export default function TermeniPage() {
             Termeni și Condiții
           </h1>
           <p className="text-[#6B7280]">
-            Ultima actualizare: <strong>20 octombrie 2026</strong>
+            Ultima actualizare: <strong>1 decembrie 2026</strong>
           </p>
           <div className="mt-6 p-4 bg-[#FFF7ED] border border-[#FED7AA] rounded-xl">
             <p className="text-sm text-[#92400E]">
@@ -249,29 +249,29 @@ export default function TermeniPage() {
                 <tbody>
                   <tr className="border-b border-[#F3F4F6]">
                     <td className="px-4 py-3 font-medium text-[#111318]">Trial</td>
-                    <td className="px-4 py-3 text-[#059669] font-semibold">Gratuit, 6 luni*</td>
+                    <td className="px-4 py-3 text-[#059669] font-semibold">Gratuit, 30 de zile*</td>
                     <td className="px-4 py-3 text-[#9CA3AF]">—</td>
                     <td className="px-4 py-3">Fără SMS incluse*</td>
                     <td className="px-4 py-3">1 stație</td>
                   </tr>
                   <tr className="border-b border-[#F3F4F6]">
                     <td className="px-4 py-3 font-medium text-[#111318]">Basic</td>
-                    <td className="px-4 py-3">149 lei + TVA</td>
-                    <td className="px-4 py-3">119 lei/lună + TVA</td>
+                    <td className="px-4 py-3">149 lei</td>
+                    <td className="px-4 py-3">119 lei/lună</td>
                     <td className="px-4 py-3">250 SMS/lună</td>
                     <td className="px-4 py-3">1 stație</td>
                   </tr>
                   <tr className="border-b border-[#F3F4F6]">
                     <td className="px-4 py-3 font-medium text-[#111318]">Pro</td>
-                    <td className="px-4 py-3">249 lei + TVA</td>
-                    <td className="px-4 py-3">199 lei/lună + TVA</td>
+                    <td className="px-4 py-3">249 lei</td>
+                    <td className="px-4 py-3">199 lei/lună</td>
                     <td className="px-4 py-3">500 SMS/lună</td>
                     <td className="px-4 py-3">3 stații</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-3 font-medium text-[#111318]">Enterprise</td>
-                    <td className="px-4 py-3">499 lei + TVA</td>
-                    <td className="px-4 py-3">399 lei/lună + TVA</td>
+                    <td className="px-4 py-3">499 lei</td>
+                    <td className="px-4 py-3">399 lei/lună</td>
                     <td className="px-4 py-3">1.000 SMS/lună</td>
                     <td className="px-4 py-3">Nelimitat</td>
                   </tr>
@@ -285,10 +285,11 @@ export default function TermeniPage() {
               20 SMS-uri incluse), conform art. 8.5.
             </p>
             <p className="mt-4">
-              6.2. <strong>Prețurile afișate nu includ TVA.</strong> TVA-ul se
-              aplică conform legislației fiscale române în vigoare (19% pentru
-              persoane juridice înregistrate în scop de TVA în România). Factura
-              fiscală va reflecta valoarea totală inclusiv TVA.
+              6.2. <strong>Prețurile afișate sunt finale.</strong> Furnizorul nu
+              este înregistrat în scopuri de TVA, astfel încât la prețuri nu se
+              adaugă TVA, iar facturile se emit fără TVA. Factura se emite
+              electronic la fiecare plată și se transmite pe adresa de e-mail a
+              Utilizatorului; este disponibilă și în cont, la Setări → Abonament.
             </p>
             <p className="mt-3">
               6.3. SMS-urile incluse în plan și nefolosite dintr-o perioadă de
@@ -309,7 +310,14 @@ export default function TermeniPage() {
             <p className="mt-3">
               6.6. <strong>Credit SMS.</strong> Utilizatorul poate cumpăra oricând,
               din platformă, credit SMS, la prețul afișat în momentul cumpărării.
-              Fiecare SMS trimis consumă o unitate de credit. Creditul cumpărat nu
+              Un SMS are cel mult 160 de caractere; un mesaj mai lung se trimite în
+              mai multe segmente (câte 153 de caractere) și fiecare segment consumă
+              o unitate — din SMS-urile incluse în plan sau din credit, la fel cum
+              facturează operatorii de telefonie. Diacriticele, emoticoanele și
+              caracterele speciale se înlocuiesc automat la trimitere (ex. „ă" devine
+              „a"), pentru ca un SMS să nu fie trimis în format Unicode, unde încap
+              doar 70 de caractere. Lungimea mesajului se afișează înainte de
+              trimitere. Creditul cumpărat nu
               expiră și se folosește după epuizarea SMS-urilor incluse în plan, dacă
               planul include SMS-uri. În perioada de probă prevăzută la art. 8.1,
               creditul cumpărat este singura modalitate de a trimite SMS-uri.
@@ -374,8 +382,8 @@ export default function TermeniPage() {
             <p>
               8.1. Utilizatorii care își creează contul după activarea noului regim
               de probă (<strong>20 octombrie 2026</strong>) beneficiază de o perioadă
-              de probă gratuită de <strong>6 (șase) luni</strong> de la data creării
-              contului, fără a fi necesară furnizarea datelor unui card bancar.
+              de probă gratuită de <strong>30 (treizeci) de zile</strong> de la data
+              creării contului, fără a fi necesară furnizarea datelor unui card bancar.
             </p>
             <p className="mt-3">
               8.2. Pe durata perioadei Trial, Utilizatorul are acces la toate

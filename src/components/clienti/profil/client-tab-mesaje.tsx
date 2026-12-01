@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { afiseazaEroareSms } from "@/components/sms/toast-fara-sms";
+import { SmsContor } from "@/components/sms/sms-contor";
 import { SMS_DISPONIBIL_KEY } from "@/hooks/use-sms-disponibil";
 
 interface Mesaj {
@@ -75,10 +76,8 @@ export function ClientTabMesaje({
           maxLength={500}
           className="border-[#E5E7EB] text-sm resize-none"
         />
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-[#9CA3AF]">
-            {text.length}/500 caractere
-          </span>
+        {text.trim() && <SmsContor text={text} />}
+        <div className="flex items-center justify-end">
           <Button
             onClick={handleSend}
             disabled={sending || !text.trim()}

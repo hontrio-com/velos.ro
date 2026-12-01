@@ -10,8 +10,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import Link from "next/link";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -51,16 +51,6 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
-const SMS_VARS = ["{{nume_client}}", "{{nr_inmatriculare}}", "{{data}}", "{{ora}}", "{{statie}}"];
-const SMS_TEMPLATES_DEF = [
-  { key: "template_itp_30_zile", label: "ITP expiră în 30 de zile" },
-  { key: "template_itp_7_zile", label: "ITP expiră în 7 zile" },
-  { key: "template_itp_3_zile", label: "ITP expiră în 3 zile" },
-  { key: "template_itp_1_zi", label: "ITP expiră mâine" },
-  { key: "template_confirmare", label: "Confirmare programare" },
-  { key: "template_reminder_zi", label: "Reminder ziua programării" },
-];
-
 function AutoSaveIndicator({ status }: { status: "idle" | "saving" | "saved" }) {
   if (status === "idle") return null;
   return (
@@ -77,23 +67,6 @@ function AutoSaveIndicator({ status }: { status: "idle" | "saving" | "saved" }) 
         </>
       )}
     </span>
-  );
-}
-
-function SmsCounter({ text }: { text: string }) {
-  const chars = text.length;
-  const sms = Math.ceil(chars / 160) || 1;
-  const over = chars > 160;
-
-  return (
-    <p className={cn("text-xs mt-1 flex items-center gap-1.5", over ? "text-destructive" : "text-muted-foreground")}>
-      <span>{chars} / 160 caractere ({sms} SMS)</span>
-      {over && (
-        <span className="text-amber-600 flex items-center gap-1">
-          <AlertTriangle className="h-3 w-3" /> Va folosi {sms} SMS-uri
-        </span>
-      )}
-    </p>
   );
 }
 
@@ -127,7 +100,9 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
   );
 
   // SMS state
-  const [smsActiv, setSmsActiv] = useState(setari?.sms_activ ?? false);
+  // Fără rând în setari_statie, SMS-urile sunt pornite (valoarea implicită din baza
+  // de date): formularul nu trebuie să afișeze — și apoi să salveze — „oprit".
+  const [smsActiv, setSmsActiv] = useState(setari?.sms_activ ?? true);
   const [smsToggles, setSmsToggles] = useState({
     reminder_30_zile: setari?.reminder_30_zile ?? false,
     reminder_15_zile: setari?.reminder_15_zile ?? false,
@@ -138,15 +113,6 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
     reminder_confirmare: setari?.reminder_confirmare ?? true,
     reminder_ziua_programarii: setari?.reminder_ziua_programarii ?? true,
   });
-  const [smsTemplates, setSmsTemplates] = useState({
-    template_itp_30_zile: setari?.template_itp_30_zile ?? "",
-    template_itp_7_zile: setari?.template_itp_7_zile ?? "",
-    template_itp_3_zile: setari?.template_itp_3_zile ?? "",
-    template_itp_1_zi: setari?.template_itp_1_zi ?? "",
-    template_confirmare: setari?.template_confirmare ?? "",
-    template_reminder_zi: setari?.template_reminder_zi ?? "",
-  });
-
   // Recenzii state
   const [recenziiActiv, setRecenziiActiv] = useState(setari?.recenzii_activ ?? false);
   const [googleReviewUrl, setGoogleReviewUrl] = useState(setari?.google_review_url ?? "");
@@ -228,7 +194,6 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
       const r = await updateSetariSmsAction(statie.id, {
         sms_activ: smsActiv,
         ...smsToggles,
-        ...smsTemplates,
       });
       if ("error" in r) toast.error(r.error);
       else toast.success("Setări SMS salvate!");
@@ -259,19 +224,6 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
   }
 
 
-  function insertVar(key: string, varName: string) {
-    const ta = document.getElementById(`template-${key}`) as HTMLTextAreaElement;
-    if (!ta) return;
-    const start = ta.selectionStart;
-    const end = ta.selectionEnd;
-    const current = smsTemplates[key as keyof typeof smsTemplates] ?? "";
-    const newVal = current.slice(0, start) + varName + current.slice(end);
-    setSmsTemplates((prev) => ({ ...prev, [key]: newVal }));
-    setTimeout(() => {
-      ta.focus();
-      ta.setSelectionRange(start + varName.length, start + varName.length);
-    }, 0);
-  }
 
   const tabContent: Record<TabId, React.ReactNode> = {
     // ── Tab 1: General ─────────────────────────────────────────
@@ -525,8 +477,7 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
             <div className="space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">Reminder programare</p>
               {[
-                { key: "reminder_confirmare", label: "Confirmare programare (imediat)" },
-                { key: "reminder_ziua_programarii", label: "Ziua programării (cu 2h înainte)" },
+                { key: "reminder_ziua_programarii", label: "În ziua programării (trimis dimineața, ~10:00, programărilor care încă nu au început)" },
               ].map(({ key, label }) => (
                 <div key={key} className="flex items-center justify-between">
                   <Label className="text-sm font-normal cursor-pointer">{label}</Label>
@@ -540,45 +491,19 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
               ))}
             </div>
 
-            {/* Template-uri */}
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Mesaje SMS</p>
+            {/* Textele SMS se editează într-un singur loc: Remindere → Șabloane
+                (tabelul sms_templates, citit de cron și de trimiterile manuale). */}
+            <div className="p-3 rounded-lg bg-white border border-[#E5E7EB] text-sm text-[#374151]">
+              <p className="font-medium text-[#111318]">Textele mesajelor</p>
+              <p className="text-xs text-[#6B7280] mt-1">
+                Textele SMS se modifică din{" "}
+                <Link href="/remindere" className="text-[#1877F2] font-medium hover:underline">
+                  Remindere → Șabloane
+                </Link>
+                . Acolo vezi și câte SMS-uri consumă fiecare mesaj. Diacriticele se înlocuiesc
+                automat la trimitere, ca un mesaj să nu coste de 2-3 ori mai mult.
+              </p>
             </div>
-            <Accordion multiple className="space-y-2">
-              {SMS_TEMPLATES_DEF.map(({ key, label }) => (
-                <AccordionItem key={key} value={key} className="border border-[#E5E7EB] rounded-lg px-4 bg-white">
-                  <AccordionTrigger className="text-sm font-medium">
-                    {label}
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="space-y-2 pb-2">
-                      <div className="flex flex-wrap gap-1">
-                        {SMS_VARS.map((v) => (
-                          <button
-                            key={v}
-                            type="button"
-                            onClick={() => insertVar(key, v)}
-                            className="rounded bg-muted px-1.5 py-0.5 text-xs font-mono hover:bg-primary/10 hover:text-primary"
-                          >
-                            {v}
-                          </button>
-                        ))}
-                      </div>
-                      <Textarea
-                        id={`template-${key}`}
-                        value={smsTemplates[key as keyof typeof smsTemplates]}
-                        onChange={(e) =>
-                          setSmsTemplates((prev) => ({ ...prev, [key]: e.target.value }))
-                        }
-                        rows={3}
-                        className="text-sm resize-none"
-                      />
-                      <SmsCounter text={smsTemplates[key as keyof typeof smsTemplates] ?? ""} />
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
           </>
         )}
 

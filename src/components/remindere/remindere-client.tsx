@@ -21,9 +21,11 @@ import { SMS_DISPONIBIL_KEY } from "@/hooks/use-sms-disponibil";
 
 interface RemindereClientProps {
   statieId: string;
+  /** Datele reale ale stației: lungimea șabloanelor se calculează cu ele. */
+  statie: { nume: string; telefon: string | null; slug: string | null };
 }
 
-export function RemindereClient({ statieId }: RemindereClientProps) {
+export function RemindereClient({ statieId, statie }: RemindereClientProps) {
   const queryClient = useQueryClient();
   const supabase = createClient();
   const [generating, setGenerating] = useState(false);
@@ -69,6 +71,11 @@ export function RemindereClient({ statieId }: RemindereClientProps) {
       const today = new Date();
       const thirtyDaysLater = new Date(today);
       thirtyDaysLater.setDate(thirtyDaysLater.getDate() + 30);
+      // Doar ITP-urile expirate în ultimele 30 de zile: istoricul vechi (ex. mii de
+      // vehicule importate, expirate de ani de zile) nu e „urgent", iar „Selectează
+      // toți" ar trimite mii de SMS-uri. Aceeași limită o aplică și serverul la trimitere.
+      const thirtyDaysAgo = new Date(today);
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
       const { data: statie } = await supabase
         .from("statii")
@@ -85,6 +92,7 @@ export function RemindereClient({ statieId }: RemindereClientProps) {
           `)
           .eq("statie_id", statieId)
           .not("expirare_itp", "is", null)
+          .gte("expirare_itp", thirtyDaysAgo.toISOString().split("T")[0])
           .lte("expirare_itp", thirtyDaysLater.toISOString().split("T")[0])
           .order("id", { ascending: true })
           .range(from, to)
@@ -99,20 +107,29 @@ export function RemindereClient({ statieId }: RemindereClientProps) {
     },
   });
 
-  // Templates
-  const { data: templates = {} as Record<TipReminder, string | null>, isLoading: loadingTemplates } = useQuery({
+  // Templates: ale stației + cele globale (statie_id null) — aceeași ordine ca la
+  // trimitere (stație → global → implicit din cod), ca editorul să arate ce pleacă.
+  const {
+    data: { templates, globale } = {
+      templates: {} as Record<TipReminder, string | null>,
+      globale: {} as Partial<Record<TipReminder, string>>,
+    },
+    isLoading: loadingTemplates,
+  } = useQuery({
     queryKey: ["sms-templates", statieId],
     queryFn: async () => {
       const { data } = await supabase
         .from("sms_templates")
-        .select("tip, mesaj")
-        .eq("statie_id", statieId);
+        .select("tip, mesaj, statie_id")
+        .or(`statie_id.eq.${statieId},statie_id.is.null`);
 
-      const map: Partial<Record<TipReminder, string | null>> = {};
+      const proprii: Partial<Record<TipReminder, string | null>> = {};
+      const globaleMap: Partial<Record<TipReminder, string>> = {};
       for (const t of data ?? []) {
-        map[t.tip as TipReminder] = t.mesaj;
+        if (t.statie_id) proprii[t.tip as TipReminder] = t.mesaj;
+        else globaleMap[t.tip as TipReminder] = t.mesaj;
       }
-      return map as Record<TipReminder, string | null>;
+      return { templates: proprii as Record<TipReminder, string | null>, globale: globaleMap };
     },
   });
 
@@ -207,6 +224,8 @@ export function RemindereClient({ statieId }: RemindereClientProps) {
           {activeTab === "templates" && !loadingTemplates && (
             <TabTemplates
               templates={templates}
+              globale={globale}
+              statie={statie}
               onUpdate={() => queryClient.invalidateQueries({ queryKey: ["sms-templates", statieId] })}
             />
           )}

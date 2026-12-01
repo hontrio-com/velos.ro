@@ -56,6 +56,24 @@ export const PLAN_CONFIG = {
   },
 } as const;
 
+/**
+ * Planul Velos al unui abonament / al unei facturi Stripe: după preț (STRIPE_PRICE_*)
+ * sau, dacă prețul nu e recunoscut, după metadatele puse la checkout (plan, cycle,
+ * profile_id). null = nu e un abonament Velos (contul Stripe e folosit și de alte afaceri).
+ */
+export function planVelos(
+  priceId: string | null | undefined,
+  metadata?: Record<string, string> | null
+): { plan: import("@/lib/stripe-config").PlanId; cycle: import("@/lib/stripe-config").BillingCycle } | null {
+  const dinPret = priceId ? getPlanFromPriceId(priceId) : null;
+  if (dinPret) return dinPret;
+  const plan = metadata?.plan;
+  if (plan && metadata?.profile_id && (plan === "basic" || plan === "pro" || plan === "enterprise")) {
+    return { plan, cycle: metadata.cycle === "yearly" ? "yearly" : "monthly" };
+  }
+  return null;
+}
+
 export function getPlanFromPriceId(priceId: string): { plan: import("@/lib/stripe-config").PlanId; cycle: import("@/lib/stripe-config").BillingCycle } | null {
   for (const [planId, config] of Object.entries(PLAN_CONFIG)) {
     if (config.priceId.monthly === priceId) return { plan: planId as import("@/lib/stripe-config").PlanId, cycle: "monthly" };

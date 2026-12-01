@@ -9,6 +9,7 @@ import { getImpersonare } from "@/lib/impersonation";
 import { getStatieForUser } from "@/lib/get-user-statie";
 import { getInfoTrial } from "@/lib/sms-disponibil";
 import type { SubscriptionStatus } from "@/lib/stripe";
+import { stareEfectiva, areAcces } from "@/lib/acces-cont";
 
 // Routes that are accessible even when trial expired / subscription canceled
 const BILLING_EXEMPT = ["/setari/abonament", "/setari/profil", "/suspendat"];
@@ -67,12 +68,13 @@ export default async function DashboardLayout({
     const db = createServiceClient();
     const { data: angajatRaw } = await db
       .from("angajati")
-      .select("statie_id, permisiuni, statii(id, nume, activa)")
+      .select("statie_id, permisiuni, statii(id, nume, activa, owner_id)")
       .eq("profile_id", user.id)
       .eq("activ", true)
       .maybeSingle();
 
-    const angajat = angajatRaw as { statie_id: string; permisiuni: Record<string, boolean> | null; statii: { id: string; nume: string; activa: boolean } | { id: string; nume: string; activa: boolean }[] | null } | null;
+    type StatieAngajat = { id: string; nume: string; activa: boolean; owner_id: string };
+    const angajat = angajatRaw as { statie_id: string; permisiuni: Record<string, boolean> | null; statii: StatieAngajat | StatieAngajat[] | null } | null;
 
     // Sign out and redirect to login — avoids redirect loop since we sign out first
     if (!angajat) {
@@ -81,6 +83,19 @@ export default async function DashboardLayout({
     }
 
     const statieRaw = Array.isArray(angajat.statii) ? angajat.statii[0] : angajat.statii;
+
+    // Proprietarul stației fără plan valabil (trial încheiat, abonament anulat sau
+    // cont suspendat): angajatul nu poate alege un plan, deci nu intră în platformă.
+    if (statieRaw?.owner_id) {
+      const { data: owner } = await db
+        .from("profiles")
+        .select("plan, subscription_status, trial_expires_at, suspended_at")
+        .eq("id", statieRaw.owner_id)
+        .maybeSingle();
+      if (owner && (owner.suspended_at || !areAcces(stareEfectiva(owner)))) {
+        redirect("/abonament-expirat");
+      }
+    }
     const statii = statieRaw ? [statieRaw as { id: string; nume: string; activa: boolean }] : [];
     const permisiuni = angajat.permisiuni ?? {};
 
@@ -139,20 +154,15 @@ export default async function DashboardLayout({
   if (!profile?.onboarding_completed) redirect("/onboarding");
 
   // Subscription gating
-  const subscriptionStatus = (profile?.subscription_status ?? "trial") as SubscriptionStatus;
   const trialEndsAt = profile?.trial_expires_at ?? null;
   const currentPlan = profile?.plan ?? "trial";
 
-  // If the user has a paid plan but subscription_status is still "trial"
-  // (e.g. Stripe webhook failed), treat them as active — not trial_expired.
-  const effectiveStatus: SubscriptionStatus =
-    currentPlan !== "trial" && subscriptionStatus === "trial"
-      ? "active"
-      : subscriptionStatus === "trial" && trialEndsAt && new Date(trialEndsAt) < new Date()
-      ? "trial_expired"
-      : subscriptionStatus;
+  // Aceeași regulă ca pagina Abonament și cronul de remindere (src/lib/acces-cont.ts).
+  const effectiveStatus: SubscriptionStatus = stareEfectiva(profile);
 
-  if (effectiveStatus === "trial_expired") {
+  // Fără plan valabil (trial încheiat sau abonament anulat): doar pagina
+  // Abonament, unde își alege un plan. Datele rămân neatinse.
+  if (!areAcces(effectiveStatus)) {
     const headersList = await headers();
     const pathname = headersList.get("x-pathname") ?? "";
     const isBillingExempt = BILLING_EXEMPT.some((r) => pathname.startsWith(r));

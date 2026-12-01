@@ -22,16 +22,20 @@ export async function sendEmail({
   to,
   subject,
   react,
+  attachments,
 }: {
   to: string | string[];
   subject: string;
   react: React.ReactElement;
+  /** Fișiere atașate (ex. factura PDF). */
+  attachments?: { filename: string; content: Buffer; contentType?: string }[];
 }) {
   const { data, error } = await resend.emails.send({
     from: FROM_EMAIL,
     to,
     subject,
     react,
+    ...(attachments?.length ? { attachments } : {}),
   });
 
   if (error) {

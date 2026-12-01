@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createServiceClient } from "@/lib/supabase/service";
 import { fetchAll } from "@/lib/fetch-all";
 import { SmsAdminClient } from "@/components/admin/sms-admin-client";
+import { ContSmsoCard } from "@/components/admin/cont-smso-card";
 
 export const metadata: Metadata = { title: "Admin - SMS Quota" };
 
@@ -102,6 +103,9 @@ export default async function AdminSmsPage() {
         <p className="text-sm text-[#6B7280] mt-0.5">
           {totalTrimise.toLocaleString("ro-RO")} SMS trimise luna aceasta · {totalCredit.toLocaleString("ro-RO")} credite cumpărate în total
         </p>
+      </div>
+      <div className="mb-6">
+        <ContSmsoCard />
       </div>
       <SmsAdminClient users={enriched} />
     </div>

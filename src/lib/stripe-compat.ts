@@ -37,6 +37,15 @@ export function getInvoiceSubscriptionId(invoice: any): string | null {
   return typeof raw === "string" ? raw : (raw.id ?? null);
 }
 
+/** Metadatele abonamentului (profile_id, plan, cycle) copiate pe factură. */
+export function getInvoiceSubscriptionMetadata(invoice: any): Record<string, string> | null {
+  return (
+    invoice?.parent?.subscription_details?.metadata ??
+    invoice?.subscription_details?.metadata ??
+    null
+  );
+}
+
 export function getInvoicePriceId(invoice: any): string | undefined {
   const line = invoice?.lines?.data?.[0];
   const raw = line?.pricing?.price_details?.price ?? line?.price?.id;

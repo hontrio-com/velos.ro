@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { updateCrmStatus, sendProspectareBulkSms } from "@/lib/actions/prospectare";
+import { countSmsChars } from "@/lib/sms-utils";
 import type { StatusCrm, CanalContact } from "@/lib/actions/prospectare";
 import { format } from "date-fns";
 import { ro } from "date-fns/locale";
@@ -89,9 +90,8 @@ function SmsModal({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const targets = statii.filter((s) => selectedIds.has(s.id) && s.telefon);
-  const charCount = mesaj.length;
-  const smsCount = charCount <= 160 ? 1 : charCount <= 306 ? 2 : 3;
-  const charLeft = smsCount === 1 ? 160 - charCount : smsCount === 2 ? 306 - charCount : 459 - charCount;
+  // Lungimea textului care pleacă efectiv (fără diacritice / emoji — vezi sendProspectareBulkSms).
+  const { chars: charCount, smsCount, remaining: charLeft } = countSmsChars(mesaj);
 
   function handleSend() {
     startTransition(async () => {

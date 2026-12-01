@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { sendSms } from "@/lib/sms";
+import { sendSms, normalizeazaSms } from "@/lib/sms";
 import { z } from "zod";
 
 const schema = z.object({
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
           status: result.success ? "trimis" : "eroare",
           trimis_la: result.success ? new Date().toISOString() : null,
           eroare: result.error ?? null,
-          mesaj,
+          mesaj: normalizeazaSms(mesaj),
           trimis: result.success,
         })
         .eq("id", reminderId)

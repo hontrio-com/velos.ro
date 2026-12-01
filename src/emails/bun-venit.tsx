@@ -20,7 +20,7 @@ export function BunVenitEmail({ numeComplet, email, appUrl }: Props) {
         remindere SMS și rapoarte, totul într-un singur loc.
       </P>
       <P>
-        Ai <strong>6 luni de probă gratuită</strong>, fără card bancar. Perioada de
+        Ai <strong>30 de zile de probă gratuită</strong>, fără card bancar. Perioada de
         probă nu include SMS-uri: când vrei să trimiți remindere clienților,
         cumperi credit SMS direct din platformă (0,05 € / SMS). Creditul nu expiră.
       </P>

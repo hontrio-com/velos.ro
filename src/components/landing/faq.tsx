@@ -9,9 +9,9 @@ import {
 
 const FAQ_ITEMS = [
   {
-    question: "Ce include perioada de probă de 6 luni?",
+    question: "Ce include perioada de probă de 30 de zile?",
     answer:
-      "Timp de 6 luni folosești gratuit platforma: programări online, CRM, remindere automate, rapoarte. Nu este necesar niciun card bancar. Perioada de probă nu include SMS-uri: le cumperi din cont, la 0,05 € / SMS, doar când ai nevoie, iar creditul cumpărat nu expiră.",
+      "Timp de 30 de zile folosești gratuit platforma: programări online, CRM, remindere automate, rapoarte. Nu este necesar niciun card bancar. Perioada de probă nu include SMS-uri: le cumperi din cont, la 0,05 € / SMS, doar când ai nevoie, iar creditul cumpărat nu expiră.",
   },
   {
     question: "Ce se intampla dupa expirarea trial-ului?",

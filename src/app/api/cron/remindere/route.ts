@@ -1,35 +1,48 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { sendSms, buildTemplateVars, interpolateTemplate } from "@/lib/sms";
+import { sendSms, buildTemplateVars, interpolateTemplate, normalizeazaSms } from "@/lib/sms";
 import { areTrialFaraSms, mesajFaraSms } from "@/lib/sms-disponibil";
 import {
   MESAJ_REMINDERE_OPRITE_SETARI,
   MESAJ_REMINDERE_TRIAL_EXPIRAT,
+  MESAJ_REMINDERE_ABONAMENT_INCHEIAT,
+  MESAJ_REMINDERE_CONT_SUSPENDAT,
+  MESAJ_TRIMITERE_AMANATA,
 } from "@/lib/sms-disponibil-shared";
 import { DEFAULT_TEMPLATES } from "@/lib/remindere-generator";
 import type { TipReminder } from "@/lib/remindere-generator";
+import { stareEfectiva, areAcces } from "@/lib/acces-cont";
+import { motivReminderNeactual } from "@/lib/remindere-actualitate";
+import { reconciliazaPlati, type RaportReconciliere } from "@/lib/reconciliere-plati";
 import type { Database } from "@/types/database.types";
 
 // 300 s = maximul pe orice plan Vercel cu Fluid Compute. Pe un proiect fără
 // Fluid Compute (Hobby clasic, max 60 s) build-ul respinge valoarea: pune 60.
 export const maxDuration = 300;
 
-// Câte remindere scadente procesăm la o rulare, cele mai vechi întâi. Limita e
-// mai mare decât cea veche (100), ca stațiile plătitoare să nu fie amânate;
-// stațiile din trialul nou care nu pot trimite nu intră în coadă (gasesteStatiiOprite).
+// Câte remindere scadente procesăm la o rulare, cele mai vechi întâi. Stațiile
+// care nu pot trimite (fără plan valabil, SMS oprite) nu intră în coadă.
 const LIMITA_REMINDERE = 300;
 
 // După acest prag nu mai pornim trimiteri noi: un timeout între trimiterea
-// SMS-ului și marcarea reminderului l-ar lăsa „pending" → SMS dublat a doua zi.
-const BUGET_TRIMITERE_MS = 240_000;
+// SMS-ului și marcarea reminderului l-ar lăsa nerezolvat. Ultima trimitere poate
+// dura până la ~62 s (timeout SMSO 30 s + o reîncercare la 409), deci 220 + 62 < 300.
+const BUGET_TRIMITERE_MS = 220_000;
 
 // Câte id-uri intră într-un filtru .in() (URL-ul cererii rămâne scurt).
 const LOT_IN = 100;
 
+// Câte refuzuri SMSO 402 la rând opresc rularea: unul singur poate fi un mesaj
+// prea scump pentru creditul rămas; trei la rând = contul SMSO e gol.
+const REFUZURI_402_OPRIRE = 3;
+
+// O rezervare („in_trimitere") mai veche de atât a rămas de la o rulare întreruptă.
+const REZERVARE_EXPIRATA_MS = 30 * 60 * 1000;
+
 type Db = ReturnType<typeof createServiceClient>;
-type ProfilCohorta = Pick<
+type ProfilOwner = Pick<
   Database["public"]["Tables"]["profiles"]["Row"],
-  "id" | "plan" | "sms_credit" | "subscription_status" | "trial_expires_at" | "trial_fara_sms"
+  "id" | "plan" | "sms_credit" | "subscription_status" | "trial_expires_at" | "trial_fara_sms" | "suspended_at"
 >;
 
 /** Ce primesc reminderele scadente ale unei stații oprite (în loc de trimitere). */
@@ -44,25 +57,16 @@ function inLoturi<T>(valori: T[]): T[][] {
   return loturi;
 }
 
-// Aceeași regulă ca în layout-ul dashboard-ului (effectiveStatus).
-function trialIncheiat(p: ProfilCohorta, acum: number): boolean {
-  return (
-    p.subscription_status === "trial_expired" ||
-    (p.subscription_status === "trial" &&
-      !!p.trial_expires_at &&
-      new Date(p.trial_expires_at).getTime() < acum)
-  );
-}
-
 /**
- * Stațiile care NU primesc remindere automate la rularea asta — doar ale
- * conturilor din trialul nou (profiles.trial_fara_sms, migrația 012). Prima
- * regulă potrivită câștigă:
- *  a) „Remindere SMS" oprit din setările stației (oricare ar fi planul);
- *  b) perioada de probă s-a încheiat și nu s-a ales un plan;
- *  c) perioada de probă, fără credit SMS (sendSms le-ar refuza oricum).
- * Conturile existente nu au marcajul, deci nu apar aici: pentru ele totul
- * rămâne ca până acum. Orice eroare de citire => nicio stație oprită.
+ * Stațiile care NU primesc remindere automate la rularea asta (și nici nu li se
+ * generează). Prima regulă potrivită câștigă:
+ *  a) „Remindere SMS" oprit din setările stației;
+ *  b) contul proprietarului e suspendat;
+ *  c) proprietarul nu are plan valabil: perioada de probă s-a încheiat sau
+ *     abonamentul a fost anulat (aceeași regulă ca blocarea accesului în
+ *     platformă — src/lib/acces-cont.ts);
+ *  d) trialul nou (fără SMS incluse) și fără credit SMS (sendSms le-ar refuza oricum).
+ * Orice eroare la citirea profilurilor => nicio stație oprită (comportamentul vechi).
  */
 async function gasesteStatiiOprite(
   supabase: Db,
@@ -71,29 +75,24 @@ async function gasesteStatiiOprite(
 ): Promise<Map<string, Oprire>> {
   const opriri = new Map<string, Oprire>();
   try {
-    // Fără migrația 012 coloana lipsește, select-ul eșuează => nicio stație oprită.
-    const cohorta = new Map<string, ProfilCohorta>();
-    const owneri = [...new Set(statii.map((s) => s.owner_id).filter(Boolean))];
-    for (const lot of inLoturi(owneri)) {
+    const owneri = new Map<string, ProfilOwner>();
+    const ids = [...new Set(statii.map((s) => s.owner_id).filter(Boolean))];
+    for (const lot of inLoturi(ids)) {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, plan, sms_credit, subscription_status, trial_expires_at, trial_fara_sms")
-        .in("id", lot)
-        .eq("trial_fara_sms", true);
+        .select("id, plan, sms_credit, subscription_status, trial_expires_at, trial_fara_sms, suspended_at")
+        .in("id", lot);
       if (error) {
-        console.error("[CRON] Conturile din trialul nou nu au putut fi citite:", error.message);
+        console.error("[CRON] Profilurile proprietarilor nu au putut fi citite:", error.message);
         return opriri;
       }
-      for (const p of data ?? []) cohorta.set(p.id, p);
+      for (const p of data ?? []) owneri.set(p.id, p);
     }
-
-    const statiiCohorta = statii.filter((s) => cohorta.has(s.owner_id));
-    if (statiiCohorta.length === 0) return opriri;
 
     // Comutatorul „Remindere SMS": doar rândurile explicite cu sms_activ = false
     // (fără rând = pornit). Un lot necitit => stațiile lui rămân pornite.
     const smsOprit = new Set<string>();
-    for (const lot of inLoturi(statiiCohorta.map((s) => s.id))) {
+    for (const lot of inLoturi(statii.map((s) => s.id))) {
       const { data, error } = await supabase
         .from("setari_statie")
         .select("statie_id")
@@ -106,14 +105,26 @@ async function gasesteStatiiOprite(
       for (const r of data ?? []) smsOprit.add(r.statie_id);
     }
 
-    for (const s of statiiCohorta) {
-      const p = cohorta.get(s.owner_id);
-      if (!p) continue;
+    for (const s of statii) {
       if (smsOprit.has(s.id)) {
         opriri.set(s.id, { status: "anulat", eroare: MESAJ_REMINDERE_OPRITE_SETARI });
-      } else if (areTrialFaraSms(p) && trialIncheiat(p, acum)) {
-        opriri.set(s.id, { status: "anulat", eroare: MESAJ_REMINDERE_TRIAL_EXPIRAT });
-      } else if (areTrialFaraSms(p) && (p.sms_credit ?? 0) <= 0) {
+        continue;
+      }
+      const p = owneri.get(s.owner_id);
+      if (!p) continue;
+      if (p.suspended_at) {
+        opriri.set(s.id, { status: "anulat", eroare: MESAJ_REMINDERE_CONT_SUSPENDAT });
+        continue;
+      }
+      const stare = stareEfectiva(p, acum);
+      if (!areAcces(stare)) {
+        opriri.set(s.id, {
+          status: "anulat",
+          eroare: stare === "trial_expired" ? MESAJ_REMINDERE_TRIAL_EXPIRAT : MESAJ_REMINDERE_ABONAMENT_INCHEIAT,
+        });
+        continue;
+      }
+      if (areTrialFaraSms(p) && (p.sms_credit ?? 0) <= 0) {
         // Exact textul pe care l-ar scrie sendSms.
         opriri.set(s.id, { status: "eroare", eroare: mesajFaraSms(p.subscription_status) });
       }
@@ -135,7 +146,7 @@ async function opresteRemindereScadente(
   opriri: Map<string, Oprire>,
   now: string
 ): Promise<number> {
-  // O actualizare per text (cel mult patru), pe loturi de stații.
+  // O actualizare per text, pe loturi de stații.
   const grupuri = new Map<string, { oprire: Oprire; statieIds: string[] }>();
   for (const [statieId, oprire] of opriri) {
     const cheie = `${oprire.status}|${oprire.eroare}`;
@@ -164,6 +175,29 @@ async function opresteRemindereScadente(
   return marcate;
 }
 
+/**
+ * Notificare în platformă pentru administratori (clopoțelul din antet), cel mult
+ * una la 20 de ore pentru același titlu — cronul rulează zilnic.
+ */
+async function anuntaAdministratorii(supabase: Db, titlu: string, mesaj: string) {
+  try {
+    const { data: admini } = await supabase.from("profiles").select("id").eq("is_admin", true);
+    const deLa = new Date(Date.now() - 20 * 3600 * 1000).toISOString();
+    for (const a of admini ?? []) {
+      const { count } = await supabase
+        .from("notificari")
+        .select("id", { count: "exact", head: true })
+        .eq("profile_id", a.id)
+        .eq("titlu", titlu)
+        .gte("created_at", deLa);
+      if ((count ?? 0) > 0) continue;
+      await supabase.from("notificari").insert({ profile_id: a.id, titlu, mesaj, tip: "warning" });
+    }
+  } catch (err) {
+    console.error("[CRON] Notificarea administratorilor a eșuat:", err);
+  }
+}
+
 export async function GET(request: Request) {
   // Support both Vercel native cron (Authorization: Bearer) and manual trigger (x-cron-secret)
   const bearerToken = request.headers.get("authorization")?.replace("Bearer ", "");
@@ -176,8 +210,32 @@ export async function GET(request: Request) {
   const pornitLa = Date.now();
   const supabase = createServiceClient();
 
-  // Step 1: Generate pending reminders for all stations
-  // (în afară de stațiile oprite ale conturilor din trialul nou)
+  // Plățile Stripe din ultimele 35 de zile (plasa de siguranță a webhook-ului;
+  // acoperă și plățile încasate târziu, după reîncercări): facturi SmartBill
+  // neemise / netrimise, abonamente desincronizate, credit SMS necreditat (doar
+  // pachetele din ultimele 7 zile). Înaintea reminderelor, ca un credit SMS abia
+  // recuperat să poată fi folosit azi. Cel mult 40 s; restul se reia mâine.
+  let plati: RaportReconciliere | { eroare: string } | null = null;
+  try {
+    plati = await reconciliazaPlati(supabase, { zile: 35, pana: pornitLa + 40_000, crediteazaSms: true });
+    if (plati.erori.length || plati.deVerificat.length) {
+      console.error("[CRON] Reconcilierea plăților:", JSON.stringify(plati));
+    }
+  } catch (err) {
+    console.error("[CRON] Reconcilierea plăților a eșuat:", err);
+    plati = { eroare: (err as Error).message };
+  }
+
+  // Rezervări rămase de la o rulare întreruptă (crash între rezervare și rezultat —
+  // rar: bugetul de timp lasă loc ultimei trimiteri). Nu știm dacă SMS-ul a plecat:
+  // le marcăm cu eroare, vizibile în tabul Remindere.
+  await supabase
+    .from("remindere")
+    .update({ status: "eroare", eroare: "Trimitere întreruptă — verifică în app.smso.ro dacă a plecat.", trimis_la: null })
+    .eq("status", "in_trimitere")
+    .lt("trimis_la", new Date(pornitLa - REZERVARE_EXPIRATA_MS).toISOString());
+
+  // Step 1: Generate pending reminders — doar pentru stațiile care pot trimite.
   const { data: statii } = await supabase.from("statii").select("id, owner_id");
   const opriri = await gasesteStatiiOprite(supabase, statii ?? [], pornitLa);
   let generated = 0;
@@ -201,7 +259,7 @@ export async function GET(request: Request) {
       id, tip, mesaj, statie_id,
       client:clienti(id, nume, telefon, sms_optin),
       vehicul:vehicule(nr_inmatriculare, expirare_itp),
-      programare:programari(data_programare, ora_start),
+      programare:programari(data_programare, ora_start, status),
       statie:statii(id, nume, telefon, slug, owner_id)
     `)
     .eq("status", "pending")
@@ -215,12 +273,19 @@ export async function GET(request: Request) {
   }
 
   let trimise = 0;
+  let segmente = 0;
   let erori = 0;
   let amanate = 0;
+  let neactuale = 0;
+  let smsoFaraCredit = false;
+  let refuzuri402 = 0;
+  let refuzuri402Consecutive = 0;
   const lista = remindere ?? [];
   // Conturile din trialul nou rămase fără SMS la o trimitere din rularea asta:
   // restul reminderelor lor primesc aceeași eroare, fără alte încercări.
   const faraSms = new Map<string, Oprire>();
+  // Șabloanele citite o singură dată per stație + tip.
+  const sabloane = new Map<string, string | null>();
 
   for (let i = 0; i < lista.length; i++) {
     if (Date.now() - pornitLa > BUGET_TRIMITERE_MS) {
@@ -264,16 +329,42 @@ export async function GET(request: Request) {
       continue;
     }
 
-    const { data: tmpl } = await supabase
-      .from("sms_templates")
-      .select("mesaj")
-      .or(`statie_id.eq.${r.statie_id},statie_id.is.null`)
-      .eq("tip", r.tip as TipReminder)
-      .order("statie_id", { nullsFirst: false })
-      .limit(1)
-      .single();
+    // Un reminder rămas în coadă (credit SMSO epuizat, buget de timp) nu se mai
+    // trimite dacă a trecut programarea sau s-a schimbat data ITP.
+    const motiv = motivReminderNeactual({ tip: r.tip, vehicul, programare });
+    if (motiv) {
+      await supabase.from("remindere").update({ status: "anulat", eroare: motiv }).eq("id", r.id);
+      neactuale++;
+      continue;
+    }
 
-    const templateText = tmpl?.mesaj ?? DEFAULT_TEMPLATES[r.tip as TipReminder] ?? r.mesaj ?? "";
+    // Rezervare atomică: o a doua rulare a cronului (Vercel poate livra același
+    // apel de două ori) sau o trimitere manuală simultană nu mai pot trimite
+    // același reminder. trimis_la = momentul rezervării (suprascris la rezultat).
+    const { data: rezervat } = await supabase
+      .from("remindere")
+      .update({ status: "in_trimitere", trimis_la: new Date().toISOString() })
+      .eq("id", r.id)
+      .eq("status", "pending")
+      .select("id");
+    if (!rezervat?.length) continue;
+
+    const cheieSablon = `${r.statie_id}|${r.tip}`;
+    let sablon = sabloane.get(cheieSablon);
+    if (sablon === undefined) {
+      const { data: tmpl } = await supabase
+        .from("sms_templates")
+        .select("mesaj")
+        .or(`statie_id.eq.${r.statie_id},statie_id.is.null`)
+        .eq("tip", r.tip as TipReminder)
+        .order("statie_id", { nullsFirst: false })
+        .limit(1)
+        .maybeSingle();
+      sablon = tmpl?.mesaj ?? null;
+      sabloane.set(cheieSablon, sablon);
+    }
+
+    const templateText = sablon ?? DEFAULT_TEMPLATES[r.tip as TipReminder] ?? r.mesaj ?? "";
 
     const vars = buildTemplateVars({
       clientNume: client.nume,
@@ -297,15 +388,44 @@ export async function GET(request: Request) {
     });
 
     if (result.success) {
+      refuzuri402Consecutive = 0;
       await supabase
         .from("remindere")
-        .update({ status: "trimis", trimis: true, trimis_la: new Date().toISOString(), mesaj: mesajFinal, eroare: null })
+        // Textul salvat e cel trimis efectiv (fără diacritice / emoji).
+        .update({
+          status: "trimis",
+          trimis: true,
+          trimis_la: new Date().toISOString(),
+          mesaj: normalizeazaSms(mesajFinal),
+          eroare: result.neconfirmat
+            ? "SMSO nu a confirmat la timp — socotit trimis; verifică în app.smso.ro."
+            : null,
+        })
         .eq("id", r.id);
       trimise++;
-    } else {
+      segmente += result.segmente ?? 1;
+    } else if (result.smsoFaraCredit) {
+      // Contul platformei la SMSO nu are credit (destul) pentru mesajul ăsta: nu e
+      // vina stației. Reminderul rămâne în coadă și se reîncearcă la rularea
+      // următoare (cele ieșite din fereastră se anulează). După câteva refuzuri la
+      // rând contul e gol: oprim rularea, orice altă încercare ar eșua la fel.
       await supabase
         .from("remindere")
-        .update({ status: "eroare", eroare: result.error ?? "Eroare necunoscuta" })
+        .update({ status: "pending", eroare: MESAJ_TRIMITERE_AMANATA, trimis_la: null })
+        .eq("id", r.id);
+      smsoFaraCredit = true;
+      refuzuri402++;
+      refuzuri402Consecutive++;
+      if (refuzuri402Consecutive >= REFUZURI_402_OPRIRE) {
+        amanate = lista.length - i - 1;
+        console.error(`[CRON] SMSO fără credit — oprit; ${amanate + refuzuri402} remindere rămân pending`);
+        break;
+      }
+    } else {
+      refuzuri402Consecutive = 0;
+      await supabase
+        .from("remindere")
+        .update({ status: "eroare", eroare: result.error ?? "Eroare necunoscuta", trimis_la: null })
         .eq("id", r.id);
       if (result.quotaDepasita) {
         console.warn(`[CRON] Quota depășită pentru profile ${profileId}`);
@@ -317,5 +437,26 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({ generated, trimise, erori, amanate, total: lista.length, oprite, statiiOprite: opriri.size });
+  if (smsoFaraCredit) {
+    await anuntaAdministratorii(
+      supabase,
+      "SMSO nu mai are credit — SMS-urile nu pleacă",
+      "Contul SMSO al platformei a refuzat trimiterea (402: credit insuficient). Reminderele au rămas în coadă și se reîncearcă la rularea următoare. Reîncarcă creditul din app.smso.ro."
+    );
+  }
+
+  return NextResponse.json({
+    generated,
+    trimise,
+    segmente,
+    erori,
+    amanate,
+    neactuale,
+    total: lista.length,
+    oprite,
+    statiiOprite: opriri.size,
+    smsoFaraCredit,
+    refuzuri402,
+    plati,
+  });
 }

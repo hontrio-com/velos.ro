@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { format, parseISO, differenceInDays, isPast } from "date-fns";
+import { format, parseISO, differenceInDays, differenceInCalendarDays, isPast } from "date-fns";
 import { ro } from "date-fns/locale";
 import { Car, AlertTriangle, MessageSquare, Search } from "lucide-react";
 import { motion } from "framer-motion";
@@ -93,7 +93,8 @@ export function TabItpExpirare({ vehicule, statieId, isLoading, onUpdate }: TabI
   const selectedVehicule = trimisibile.filter((v) => selected.has(v.id));
 
   const bulkPayload: BulkReminder[] = selectedVehicule.map((v) => {
-    const days = differenceInDays(parseISO(v.expirare_itp + "T12:00:00"), today);
+    // Zile calendaristice, ca pe server (trimiteReminderVehiculAction recalculează tipul).
+    const days = differenceInCalendarDays(parseISO(v.expirare_itp), today);
     const tip =
       days < 0 ? "expirat"
       : days <= 1 ? "1_zi"

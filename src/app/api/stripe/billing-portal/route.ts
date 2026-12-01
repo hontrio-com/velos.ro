@@ -37,7 +37,19 @@ export async function GET(request: NextRequest) {
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://velos.ro";
-  const returnUrl = request.nextUrl.searchParams.get("returnUrl") ?? `${appUrl}/setari/abonament`;
+  // Doar adrese de pe platformă: un link spre portal nu trebuie să poată trimite
+  // clientul pe alt site după ce iese din Stripe.
+  const ceruta = request.nextUrl.searchParams.get("returnUrl");
+  const permisa = (() => {
+    if (!ceruta) return null;
+    try {
+      const u = new URL(ceruta, appUrl);
+      return u.origin === new URL(appUrl).origin || u.origin === request.nextUrl.origin ? u.toString() : null;
+    } catch {
+      return null;
+    }
+  })();
+  const returnUrl = permisa ?? `${appUrl}/setari/abonament`;
 
   const session = await stripe.billingPortal.sessions.create({
     customer: customerId,

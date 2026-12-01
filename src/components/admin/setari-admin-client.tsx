@@ -16,9 +16,8 @@ interface Setting {
 
 const SETTING_LABELS: Record<string, { label: string; type: string; suffix?: string; min?: number; max?: number; step?: number }> = {
   sms_pret_eur:     { label: "Preț per SMS",                type: "number", suffix: "€",    min: 0.01, step: 0.001 },
-  trial_luni:       { label: "Durata trial (conturi noi)",  type: "number", suffix: "luni", min: 1,    step: 1, max: 24 },
+  trial_zile:       { label: "Durata trial (conturi noi)",  type: "number", suffix: "zile", min: 1,    step: 1, max: 365 },
   trial_sms_limita: { label: "SMS-uri trial vechi",         type: "number", suffix: "SMS",  min: 0,    step: 1 },
-  trial_zile:       { label: "Durata trial vechi",          type: "number", suffix: "zile", min: 1,    step: 1 },
 };
 
 export function SetariAdminClient({ settings }: { settings: Setting[] }) {
@@ -170,16 +169,14 @@ export function SetariAdminClient({ settings }: { settings: Setting[] }) {
 
       <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mt-4 space-y-2">
         <p className="text-xs text-amber-700">
-          <strong>Trial nou:</strong> <code>trial_luni</code> (între 1 și 24) se citește la crearea contului,
-          deci se aplică doar conturilor create după modificare. Conturile create începând cu 20.10.2026 nu
-          primesc SMS-uri incluse în trial — trimit doar din credit SMS cumpărat. Dacă schimbi durata,
-          actualizează și textele publice (pagina principală, pagina de înregistrare, prețuri, întrebări
-          frecvente, termeni, emailul de bun venit).
+          <strong>Trial:</strong> <code>trial_zile</code> (între 1 și 365) se citește la crearea contului,
+          deci se aplică doar conturilor create după modificare. Trialul nu include SMS-uri — conturile noi
+          trimit doar din credit SMS cumpărat. Dacă schimbi durata, actualizează și textele publice (pagina
+          principală, pagina de înregistrare, prețuri, întrebări frecvente, termeni, emailul de bun venit).
         </p>
         <p className="text-xs text-amber-700">
-          <strong>Trial vechi:</strong> <code>trial_zile</code> nu mai este folosită (doar istoric).{" "}
-          <code>trial_sms_limita</code> este citită la fiecare trimitere pentru conturile create înainte de
-          20.10.2026 aflate încă în trial: o modificare li se aplică imediat.
+          <strong>Trial vechi:</strong> <code>trial_sms_limita</code> se aplică doar conturilor create înainte de
+          20.10.2026 aflate încă în trial (în prezent niciunul).
         </p>
       </div>
     </div>

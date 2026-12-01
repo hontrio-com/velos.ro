@@ -261,14 +261,85 @@ export type Database = {
           },
         ]
       }
+      facturi: {
+        Row: {
+          actualizata_la: string
+          created_at: string | null
+          descriere: string | null
+          emisa_la: string | null
+          eroare: string | null
+          id: string
+          incercari: number
+          moneda: string
+          platita_la: string | null
+          profile_id: string | null
+          referinta: string
+          smartbill_numar: string | null
+          smartbill_serie: string | null
+          stare: string
+          suma: number
+          tip: string
+          trimisa_la: string | null
+        }
+        Insert: {
+          actualizata_la?: string
+          created_at?: string | null
+          descriere?: string | null
+          emisa_la?: string | null
+          eroare?: string | null
+          id?: string
+          incercari?: number
+          moneda?: string
+          platita_la?: string | null
+          profile_id?: string | null
+          referinta: string
+          smartbill_numar?: string | null
+          smartbill_serie?: string | null
+          stare?: string
+          suma: number
+          tip: string
+          trimisa_la?: string | null
+        }
+        Update: {
+          actualizata_la?: string
+          created_at?: string | null
+          descriere?: string | null
+          emisa_la?: string | null
+          eroare?: string | null
+          id?: string
+          incercari?: number
+          moneda?: string
+          platita_la?: string | null
+          profile_id?: string | null
+          referinta?: string
+          smartbill_numar?: string | null
+          smartbill_serie?: string | null
+          stare?: string
+          suma?: number
+          tip?: string
+          trimisa_la?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "facturi_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mesaje: {
         Row: {
           client_id: string | null
+          cost_smso: number | null
           created_at: string
           directie: Database["public"]["Enums"]["directie_mesaj"]
           id: string
           mesaj: string
           programare_id: string | null
+          segmente: number | null
+          smso_token: string | null
           statie_id: string
           status: Database["public"]["Enums"]["status_mesaj"]
           telefon: string
@@ -276,11 +347,14 @@ export type Database = {
         }
         Insert: {
           client_id?: string | null
+          cost_smso?: number | null
           created_at?: string
           directie?: Database["public"]["Enums"]["directie_mesaj"]
           id?: string
           mesaj: string
           programare_id?: string | null
+          segmente?: number | null
+          smso_token?: string | null
           statie_id: string
           status?: Database["public"]["Enums"]["status_mesaj"]
           telefon: string
@@ -288,11 +362,14 @@ export type Database = {
         }
         Update: {
           client_id?: string | null
+          cost_smso?: number | null
           created_at?: string
           directie?: Database["public"]["Enums"]["directie_mesaj"]
           id?: string
           mesaj?: string
           programare_id?: string | null
+          segmente?: number | null
+          smso_token?: string | null
           statie_id?: string
           status?: Database["public"]["Enums"]["status_mesaj"]
           telefon?: string

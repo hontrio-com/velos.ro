@@ -19,14 +19,14 @@ export default async function OnboardingPage() {
   const hasStation = (statii?.length ?? 0) > 0;
 
   // Conturile noi (trial fără SMS): durata reală, din trial_expires_at — corectă și
-  // dacă adminul schimbă trial_luni. Conturile vechi neonboardate văd textul de până acum.
-  const trialLuni =
+  // dacă adminul schimbă trial_zile. Conturile vechi neonboardate văd textul de până acum.
+  const trialZile =
     infoTrial.trialFaraSms && infoTrial.trialExpiresAt && infoTrial.createdAt
       ? Math.max(
           1,
           Math.round(
             (new Date(infoTrial.trialExpiresAt).getTime() - new Date(infoTrial.createdAt).getTime()) /
-              (30.44 * 24 * 60 * 60 * 1000)
+              (24 * 60 * 60 * 1000)
           )
         )
       : null;
@@ -36,7 +36,7 @@ export default async function OnboardingPage() {
       userEmail={(profile as any)?.email ?? user.email ?? ""}
       hasStation={hasStation}
       trialFaraSms={infoTrial.trialFaraSms}
-      trialLuni={trialLuni}
+      trialZile={trialZile}
     />
   );
 }

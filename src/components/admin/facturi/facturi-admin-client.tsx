@@ -7,7 +7,7 @@ import { CheckCircle2, XCircle, RefreshCw, Search, Receipt } from "lucide-react"
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { retryFacturaAction } from "@/lib/actions/admin-facturi";
+import { retryFacturaAction, retrimiteFacturaAction } from "@/lib/actions/admin-facturi";
 import type { FacturaRow } from "@/app/(admin)/admin/facturi/page";
 
 const TIP_CONFIG = {
@@ -22,13 +22,14 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
   const [filterStatus, setFilterStatus] = useState<"all" | "emise" | "erori">("all");
   const [retrying, setRetrying] = useState<string | null>(null);
   const [retryResults, setRetryResults] = useState<Record<string, { ok: boolean; msg: string }>>({});
+  const [trimiteri, setTrimiteri] = useState<Record<string, { ok: boolean; msg: string }>>({});
   const [isPending, startTransition] = useTransition();
 
   const filtered = useMemo(() => {
     return rows.filter((r) => {
       if (filterTip !== "all" && r.tip !== filterTip) return false;
-      if (filterStatus === "emise" && !!r.eroare) return false;
-      if (filterStatus === "erori" && !r.eroare) return false;
+      if (filterStatus === "emise" && !r.smartbill_numar) return false;
+      if (filterStatus === "erori" && (!!r.smartbill_numar || !r.eroare)) return false;
       if (search) {
         const q = search.toLowerCase();
         const email = r.profiles?.email?.toLowerCase() ?? "";
@@ -40,15 +41,35 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
     });
   }, [rows, filterTip, filterStatus, search]);
 
-  function handleRetry(facturaId: string) {
+  function handleRetry(facturaId: string, neconfirmata: boolean) {
+    if (
+      neconfirmata &&
+      !window.confirm(
+        "SmartBill nu a confirmat emiterea acestei facturi. Verifică în SmartBill că factura NU există, altfel vei emite o factură dublă. Continui?"
+      )
+    ) {
+      return;
+    }
     setRetrying(facturaId);
     startTransition(async () => {
-      const res = await retryFacturaAction(facturaId);
+      const res = await retryFacturaAction(facturaId, neconfirmata);
       setRetryResults((prev) => ({
         ...prev,
         [facturaId]: res.success
           ? { ok: true, msg: `Emisă: ${res.serie}-${res.numar}` }
           : { ok: false, msg: res.error ?? "Eroare" },
+      }));
+      setRetrying(null);
+    });
+  }
+
+  function handleRetrimite(facturaId: string) {
+    setRetrying(facturaId);
+    startTransition(async () => {
+      const res = await retrimiteFacturaAction(facturaId);
+      setTrimiteri((prev) => ({
+        ...prev,
+        [facturaId]: res.success ? { ok: true, msg: "Trimisă pe email" } : { ok: false, msg: res.error ?? "Eroare" },
       }));
       setRetrying(null);
     });
@@ -131,7 +152,12 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
             <tbody>
               {filtered.map((row) => {
                 const tipCfg = TIP_CONFIG[row.tip];
-                const isErr = !!row.eroare;
+                const emisa = !!row.smartbill_numar;
+                // Starea din migrația 016; înainte de ea, după eroare.
+                const inCurs = !emisa && (row.stare ? row.stare === "in_emitere" : !row.eroare);
+                const isErr = !emisa && !inCurs && !!row.eroare;
+                const neconfirmata = (row.eroare ?? "").startsWith("NECONFIRMAT");
+                const trimitere = trimiteri[row.id];
                 const retryResult = retryResults[row.id];
 
                 return (
@@ -187,6 +213,11 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
                           {retryResult.ok ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
                           {retryResult.msg}
                         </div>
+                      ) : inCurs ? (
+                        <div className="flex items-center gap-1.5 text-[#D97706]">
+                          <RefreshCw className="h-4 w-4" />
+                          <span className="text-xs font-semibold">Se emite…</span>
+                        </div>
                       ) : isErr ? (
                         <div className="flex flex-col gap-0.5">
                           <div className="flex items-center gap-1.5 text-[#DC2626]">
@@ -196,9 +227,18 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
                           <p className="text-[10px] text-[#9CA3AF] max-w-[180px] break-words">{row.eroare}</p>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1.5 text-[#059669]">
-                          <CheckCircle2 className="h-4 w-4" />
-                          <span className="text-xs font-semibold">Emisă</span>
+                        <div className="flex flex-col gap-0.5">
+                          <div className="flex items-center gap-1.5 text-[#059669]">
+                            <CheckCircle2 className="h-4 w-4" />
+                            <span className="text-xs font-semibold">Emisă</span>
+                          </div>
+                          <p className={cn("text-[10px]", row.trimisa_la ? "text-[#9CA3AF]" : "text-[#D97706]")}>
+                            {trimitere
+                              ? trimitere.msg
+                              : row.trimisa_la
+                                ? `trimisă pe email ${format(parseISO(row.trimisa_la), "dd MMM, HH:mm", { locale: ro })}`
+                                : "netrimisă pe email"}
+                          </p>
                         </div>
                       )}
                     </td>
@@ -211,11 +251,30 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
                           variant="outline"
                           className="h-7 px-2 text-xs gap-1"
                           disabled={retrying === row.id || isPending}
-                          onClick={() => handleRetry(row.id)}
+                          onClick={() => handleRetry(row.id, neconfirmata)}
                         >
                           <RefreshCw className={cn("h-3 w-3", retrying === row.id && "animate-spin")} />
-                          Reîncearcă
+                          {neconfirmata ? "Am verificat — reemite" : "Reîncearcă"}
                         </Button>
+                      )}
+                      {emisa && (
+                        <div className="flex items-center gap-1.5">
+                          <a
+                            href={`/api/facturi/${row.id}/pdf`}
+                            className="h-7 px-2 inline-flex items-center rounded-md border border-[#E5E7EB] text-xs font-medium text-[#1877F2] hover:bg-[#EFF6FF]"
+                          >
+                            PDF
+                          </a>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 px-2 text-xs"
+                            disabled={retrying === row.id || isPending}
+                            onClick={() => handleRetrimite(row.id)}
+                          >
+                            {retrying === row.id ? <RefreshCw className="h-3 w-3 animate-spin" /> : "Retrimite"}
+                          </Button>
+                        </div>
                       )}
                     </td>
                   </tr>

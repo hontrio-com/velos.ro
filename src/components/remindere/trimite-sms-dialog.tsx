@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, MessageSquare, Phone } from "lucide-react";
 import {
   Dialog,
@@ -13,10 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { countSmsChars } from "@/lib/sms-utils";
-import { trimiteReminderAction } from "@/lib/actions/remindere";
-import { cn } from "@/lib/utils";
+import { previzualizeazaReminderAction, trimiteReminderAction } from "@/lib/actions/remindere";
 import { afiseazaEroareSms } from "@/components/sms/toast-fara-sms";
+import { SmsContor } from "@/components/sms/sms-contor";
 
 interface TrimiteSmsDialogProps {
   open: boolean;
@@ -37,13 +36,33 @@ export function TrimiteSmsDialog({
   mesajInitial,
   onSuccess,
 }: TrimiteSmsDialogProps) {
-  const [mesaj, setMesaj] = useState(mesajInitial);
+  // Reminderele generate automat au în coloana mesaj doar marcajul „pending_template":
+  // textul real (șablonul randat) vine de pe server, exact cel pe care l-ar trimite cronul.
+  const [mesaj, setMesaj] = useState(mesajInitial === "pending_template" ? "" : mesajInitial);
+  const [seIncarca, setSeIncarca] = useState(true);
   const [loading, setLoading] = useState(false);
-  const { chars, smsCount, remaining } = countSmsChars(mesaj);
+
+  useEffect(() => {
+    if (!open) return;
+    let anulat = false;
+    setSeIncarca(true);
+    previzualizeazaReminderAction(reminderId)
+      .then((r) => {
+        if (!anulat && r.mesaj) setMesaj(r.mesaj);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!anulat) setSeIncarca(false);
+      });
+    return () => {
+      anulat = true;
+    };
+  }, [open, reminderId]);
 
   async function handleSend() {
     setLoading(true);
-    const result = await trimiteReminderAction(reminderId);
+    // Textul din dialog (editat sau nu) e cel trimis — nu șablonul inițial.
+    const result = await trimiteReminderAction(reminderId, mesaj);
     setLoading(false);
 
     if (result.success) {
@@ -83,22 +102,13 @@ export function TrimiteSmsDialog({
             <Textarea
               value={mesaj}
               onChange={(e) => setMesaj(e.target.value)}
+              disabled={seIncarca}
               rows={4}
               className="text-sm resize-none"
-              placeholder="Mesajul SMS..."
+              placeholder={seIncarca ? "Se încarcă mesajul…" : "Mesajul SMS..."}
               maxLength={600}
             />
-            <div className="flex justify-between text-[10px] text-[#9CA3AF]">
-              <span>{chars} caractere</span>
-              <span
-                className={cn(
-                  "font-medium",
-                  smsCount > 1 ? "text-amber-600" : "text-[#9CA3AF]"
-                )}
-              >
-                {smsCount} SMS · {remaining} rămas
-              </span>
-            </div>
+            <SmsContor text={mesaj} />
           </div>
         </div>
 
@@ -114,7 +124,7 @@ export function TrimiteSmsDialog({
           <Button
             size="sm"
             onClick={handleSend}
-            disabled={loading || !mesaj.trim()}
+            disabled={loading || seIncarca || !mesaj.trim()}
             className="gap-1.5"
           >
             {loading ? (

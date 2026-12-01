@@ -25,7 +25,10 @@ export default async function ReminderePage() {
         title="Remindere"
         description="Notificari automate pentru expirarea ITP catre clientii tai"
       />
-      <RemindereClient statieId={statie.id} />
+      <RemindereClient
+        statieId={statie.id}
+        statie={{ nume: statie.nume, telefon: statie.telefon ?? null, slug: statie.slug ?? null }}
+      />
     </PageTransition>
   );
 }

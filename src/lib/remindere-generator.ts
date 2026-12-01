@@ -21,29 +21,35 @@ export const STATUS_CONFIG: Record<
   { label: string; colorClass: string; bgClass: string }
 > = {
   pending: { label: "În așteptare", colorClass: "text-[#9CA3AF]",  bgClass: "bg-[#F7F8FA]" },
+  in_trimitere: { label: "Se trimite…", colorClass: "text-[#1877F2]", bgClass: "bg-[#EFF6FF]" },
   trimis:  { label: "Trimis",       colorClass: "text-[#1877F2]",  bgClass: "bg-[#EFF6FF]" },
   livrat:  { label: "Livrat ✓",     colorClass: "text-[#15803D]",  bgClass: "bg-[#DCFCE7]" },
   eroare:  { label: "Eroare",       colorClass: "text-red-600",    bgClass: "bg-red-50"     },
   anulat:  { label: "Anulat",       colorClass: "text-[#9CA3AF]",  bgClass: "bg-[#F7F8FA]" },
 };
 
+// Șabloanele implicite (când stația nu are unul propriu și nici nu există unul
+// global în sms_templates). Fără diacritice și scurte: cu cele mai lungi valori
+// realiste (prenume de 12 litere, link și telefon reale) încap într-un singur SMS
+// (160 de caractere) — vezi analizeazaSablon în src/lib/sms-utils.ts. Doar data
+// expirării (nu „mâine" / „în N zile"): reminderul poate pleca și cu o zi mai târziu.
 export const DEFAULT_TEMPLATES: Record<TipReminder, string> = {
   "30_zile":
-    "Buna ziua, {{nume}}! ITP-ul vehiculului {{nr_inmatriculare}} expira pe {{data_expirare}}. Programati-va online: {{link_programare}} sau sunati la {{telefon_statie}}",
+    "Buna ziua, {{nume}}! ITP-ul vehiculului {{nr_inmatriculare}} expira pe {{data_expirare}}. Programare online: {{link_programare}} sau tel. {{telefon_statie}}",
   "15_zile":
-    "Buna ziua, {{nume}}! ITP-ul vehiculului {{nr_inmatriculare}} expira pe {{data_expirare}} ({{zile_ramase}} zile). Programati-va: {{link_programare}} | {{telefon_statie}}",
+    "Buna ziua, {{nume}}! ITP-ul {{nr_inmatriculare}} expira pe {{data_expirare}}. Programare: {{link_programare}} sau {{telefon_statie}}",
   "7_zile":
-    "URGENT: ITP-ul vehiculului {{nr_inmatriculare}} expira pe {{data_expirare}} ({{zile_ramase}} zile). Programati-va acum: {{link_programare}}",
+    "Buna ziua, {{nume}}! ITP-ul {{nr_inmatriculare}} expira pe {{data_expirare}}. Programare: {{link_programare}} sau {{telefon_statie}}",
   "3_zile":
-    "Buna ziua, {{nume}}! ITP-ul vehiculului {{nr_inmatriculare}} expira pe {{data_expirare}} ({{zile_ramase}} zile). Programati-va: {{link_programare}} sau {{telefon_statie}}",
+    "Buna ziua, {{nume}}! ITP-ul {{nr_inmatriculare}} expira pe {{data_expirare}}. Programare: {{link_programare}} sau {{telefon_statie}}",
   "1_zi":
-    "URGENT: ITP-ul vehiculului {{nr_inmatriculare}} expira MAINE! Programati-va acum: {{link_programare}} sau {{telefon_statie}}",
+    "Buna ziua, {{nume}}! ITP-ul {{nr_inmatriculare}} expira pe {{data_expirare}}. Programare urgenta: {{link_programare}} sau {{telefon_statie}}",
   "expirat":
-    "ITP-ul vehiculului {{nr_inmatriculare}} a EXPIRAT! Programati-va urgent: {{link_programare}} sau {{telefon_statie}}",
+    "Buna ziua, {{nume}}! ITP-ul {{nr_inmatriculare}} a expirat pe {{data_expirare}}. Programare: {{link_programare}} sau {{telefon_statie}}",
   "confirmare_programare":
-    "Programare confirmata la {{statie}} pentru {{nr_inmatriculare}} pe {{data}} la ora {{ora}}. Anulare: {{telefon_statie}}",
+    "Programare confirmata la {{statie}}: {{nr_inmatriculare}}, {{data}}, ora {{ora}}. Pentru modificari: {{telefon_statie}}",
   "ziua_programarii":
-    "Reminder: aveti programare ITP astazi la ora {{ora}} la {{statie}} pentru {{nr_inmatriculare}}. Va asteptam!",
+    "Reminder: azi la ora {{ora}} aveti programare ITP la {{statie}} pentru {{nr_inmatriculare}}. Tel: {{telefon_statie}}",
 };
 
 export const PREVIEW_VARS: Record<string, string> = {
@@ -55,7 +61,7 @@ export const PREVIEW_VARS: Record<string, string> = {
   ora: "10:00",
   statie: "Auto Test Cluj",
   telefon_statie: "0712 345 678",
-  link_programare: "https://velos.ro/booking/auto-test-cluj",
+  link_programare: "velos.ro/auto-test-cluj",
 };
 
 export const ALL_VARS = [

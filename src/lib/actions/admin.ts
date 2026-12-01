@@ -42,17 +42,43 @@ async function logAudit(
 
 // ── Utilizatori ─────────────────────────────────────────────────
 
-export async function updateUserPlan(profileId: string, plan: string) {
+export async function updateUserPlan(profileId: string, plan: string): Promise<{ error?: string }> {
   const admin = await requireAdmin();
   const supabase = createServiceClient();
-  const { data: old } = await supabase.from("profiles").select("plan, email").eq("id", profileId).single();
+  const { data: old } = await supabase
+    .from("profiles")
+    .select("plan, email, subscription_status, stripe_subscription_id")
+    .eq("id", profileId)
+    .single();
+  // Statusul urmează planul (accesul se decide după amândouă, src/lib/acces-cont.ts):
+  // un plan plătit dat manual unui cont fără abonament activ îl deblochează, iar
+  // „trial" readuce contul la perioada de probă (care expiră la trial_expires_at).
+  // Un abonament Stripe activ / cu plata în curs își păstrează statusul: clientul
+  // plătește în continuare, deci nu-l blocăm din panoul de admin.
+  const statusVechi = old?.subscription_status ?? "trial";
+  const abonamentStripeInCurs =
+    !!old?.stripe_subscription_id && (statusVechi === "active" || statusVechi === "past_due");
+  if (abonamentStripeInCurs && plan === "trial") {
+    // Pe „trial" contul s-ar bloca (trialul lui a expirat), deși Stripe îl taxează în continuare.
+    return { error: "Contul are un abonament Stripe activ: anulează-l din Stripe, nu din panou." };
+  }
+  const statusNou = abonamentStripeInCurs
+    ? statusVechi
+    : plan === "trial"
+      ? "trial"
+      : ["trial", "trial_expired", "canceled"].includes(statusVechi)
+        ? "active"
+        : statusVechi;
   const { error } = await supabase.from("profiles")
-    .update({ plan: plan as "trial" | "basic" | "pro" | "enterprise" }).eq("id", profileId);
+    .update({ plan: plan as "trial" | "basic" | "pro" | "enterprise", subscription_status: statusNou })
+    .eq("id", profileId);
   if (error) throw new Error(error.message);
   await logAudit(admin, "change_plan", "user", profileId, old?.email ?? profileId, {
     old_plan: old?.plan, new_plan: plan,
+    ...(statusNou !== statusVechi ? { old_status: statusVechi, new_status: statusNou } : {}),
   });
   revalidatePath("/admin/utilizatori");
+  return {};
 }
 
 export async function addSmsCredit(profileId: string, amount: number) {
@@ -185,15 +211,15 @@ export async function updateAdminSetting(
   const admin = await requireAdmin();
 
   let deSalvat = valoare;
-  if (cheie === "trial_luni") {
-    // Aceeași regulă ca set_trial_expires_at (migrația 012): ^[0-9]{1,2}$ și 1..24,
-    // altfel triggerul pune 6 luni fără nicio eroare. Fără parseInt/Number pe textul
-    // brut: „3.5", „1e1", „024" ar trece aici, dar triggerul le-ar ignora.
+  if (cheie === "trial_zile") {
+    // Aceeași regulă ca set_trial_expires_at (migrația 015): ^[0-9]{1,3}$ și 1..365,
+    // altfel triggerul pune 30 de zile fără nicio eroare. Fără parseInt/Number pe
+    // textul brut: „3.5", „1e1" ar trece aici, dar triggerul le-ar ignora.
     const text = String(valoare).trim();
-    if (!/^\d{1,2}$/.test(text) || Number(text) < 1 || Number(text) > 24) {
-      return { error: "Durata trialului: un număr întreg între 1 și 24 de luni." };
+    if (!/^\d{1,3}$/.test(text) || Number(text) < 1 || Number(text) > 365) {
+      return { error: "Durata trialului: un număr întreg de zile, între 1 și 365." };
     }
-    deSalvat = String(Number(text)); // „06" → „6"
+    deSalvat = String(Number(text)); // „030" → „30"
   }
 
   const supabase = createServiceClient();

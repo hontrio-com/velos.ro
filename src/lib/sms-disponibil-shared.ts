@@ -1,6 +1,6 @@
 // Tipuri, texte și formatări pentru SMS-urile disponibile și trialul nou
-// (6 luni, fără SMS incluse — migrația 012). Fără importuri de server: se
-// folosește și în componente client, și în src/lib/sms.ts.
+// (fără SMS incluse — migrația 012; 30 de zile din migrația 015). Fără importuri
+// de server: se folosește și în componente client, și în src/lib/sms.ts.
 
 /**
  * SMS-urile pe care le poate trimite ACUM contul care plătește SMS-urile unei
@@ -43,9 +43,22 @@ export const MESAJ_FARA_SMS_PLAN =
 /** Cron (doar conturile din trialul nou): stația are „Remindere SMS" oprit din setări. */
 export const MESAJ_REMINDERE_OPRITE_SETARI = "Remindere SMS oprite din setările stației.";
 
-/** Cron (doar conturile din trialul nou): perioada de probă s-a încheiat, fără plan ales. */
+/** Cron: perioada de probă s-a încheiat, fără plan ales. */
 export const MESAJ_REMINDERE_TRIAL_EXPIRAT =
   "Perioada de probă s-a încheiat — reminderele automate sunt oprite până alegi un plan.";
+
+/** Cron: abonamentul a fost anulat / nu a mai fost plătit. */
+export const MESAJ_REMINDERE_ABONAMENT_INCHEIAT =
+  "Abonamentul s-a încheiat — reminderele automate sunt oprite până alegi un plan.";
+
+/** Cron: contul proprietarului este suspendat. */
+export const MESAJ_REMINDERE_CONT_SUSPENDAT = "Cont suspendat — reminderele automate sunt oprite.";
+
+/**
+ * Cron: furnizorul SMS a refuzat temporar trimiterea (contul platformei la SMSO
+ * nu mai are credit). Nu e vina stației: reminderul rămâne în coadă.
+ */
+export const MESAJ_TRIMITERE_AMANATA = "Trimiterea a fost amânată — se reîncearcă automat.";
 
 // Numeralele românești cer „de" de la 20 în sus (20 de zile, 182 de zile),
 // dar nu și pentru 101–119 (101 zile).

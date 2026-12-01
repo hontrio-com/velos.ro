@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ExternalLink, AlertTriangle, CheckCircle2, XCircle, Clock, CreditCard, RefreshCw, ShoppingCart } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -101,7 +101,34 @@ interface AbonamentClientProps {
   smsAchizitieNeconfirmata?: "in_asteptare" | "neconfirmata" | null;
   /** Cont din trialul nou, fără SMS incluse (migrația 012). Conturile vechi: false → pagina neschimbată. */
   trialFaraSms?: boolean;
+  /**
+   * Revenire de la plata abonamentului fără activare confirmată: „in_asteptare" =
+   * plata nu e încă confirmată de bancă; „neconfirmat" = plata nu a putut fi verificată.
+   */
+  abonamentNeconfirmat?: "in_asteptare" | "neconfirmat" | null;
+  /** Facturile contului, cele mai noi întâi. */
+  facturi?: FacturaClient[];
 }
+
+/** O factură, așa cum o vede clientul în Setări → Abonament. */
+export interface FacturaClient {
+  id: string;
+  tip: string;
+  descriere: string | null;
+  suma: number;
+  moneda: string;
+  /** Emisă în SmartBill (are număr și PDF). */
+  emisa: boolean;
+  /** „FC-647" */
+  numar: string | null;
+  data: string | null;
+}
+
+const TIP_FACTURA: Record<string, string> = {
+  subscription_new: "Abonament",
+  subscription_renewal: "Reînnoire abonament",
+  sms_purchase: "Credit SMS",
+};
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
@@ -119,6 +146,8 @@ export function AbonamentClient({
   smsSuccessCantitate,
   smsAchizitieNeconfirmata = null,
   trialFaraSms = false,
+  abonamentNeconfirmat = null,
+  facturi = [],
 }: AbonamentClientProps) {
   const router = useRouter();
   const [yearly, setYearly] = useState(billingCycle === "yearly");
@@ -148,7 +177,13 @@ export function AbonamentClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ plan: planId, cycle: yearly ? "yearly" : "monthly" }),
       });
-      const { url, error } = await res.json();
+      const { url, error, portal } = await res.json();
+      // Contul are deja un abonament Stripe: planul se schimbă din portalul de
+      // facturare (un al doilea abonament ar însemna plată dublă).
+      if (portal) {
+        handleBillingPortal();
+        return;
+      }
       if (error) throw new Error(error);
       if (url) window.location.href = url;
     } catch (err) {
@@ -159,8 +194,20 @@ export function AbonamentClient({
   }
 
   function handleBillingPortal() {
-    router.push("/api/stripe/billing-portal?returnUrl=" + encodeURIComponent(window.location.href));
+    // Adresa curată de întoarcere (fără session_id / parametrii de după plată).
+    router.push(
+      "/api/stripe/billing-portal?returnUrl=" + encodeURIComponent(`${window.location.origin}/setari/abonament`)
+    );
   }
+
+  // După întoarcerea din Stripe, parametrii (session_id, success...) se scot din
+  // adresă fără reîncărcare: un refresh, butonul Înapoi sau un bookmark nu mai
+  // reprocesează plata. Mesajele afișate rămân pe ecran.
+  useEffect(() => {
+    if (window.location.search) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    }
+  }, []);
 
   const currentPlanName = PLANS.find((p) => p.id === currentPlan)?.name ?? currentPlan;
 
@@ -199,6 +246,23 @@ export function AbonamentClient({
           <AlertTriangle className="h-5 w-5 text-[#D97706] shrink-0" />
           <p className="text-sm text-[#92400E]">
             Nu am putut confirma încă plata. Dacă ai plătit, creditul SMS apare automat în cont în câteva minute.
+          </p>
+        </div>
+      )}
+      {abonamentNeconfirmat === "in_asteptare" && (
+        <div className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-4 py-3 flex items-center gap-3">
+          <Clock className="h-5 w-5 text-[#D97706] shrink-0" />
+          <p className="text-sm text-[#92400E]">
+            Plata este în curs de confirmare. Abonamentul se activează automat imediat ce banca o confirmă.
+          </p>
+        </div>
+      )}
+      {abonamentNeconfirmat === "neconfirmat" && (
+        <div className="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-4 py-3 flex items-center gap-3">
+          <AlertTriangle className="h-5 w-5 text-[#D97706] shrink-0" />
+          <p className="text-sm text-[#92400E]">
+            Nu am putut confirma încă plata. Dacă ai plătit, abonamentul se activează automat în câteva
+            minute — reîncarcă pagina sau scrie-ne la support@velos.ro.
           </p>
         </div>
       )}
@@ -260,12 +324,18 @@ export function AbonamentClient({
               Ultima plata a esuat. Actualizeaza metoda de plata pentru a evita suspendarea.
             </p>
           )}
-          {subscriptionStatus === "canceled" && subscriptionEndsAt && (
-            <p className="text-xs text-[#6B7280] mt-0.5">
-              Accesul expira pe{" "}
-              <strong className="text-[#374151]">
-                {format(parseISO(subscriptionEndsAt), "d MMMM yyyy", { locale: ro })}
-              </strong>
+          {subscriptionStatus === "canceled" && (
+            <p className="text-xs text-[#DC2626] mt-0.5">
+              Abonamentul s-a încheiat
+              {subscriptionEndsAt && (
+                <>
+                  {" "}pe{" "}
+                  <strong className="text-[#374151]">
+                    {format(parseISO(subscriptionEndsAt), "d MMMM yyyy", { locale: ro })}
+                  </strong>
+                </>
+              )}
+              . Alege un plan pentru a continua să folosești platforma — datele tale sunt păstrate.
             </p>
           )}
           {subscriptionStatus === "trial_expired" && (
@@ -391,9 +461,8 @@ export function AbonamentClient({
       </div>
 
       <p className="text-sm text-[#9CA3AF]">
-        {trialNou
-          ? "Prețurile abonamentelor sunt în lei, TVA inclus. Creditul SMS se plătește în euro. Poți anula oricând."
-          : "Toate preturile sunt in lei, TVA inclus. Poti anula oricand."}
+        Prețurile abonamentelor sunt în lei și sunt finale: furnizorul nu este plătitor de TVA.
+        Creditul SMS se plătește în euro. Factura se emite automat la fiecare plată. Poți anula oricând.
       </p>
 
       {/* SMS Credit */}
@@ -422,6 +491,49 @@ export function AbonamentClient({
         >
           {trialNou ? "Cumpără SMS-uri" : "Cumpara SMS-uri"}
         </Button>
+      </div>
+
+      {/* Facturi */}
+      <div id="facturi" className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden scroll-mt-20">
+        <div className="px-5 py-4 border-b border-[#F3F4F6]">
+          <h3 className="text-sm font-semibold text-[#111318]">Facturi</h3>
+          <p className="text-xs text-[#6B7280] mt-0.5">
+            Factura se emite automat la fiecare plată și se trimite pe email ({email}).
+          </p>
+        </div>
+        {facturi.length === 0 ? (
+          <p className="px-5 py-6 text-sm text-[#9CA3AF]">Nu ai încă nicio factură.</p>
+        ) : (
+          <ul className="divide-y divide-[#F3F4F6]">
+            {facturi.map((f) => (
+              <li key={f.id} className="px-5 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-[#111318] truncate">
+                    {f.descriere ?? TIP_FACTURA[f.tip] ?? "Servicii Velos CRM"}
+                  </p>
+                  <p className="text-xs text-[#6B7280]">
+                    {f.data ? format(parseISO(f.data), "d MMMM yyyy", { locale: ro }) : "—"}
+                    {f.numar ? ` · Factura ${f.numar}` : ""}
+                  </p>
+                </div>
+                <p className="text-sm font-semibold text-[#111318] whitespace-nowrap">
+                  {f.suma.toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{" "}
+                  {f.moneda}
+                </p>
+                {f.emisa ? (
+                  <a
+                    href={`/api/facturi/${f.id}/pdf`}
+                    className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1877F2] border border-[#BFDBFE] hover:bg-[#EFF6FF] rounded-lg px-3 py-1.5 whitespace-nowrap transition-colors"
+                  >
+                    Descarcă PDF
+                  </a>
+                ) : (
+                  <span className="text-xs text-[#9CA3AF] whitespace-nowrap">Se emite…</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* FAQ */}

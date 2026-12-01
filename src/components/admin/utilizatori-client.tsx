@@ -65,8 +65,9 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
   function handlePlanChange(userId: string, plan: string) {
     startTransition(async () => {
       try {
-        await updateUserPlan(userId, plan);
-        showMsg(userId, `Plan schimbat: ${plan}`, true);
+        const r = await updateUserPlan(userId, plan);
+        if (r?.error) showMsg(userId, r.error, false);
+        else showMsg(userId, `Plan schimbat: ${plan}`, true);
       } catch {
         showMsg(userId, "Eroare la schimbare plan", false);
       }

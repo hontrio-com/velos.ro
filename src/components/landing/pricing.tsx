@@ -13,8 +13,8 @@ const PLANS = [
   {
     name: "Trial",
     price: { monthly: 0, yearly: 0 },
-    description: "Testezi toate funcțiile 6 luni, fără risc.",
-    duration: "6 luni gratuit",
+    description: "Testezi toate funcțiile 30 de zile, fără risc.",
+    duration: "30 de zile gratuit",
     features: [
       "SMS-uri la cerere: 0,05 €/SMS",
       "1 statie ITP",
@@ -99,7 +99,7 @@ export default function LandingPricing() {
             <span className="text-[#6B7280]">Fara surprize.</span>
           </h2>
           <p className="text-lg text-[#6B7280] leading-relaxed">
-            Începi cu 6 luni gratuite, fără card bancar. În perioada de probă
+            Începi cu 30 de zile gratuite, fără card bancar. În perioada de probă
             SMS-urile se cumpără la cerere; planurile plătite includ SMS-uri lunare.
           </p>
         </div>
