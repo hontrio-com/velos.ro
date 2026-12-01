@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
     currency: "eur",
     customer: customerId,
     customer_update: { name: "auto", address: "auto" },
-    billing_address_collection: "auto",
+    billing_address_collection: "required",
     tax_id_collection: { enabled: true },
     locale: "ro",
     line_items: [

@@ -4,6 +4,7 @@ import * as React from "react";
 import { stripe, PLAN_CONFIG } from "@/lib/stripe";
 import type { createServiceClient } from "@/lib/supabase/service";
 import { emiteFactura, descarcaPdfFactura, type SmartBillClientInfo } from "@/lib/smartbill";
+import { problemaDateFacturare } from "@/lib/validare-facturare";
 import { sendEmail } from "@/lib/resend";
 import { FacturaEmail } from "@/emails/factura";
 
@@ -296,6 +297,16 @@ export async function factureazaPlata(
 
   // ── 2. Emiterea în SmartBill ─────────────────────────────────────────────
   const client = await dateFacturare(db, p.profileId, p.stripeCustomerId);
+  // Cod fiscal greșit sau fără adresă: NU se emite. Rămâne „eroare" (sigur: nimic
+  // n-a plecat spre SmartBill), deci o reluare o emite după corectarea datelor.
+  const problema = problemaDateFacturare(client);
+  if (problema) {
+    await db
+      .from("facturi")
+      .update({ stare: "eroare", eroare: problema, actualizata_la: new Date().toISOString() })
+      .eq("id", facturaId);
+    return { stare: "eroare", facturaId, eroare: problema };
+  }
   const dataPlatii = dataRo(p.platitaLa);
   const rezultat = await emiteFactura({
     client,

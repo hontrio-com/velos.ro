@@ -39,20 +39,22 @@ export function TrimiteSmsDialog({
   // Reminderele generate automat au în coloana mesaj doar marcajul „pending_template":
   // textul real (șablonul randat) vine de pe server, exact cel pe care l-ar trimite cronul.
   const [mesaj, setMesaj] = useState(mesajInitial === "pending_template" ? "" : mesajInitial);
-  const [seIncarca, setSeIncarca] = useState(true);
+  // Reminderul pentru care textul de pe server a sosit deja; „se încarcă" e derivat
+  // din el (fără setState sincron în efect).
+  const [incarcatPentru, setIncarcatPentru] = useState<string | null>(null);
+  const seIncarca = open && incarcatPentru !== reminderId;
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     let anulat = false;
-    setSeIncarca(true);
     previzualizeazaReminderAction(reminderId)
       .then((r) => {
         if (!anulat && r.mesaj) setMesaj(r.mesaj);
       })
       .catch(() => {})
       .finally(() => {
-        if (!anulat) setSeIncarca(false);
+        if (!anulat) setIncarcatPentru(reminderId);
       });
     return () => {
       anulat = true;

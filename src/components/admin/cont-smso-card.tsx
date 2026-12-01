@@ -58,7 +58,7 @@ async function trimiseLunaAceasta(supabase: ReturnType<typeof createServiceClien
 
 export async function ContSmsoCard() {
   const supabase = createServiceClient();
-  const acum = Date.now();
+  const acum = new Date().getTime();
   const luna = new Date().toISOString().substring(0, 7) + "-01";
   const deLa7Zile = new Date(acum - 7 * ZI_MS).toISOString();
 

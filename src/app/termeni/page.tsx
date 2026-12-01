@@ -453,7 +453,7 @@ export default function TermeniPage() {
             <p>
               10.1. <strong>Reziliere de către Utilizator.</strong> Utilizatorul
               poate rezilia abonamentul oricând, direct din panoul de control al
-              contului (secțiunea „Setări → Abonament") sau prin e-mail la{" "}
+              contului (secțiunea „Setări → Abonament”) sau prin e-mail la{" "}
               <strong>contact@velos.ro</strong>. Rezilierea produce efecte la
               finalul perioadei de facturare curente, Utilizatorul păstrând
               accesul la funcționalitățile plătite până la acea dată.
@@ -900,7 +900,7 @@ export default function TermeniPage() {
           {/* 18. Limitarea răspunderii */}
           <Section id="raspundere" title="18. Limitarea răspunderii">
             <p>
-              18.1. Platforma Velos este furnizată „ca atare" (as-is). Furnizorul
+              18.1. Platforma Velos este furnizată „ca atare” (as-is). Furnizorul
               nu oferă garanții cu privire la adecvarea platformei pentru un
               scop specific, absența erorilor sau compatibilitatea cu orice
               sistem terț.

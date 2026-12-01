@@ -175,7 +175,7 @@ export async function startPaidOnboardingAction(
       success_url: `${appUrl}/onboarding/success?plan=${plan}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${appUrl}/onboarding`,
       allow_promotion_codes: true,
-      billing_address_collection: "auto",
+      billing_address_collection: "required",
       customer_update: { name: "auto", address: "auto" },
       tax_id_collection: { enabled: true },
       locale: "ro",

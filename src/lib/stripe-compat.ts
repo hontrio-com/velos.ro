@@ -38,12 +38,10 @@ export function getInvoiceSubscriptionId(invoice: any): string | null {
 }
 
 /** Metadatele abonamentului (profile_id, plan, cycle) copiate pe factură. */
-export function getInvoiceSubscriptionMetadata(invoice: any): Record<string, string> | null {
-  return (
-    invoice?.parent?.subscription_details?.metadata ??
-    invoice?.subscription_details?.metadata ??
-    null
-  );
+export function getInvoiceSubscriptionMetadata(invoice: unknown): Record<string, string> | null {
+  type Detalii = { metadata?: Record<string, string> | null } | null;
+  const inv = invoice as { parent?: { subscription_details?: Detalii } | null; subscription_details?: Detalii } | null;
+  return inv?.parent?.subscription_details?.metadata ?? inv?.subscription_details?.metadata ?? null;
 }
 
 export function getInvoicePriceId(invoice: any): string | undefined {

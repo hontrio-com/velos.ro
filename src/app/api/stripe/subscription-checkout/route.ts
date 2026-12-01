@@ -51,7 +51,8 @@ export async function POST(request: NextRequest) {
 
   // Un abonament Stripe încă viu: planul se schimbă din portalul de facturare.
   // Un Checkout nou ar crea al doilea abonament, iar clientul ar plăti de două ori.
-  const abonamentExistent = (profile as any)?.stripe_subscription_id as string | null;
+  const abonamentExistent =
+    (profile as { stripe_subscription_id?: string | null } | null)?.stripe_subscription_id ?? null;
   if (abonamentExistent) {
     try {
       const sub = await stripe.subscriptions.retrieve(abonamentExistent);
@@ -110,7 +111,7 @@ export async function POST(request: NextRequest) {
     success_url: `${appUrl}/setari/abonament?success=1&plan=${plan}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl}/setari/abonament?canceled=1`,
     allow_promotion_codes: true,
-    billing_address_collection: "auto",
+    billing_address_collection: "required",
     customer_update: { name: "auto", address: "auto" },
     tax_id_collection: { enabled: true },
     locale: "ro",
