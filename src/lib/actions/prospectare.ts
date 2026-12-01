@@ -109,6 +109,21 @@ export async function sendProspectareBulkSms(
 
   if (!statii?.length) return { trimise: 0, erori: 0, results: [] };
 
+  // Stațiile cărora le-a plecat deja un SMS în ultimele 30 de zile se sar: o trimitere
+  // întreruptă și reluată cu aceeași selecție nu le mai scrie a doua oară.
+  const deLa = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+  const contactateRecent = new Set<string>();
+  for (let i = 0; i < statieIds.length; i += 100) {
+    const { data: recente } = await supabase
+      .from("prospectare_sms_log")
+      .select("statie_rar_id")
+      .in("statie_rar_id", statieIds.slice(i, i + 100))
+      .eq("status", "trimis")
+      .gte("trimis_la", deLa);
+    for (const r of recente ?? []) contactateRecent.add(r.statie_rar_id);
+  }
+  const pornitLa = Date.now();
+
   const sender = process.env.SMSO_SENDER_NAME;
   const results: SmsSendResult[] = [];
   // Fără diacritice / emoji: un singur caracter Unicode triplează costul fiecărui SMS.
@@ -117,6 +132,15 @@ export async function sendProspectareBulkSms(
 
   // Send one by one (sequential to respect rate limits)
   for (const statie of statii) {
+    // Bugetul de timp al funcției: restul rămâne netrimis (se reia cu aceeași selecție).
+    if (Date.now() - pornitLa > 240_000) {
+      results.push({ statieRarId: statie.id, telefon: statie.telefon ?? "", success: false, error: "Netrimis (timpul s-a terminat) — reia trimiterea" });
+      continue;
+    }
+    if (contactateRecent.has(statie.id)) {
+      results.push({ statieRarId: statie.id, telefon: statie.telefon ?? "", success: false, error: "Contactată în ultimele 30 de zile" });
+      continue;
+    }
     if (!statie.telefon) {
       results.push({ statieRarId: statie.id, telefon: "", success: false, error: "Fără telefon" });
       continue;
@@ -132,14 +156,23 @@ export async function sendProspectareBulkSms(
       const payload: Record<string, string | number> = { to: telefon, body: text, remove_special_chars: 1 };
       if (sender) payload.sender = sender;
 
-      const res = await fetch("https://app.smso.ro/api/v1/send", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Authorization": apiKey,
-        },
-        body: JSON.stringify(payload),
-      });
+      // Cu timeout (o cerere blocată ținea acțiunea până la limita funcției) și o
+      // reîncercare la 409 (limita de mesaje pe minut a SMSO), ca la trimiterea obișnuită.
+      const trimite = () =>
+        fetch("https://app.smso.ro/api/v1/send", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Authorization": apiKey,
+          },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(20_000),
+        });
+      let res = await trimite();
+      if (res.status === 409) {
+        await new Promise((r) => setTimeout(r, 1500));
+        res = await trimite();
+      }
 
       if (!res.ok) {
         const err = await res.text();
