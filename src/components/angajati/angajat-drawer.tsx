@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   X,
   Loader2,
@@ -97,28 +97,32 @@ export function AngajatDrawer({
   const [retrimitere, setRetrimitere] = useState(false);
 
   // ── Sync form when angajat changes ─────────────────────────────────────────
-  useEffect(() => {
-    if (!open) return;
+  // La deschidere sau la alt angajat (open / angajat schimbate, ca dependențele
+  // vechiului efect): formularul se reîncarcă la randare, nu dintr-un efect.
+  const [sincronizatPentru, setSincronizatPentru] = useState<{ open: boolean; angajat: Angajat | null } | null>(null);
+  if (sincronizatPentru === null || sincronizatPentru.open !== open || sincronizatPentru.angajat !== angajat) {
+    setSincronizatPentru({ open, angajat });
+    if (open) {
+      if (angajat) {
+        setForm({
+          nume: angajat.nume,
+          functie: angajat.functie ?? "",
+          telefon: angajat.telefon ?? "",
+          email: angajat.email ?? "",
+          activ: angajat.activ,
+        });
+        setPermisiuni(
+          (angajat.permisiuni as Permisiuni | null) ?? DEFAULT_PERMISIUNI
+        );
+      } else {
+        setForm(EMPTY_FORM);
+        setPermisiuni(DEFAULT_PERMISIUNI);
+      }
 
-    if (angajat) {
-      setForm({
-        nume: angajat.nume,
-        functie: angajat.functie ?? "",
-        telefon: angajat.telefon ?? "",
-        email: angajat.email ?? "",
-        activ: angajat.activ,
-      });
-      setPermisiuni(
-        (angajat.permisiuni as Permisiuni | null) ?? DEFAULT_PERMISIUNI
-      );
-    } else {
-      setForm(EMPTY_FORM);
-      setPermisiuni(DEFAULT_PERMISIUNI);
+      setVreauCont(false);
+      setContEmail("");
     }
-
-    setVreauCont(false);
-    setContEmail("");
-  }, [open, angajat]);
+  }
 
   // ── Helpers ────────────────────────────────────────────────────────────────
   function setField<K extends keyof FormState>(k: K, v: FormState[K]) {

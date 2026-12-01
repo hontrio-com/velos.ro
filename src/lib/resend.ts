@@ -11,7 +11,7 @@ function getResendInstance(): Resend {
 
 export const resend = new Proxy({} as Resend, {
   get(_, prop: string | symbol) {
-    return (getResendInstance() as any)[prop as string];
+    return Reflect.get(getResendInstance(), prop);
   },
 });
 

@@ -18,20 +18,36 @@ export function toIso(unixSeconds: unknown): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
-export function getPeriodStart(sub: any): string | null {
-  return toIso(sub?.items?.data?.[0]?.current_period_start ?? sub?.current_period_start);
+/** Perioada: pe SubscriptionItem (API nou) sau direct pe Subscription (API vechi). */
+type CuPerioada = { current_period_start?: unknown; current_period_end?: unknown };
+type AbonamentStripe = (CuPerioada & { items?: { data?: CuPerioada[] | null } | null }) | null | undefined;
+
+export function getPeriodStart(sub: unknown): string | null {
+  const s = sub as AbonamentStripe;
+  return toIso(s?.items?.data?.[0]?.current_period_start ?? s?.current_period_start);
 }
 
-export function getPeriodEnd(sub: any): string | null {
-  return toIso(sub?.items?.data?.[0]?.current_period_end ?? sub?.current_period_end);
+export function getPeriodEnd(sub: unknown): string | null {
+  const s = sub as AbonamentStripe;
+  return toIso(s?.items?.data?.[0]?.current_period_end ?? s?.current_period_end);
 }
 
-export function getInvoiceSubscriptionId(invoice: any): string | null {
+/** Abonamentul de pe factură: id-ul sau obiectul extins. */
+type RefAbonament = string | { id?: string | null } | null;
+type DetaliiAbonament = { subscription?: RefAbonament } | null;
+
+export function getInvoiceSubscriptionId(invoice: unknown): string | null {
+  const inv = invoice as {
+    parent?: { subscription_details?: DetaliiAbonament } | null;
+    subscription_details?: DetaliiAbonament;
+    subscription?: RefAbonament;
+    lines?: { data?: { parent?: { subscription_item_details?: DetaliiAbonament } | null }[] | null } | null;
+  } | null | undefined;
   const raw =
-    invoice?.parent?.subscription_details?.subscription ??
-    invoice?.subscription_details?.subscription ??
-    invoice?.subscription ??
-    invoice?.lines?.data?.[0]?.parent?.subscription_item_details?.subscription ??
+    inv?.parent?.subscription_details?.subscription ??
+    inv?.subscription_details?.subscription ??
+    inv?.subscription ??
+    inv?.lines?.data?.[0]?.parent?.subscription_item_details?.subscription ??
     null;
   if (!raw) return null;
   return typeof raw === "string" ? raw : (raw.id ?? null);
@@ -44,8 +60,12 @@ export function getInvoiceSubscriptionMetadata(invoice: unknown): Record<string,
   return inv?.parent?.subscription_details?.metadata ?? inv?.subscription_details?.metadata ?? null;
 }
 
-export function getInvoicePriceId(invoice: any): string | undefined {
-  const line = invoice?.lines?.data?.[0];
+/** Linia de factură: prețul în pricing.price_details (API nou) sau în price (API vechi). */
+type LinieFactura = { pricing?: { price_details?: { price?: unknown } | null } | null; price?: { id?: unknown } | null };
+
+export function getInvoicePriceId(invoice: unknown): string | undefined {
+  const inv = invoice as { lines?: { data?: LinieFactura[] | null } | null } | null | undefined;
+  const line = inv?.lines?.data?.[0];
   const raw = line?.pricing?.price_details?.price ?? line?.price?.id;
   return typeof raw === "string" ? raw : undefined;
 }

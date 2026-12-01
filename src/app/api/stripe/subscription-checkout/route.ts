@@ -65,12 +65,12 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  let customerId = (profile as any)?.stripe_customer_id as string | null;
+  let customerId = profile?.stripe_customer_id;
 
   if (!customerId) {
     const customer = await stripe.customers.create({
       email: profile?.email ?? user.email,
-      name: (profile as any)?.full_name ?? undefined,
+      name: profile?.full_name ?? undefined,
       metadata: { profile_id: user.id },
     });
     customerId = customer.id;
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://velos.ro";
-  const nameParts = ((profile as any)?.full_name as string | undefined)?.trim().split(/\s+/) ?? [];
+  const nameParts = profile?.full_name?.trim().split(/\s+/) ?? [];
   // Doar pentru conturile cu acord de marketing (verificat în sendMetaEvent), după răspuns.
   after(() => sendMetaEvent({
     eventName: "InitiateCheckout",

@@ -50,8 +50,8 @@ async function createStatie(
 
   if (error) throw new Error(error.message);
 
-  const statieId = (statie as any).id as string;
-  const statieSlug = (statie as any).slug as string;
+  const statieId = statie.id;
+  const statieSlug = statie.slug;
 
   // Create default station settings row (required by reminders, SMS templates, etc.)
   await supabase.from("setari_statie").insert({ statie_id: statieId } as never);
@@ -145,8 +145,8 @@ export async function completeTrialOnboardingAction(
   const validata = dateStatie(statieData);
   if (typeof validata === "string") return { error: validata };
 
-  const ownerEmail = (profile as any)?.email ?? user.email ?? "";
-  const ownerName = (profile as any)?.full_name ?? ownerEmail;
+  const ownerEmail = profile?.email ?? user.email ?? "";
+  const ownerName = profile?.full_name ?? ownerEmail;
 
   try {
     await statiaDinOnboarding(user.id, validata, ownerEmail, ownerName);
@@ -184,8 +184,8 @@ export async function startPaidOnboardingAction(
     .eq("id", user.id)
     .single();
 
-  const ownerEmail = (profile as any)?.email ?? user.email ?? "";
-  const ownerName = (profile as any)?.full_name ?? ownerEmail;
+  const ownerEmail = profile?.email ?? user.email ?? "";
+  const ownerName = profile?.full_name ?? ownerEmail;
 
   // O singură stație per cont: reîncercarea (Înapoi din Stripe) o refolosește.
   const validata = dateStatie(statieData);
@@ -202,10 +202,10 @@ export async function startPaidOnboardingAction(
 
   try {
     // Get or create Stripe customer
-    let customerId = (profile as any)?.stripe_customer_id as string | null;
+    let customerId = profile?.stripe_customer_id;
     if (!customerId) {
       const customer = await stripe.customers.create({
-        email: (profile as any)?.email ?? user.email,
+        email: profile?.email ?? user.email,
         metadata: { profile_id: user.id },
       });
       customerId = customer.id;

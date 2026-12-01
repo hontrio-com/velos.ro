@@ -50,7 +50,7 @@ const getPageData = cache(async function getPageData(slug: string) {
   if (!statie) return null;
 
   const [{ data: smartPage }, { data: proprietar }] = await Promise.all([
-    (supabase as any).from("smart_page").select("*").eq("statie_id", statie.id).maybeSingle(),
+    supabase.from("smart_page").select("*").eq("statie_id", statie.id).maybeSingle(),
     supabase
       .from("profiles")
       .select("plan, subscription_status, trial_expires_at, suspended_at")

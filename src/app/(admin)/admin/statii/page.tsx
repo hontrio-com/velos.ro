@@ -9,7 +9,7 @@ export default async function AdminStatiiPage() {
   await cereAdminPagina();
   const supabase = createServiceClient();
 
-  const { data: statii } = await (supabase as any)
+  const { data: statii } = await supabase
     .from("statii")
     .select(`
       id, nume, slug, oras, judet, activa, booking_activ, created_at,
@@ -17,7 +17,7 @@ export default async function AdminStatiiPage() {
     `)
     .order("created_at", { ascending: false });
 
-  const normalized = (statii as any[])?.map((s: any) => ({
+  const normalized = statii?.map((s) => ({
     ...s,
     owner: Array.isArray(s.profiles) ? s.profiles[0] : s.profiles,
   })) ?? [];

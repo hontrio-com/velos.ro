@@ -1,3 +1,4 @@
+import Link from "next/link";
 import LandingNavbar from "@/components/landing/navbar";
 import { RecoveryHashRedirect } from "@/components/auth/recovery-hash-redirect";
 import LandingHero from "@/components/landing/hero";
@@ -43,12 +44,12 @@ export default function LandingPage() {
           {/* Pe ecranele foarte înguste rămâne doar iconița (eticheta e în aria-label). */}
           <span className="max-[400px]:hidden">WhatsApp</span>
         </a>
-        <a
+        <Link
           href="/register"
           className="flex flex-[1.6] items-center justify-center whitespace-nowrap rounded-xl bg-[#111318] px-3 py-3 text-sm font-semibold text-white shadow-sm"
         >
           Încearcă gratuit
-        </a>
+        </Link>
         <a
           href="tel:0757941553"
           aria-label="Sună acum"

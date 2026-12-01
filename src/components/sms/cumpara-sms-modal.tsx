@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, MessageSquare, Zap, Check, Minus, Plus } from "lucide-react";
@@ -20,13 +20,16 @@ const PACHETE = [
 const PRET_PER_SMS = 0.05;
 const MIN_CUSTOM = 50;
 
+/** Nicio sursă externă de urmărit: useSyncExternalStore doar deosebește serverul de browser. */
+const faraAbonare = () => () => {};
+
 export function CumparaSmsModal({ open, onClose }: Props) {
   const [selected, setSelected] = useState<string>("p500");
   const [customQty, setCustomQty] = useState(200);
   const [loading, setLoading] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => { setMounted(true); }, []);
+  // Portalul doar în browser: false la randarea pe server și la hidratare, apoi true
+  // (ca vechiul setMounted din efect, fără setState în efect).
+  const mounted = useSyncExternalStore(faraAbonare, () => true, () => false);
 
   const isCustom = selected === "custom";
   const cantitate = isCustom
@@ -46,7 +49,7 @@ export function CumparaSmsModal({ open, onClose }: Props) {
       });
       const data = await res.json();
       if (data.url) {
-        window.location.href = data.url;
+        window.location.assign(data.url);
         return;
       }
       // Fără URL (ex. 401 / 403): altfel butonul rămânea blocat pe „Se redirecționează...".

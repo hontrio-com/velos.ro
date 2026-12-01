@@ -30,7 +30,7 @@ export default async function AdminFacturiPage() {
   const supabase = createServiceClient();
 
   const [{ data: facturi }, smartbill] = await Promise.all([
-    (supabase as any)
+    supabase
       .from("facturi")
       .select("*, profiles(email, full_name)")
       .order("created_at", { ascending: false }),

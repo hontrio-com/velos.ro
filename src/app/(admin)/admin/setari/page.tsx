@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Admin - Setări Platformă" };
 export default async function AdminSetariPage() {
   await cereAdminPagina();
   const supabase = createServiceClient();
-  const { data: settings } = await (supabase as any)
+  const { data: settings } = await supabase
     .from("admin_settings")
     .select("cheie, valoare, descriere, updated_at")
     .order("cheie");

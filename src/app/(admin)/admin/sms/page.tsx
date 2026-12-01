@@ -53,7 +53,7 @@ export default async function AdminSmsPage() {
       .from("profiles")
       .select("id, email, full_name, plan, sms_credit, trial_expires_at")
       .order("email"),
-    (supabase as any)
+    supabase
       .from("sms_quota")
       .select("profile_id, sms_trimise, sms_limita, luna")
       .eq("luna", thisMonth),
@@ -70,7 +70,7 @@ export default async function AdminSmsPage() {
   const idsTrialFaraSms = new Set((cohorta ?? []).map((r) => r.id));
 
   const quotaMap: Record<string, { trimise: number; limita: number }> = {};
-  (quotas as any[])?.forEach((q: any) => {
+  quotas?.forEach((q) => {
     quotaMap[q.profile_id] = { trimise: q.sms_trimise, limita: q.sms_limita };
   });
 

@@ -14,7 +14,7 @@ export default async function OnboardingPage() {
     getInfoTrial(user.id),
   ]);
 
-  if ((profile as any)?.onboarding_completed) redirect("/dashboard");
+  if (profile?.onboarding_completed) redirect("/dashboard");
 
   const hasStation = (statii?.length ?? 0) > 0;
 
@@ -33,7 +33,7 @@ export default async function OnboardingPage() {
 
   return (
     <OnboardingWizard
-      userEmail={(profile as any)?.email ?? user.email ?? ""}
+      userEmail={profile?.email ?? user.email ?? ""}
       hasStation={hasStation}
       trialFaraSms={infoTrial.trialFaraSms}
       trialZile={trialZile}

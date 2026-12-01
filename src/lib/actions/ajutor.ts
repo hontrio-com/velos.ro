@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cereMfaAdmin } from "@/lib/mfa-admin";
 import { createServiceClient } from "@/lib/supabase/service";
 import { revalidatePath } from "next/cache";
+import type { TablesUpdate } from "@/types/database.types";
 
 export type TichetCategorie = "ajutor" | "bug" | "sugestie" | "altele";
 export type TichetStatus = "deschis" | "in_lucru" | "rezolvat" | "inchis";
@@ -37,7 +38,7 @@ export async function getTicheteAction(): Promise<Tichet[]> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
 
-  const { data } = await (supabase as any)
+  const { data } = await supabase
     .from("tichete")
     .select("*")
     .eq("profile_id", user.id)
@@ -53,7 +54,7 @@ export async function getTichetDetailAction(
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data: tichet } = await (supabase as any)
+  const { data: tichet } = await supabase
     .from("tichete")
     .select("*")
     .eq("id", tichetId)
@@ -62,7 +63,7 @@ export async function getTichetDetailAction(
 
   if (!tichet) return null;
 
-  const { data: mesaje } = await (supabase as any)
+  const { data: mesaje } = await supabase
     .from("tichete_mesaje")
     .select("*")
     .eq("tichet_id", tichetId)
@@ -83,7 +84,7 @@ export async function createTichetAction(input: {
   if (!input.titlu.trim()) return { error: "Titlul este obligatoriu" };
   if (!input.mesaj.trim()) return { error: "Descrierea este obligatorie" };
 
-  const { data: tichet, error } = await (supabase as any)
+  const { data: tichet, error } = await supabase
     .from("tichete")
     .insert({ profile_id: user.id, titlu: input.titlu.trim(), categorie: input.categorie })
     .select("id")
@@ -91,7 +92,7 @@ export async function createTichetAction(input: {
 
   if (error || !tichet) return { error: "Eroare la crearea tichetului" };
 
-  await (supabase as any).from("tichete_mesaje").insert({
+  await supabase.from("tichete_mesaje").insert({
     tichet_id: tichet.id,
     profile_id: user.id,
     mesaj: input.mesaj.trim(),
@@ -110,7 +111,7 @@ export async function addMesajAction(input: {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
 
-  const { data: tichet } = await (supabase as any)
+  const { data: tichet } = await supabase
     .from("tichete")
     .select("id, status")
     .eq("id", input.tichetId)
@@ -120,7 +121,7 @@ export async function addMesajAction(input: {
   if (!tichet) return { error: "Tichet negăsit" };
   if (tichet.status === "inchis") return { error: "Tichetul este închis" };
 
-  const { error } = await (supabase as any).from("tichete_mesaje").insert({
+  const { error } = await supabase.from("tichete_mesaje").insert({
     tichet_id: input.tichetId,
     profile_id: user.id,
     mesaj: input.mesaj.trim(),
@@ -129,7 +130,7 @@ export async function addMesajAction(input: {
 
   if (error) return { error: "Eroare la trimiterea mesajului" };
 
-  await (supabase as any)
+  await supabase
     .from("tichete")
     .update({ updated_at: new Date().toISOString() })
     .eq("id", input.tichetId);
@@ -159,7 +160,7 @@ export async function adminGetTicheteAction(): Promise<Tichet[]> {
   if (!user) return [];
 
   const svc = createServiceClient();
-  const { data } = await (svc as any)
+  const { data } = await svc
     .from("tichete")
     .select("*, profiles(email, full_name)")
     .order("updated_at", { ascending: false });
@@ -174,7 +175,7 @@ export async function adminGetTichetDetailAction(
   if (!user) return null;
 
   const svc = createServiceClient();
-  const { data: tichet } = await (svc as any)
+  const { data: tichet } = await svc
     .from("tichete")
     .select("*, profiles(email, full_name)")
     .eq("id", tichetId)
@@ -182,7 +183,7 @@ export async function adminGetTichetDetailAction(
 
   if (!tichet) return null;
 
-  const { data: mesaje } = await (svc as any)
+  const { data: mesaje } = await svc
     .from("tichete_mesaje")
     .select("*")
     .eq("tichet_id", tichetId)
@@ -200,11 +201,11 @@ export async function adminUpdateTichetAction(input: {
   if (!user) return { error: "Acces interzis" };
 
   const svc = createServiceClient();
-  const update: Record<string, string> = { updated_at: new Date().toISOString() };
+  const update: TablesUpdate<"tichete"> = { updated_at: new Date().toISOString() };
   if (input.status) update.status = input.status;
   if (input.prioritate) update.prioritate = input.prioritate;
 
-  const { error } = await (svc as any)
+  const { error } = await svc
     .from("tichete")
     .update(update)
     .eq("id", input.tichetId);
@@ -222,7 +223,7 @@ export async function adminAddMesajAction(input: {
   if (!user) return { error: "Acces interzis" };
 
   const svc = createServiceClient();
-  const { error } = await (svc as any).from("tichete_mesaje").insert({
+  const { error } = await svc.from("tichete_mesaje").insert({
     tichet_id: input.tichetId,
     profile_id: user.id,
     mesaj: input.mesaj.trim(),
@@ -232,7 +233,7 @@ export async function adminAddMesajAction(input: {
   if (error) return { error: "Eroare la trimiterea răspunsului" };
 
   // Move to in_lucru if was open
-  await (svc as any)
+  await svc
     .from("tichete")
     .update({ status: "in_lucru", updated_at: new Date().toISOString() })
     .eq("id", input.tichetId)

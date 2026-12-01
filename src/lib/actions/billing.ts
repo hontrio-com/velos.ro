@@ -1,6 +1,7 @@
 "use server";
 
 import { after } from "next/server";
+import type Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { stripe, isValidPlan } from "@/lib/stripe";
@@ -48,9 +49,9 @@ export async function fulfillSmsSessionAction(
   }
 
   // Not fulfilled yet — verify with Stripe
-  let session: any;
+  let session: Stripe.Checkout.Session;
   try {
-    session = await (stripe.checkout.sessions as any).retrieve(sessionId);
+    session = await stripe.checkout.sessions.retrieve(sessionId);
   } catch {
     return { success: false };
   }

@@ -37,7 +37,7 @@ export type SmartPageData = {
 
 export async function getSmartPageAction(statieId: string): Promise<SmartPageData | null> {
   const supabase = await createClient();
-  const { data } = await (supabase as any)
+  const { data } = await supabase
     .from("smart_page")
     .select("*")
     .eq("statie_id", statieId)
@@ -50,7 +50,7 @@ export async function upsertSmartPageAction(
   update: Partial<Omit<SmartPageData, "id" | "statie_id">>
 ): Promise<{ success: true } | { error: string }> {
   const supabase = await createClient();
-  const { error } = await (supabase as any)
+  const { error } = await supabase
     .from("smart_page")
     .upsert({ statie_id: statieId, ...update }, { onConflict: "statie_id" });
   if (error) return { error: error.message };
@@ -92,20 +92,22 @@ export async function uploadSmartMediaAction(
     : `${rawUrl}?v=${Date.now()}`;
 
   if (type === "galerie") {
-    const { data: existing } = await (supabase as any)
+    const { data: existing } = await supabase
       .from("smart_page")
       .select("galerie_urls")
       .eq("statie_id", statieId)
       .maybeSingle();
     const urls = [...(existing?.galerie_urls ?? []), publicUrl];
-    await (supabase as any)
+    await supabase
       .from("smart_page")
       .upsert({ statie_id: statieId, galerie_urls: urls }, { onConflict: "statie_id" });
   } else {
-    await (supabase as any)
+    await supabase
       .from("smart_page")
       .upsert(
-        { statie_id: statieId, [type === "logo" ? "logo_url" : "banner_url"]: publicUrl },
+        type === "logo"
+          ? { statie_id: statieId, logo_url: publicUrl }
+          : { statie_id: statieId, banner_url: publicUrl },
         { onConflict: "statie_id" }
       );
   }
@@ -120,14 +122,14 @@ export async function deleteSmartGalerieImageAction(
 ): Promise<{ success: true } | { error: string }> {
   const supabase = await createClient();
 
-  const { data: existing } = await (supabase as any)
+  const { data: existing } = await supabase
     .from("smart_page")
     .select("galerie_urls")
     .eq("statie_id", statieId)
     .maybeSingle();
 
   const urls = (existing?.galerie_urls ?? []).filter((u: string) => u !== url);
-  await (supabase as any)
+  await supabase
     .from("smart_page")
     .upsert({ statie_id: statieId, galerie_urls: urls }, { onConflict: "statie_id" });
 
@@ -182,13 +184,13 @@ export async function getSmartPageStatsAction(
   const ago30 = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
   // All-time count
-  const { count: totalAllTime } = await (svc as any)
+  const { count: totalAllTime } = await svc
     .from("smart_page_views")
     .select("id", { count: "exact", head: true })
     .eq("statie_id", statieId);
 
   // Last 30 days rows (for all other aggregations)
-  const { data: rows30 } = await (svc as any)
+  const { data: rows30 } = await svc
     .from("smart_page_views")
     .select("viewed_at, source, device")
     .eq("statie_id", statieId)
@@ -252,13 +254,14 @@ export async function deleteSmartMediaAction(
   if (!user) return { error: "Neautentificat" };
   if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
-  const { data: existing } = await (supabase as any)
+  const { data: existing } = await supabase
     .from("smart_page")
     .select(type === "logo" ? "logo_url" : "banner_url")
     .eq("statie_id", statieId)
     .maybeSingle();
 
-  const currentUrl = type === "logo" ? existing?.logo_url : existing?.banner_url;
+  // Rândul are doar coloana cerută mai sus (logo_url sau banner_url).
+  const currentUrl = !existing ? undefined : "logo_url" in existing ? existing.logo_url : existing.banner_url;
   if (currentUrl) {
     const parts = currentUrl.split("/smart-page-media/");
     if (parts[1]) {
@@ -266,10 +269,12 @@ export async function deleteSmartMediaAction(
     }
   }
 
-  await (supabase as any)
+  await supabase
     .from("smart_page")
     .upsert(
-      { statie_id: statieId, [type === "logo" ? "logo_url" : "banner_url"]: null },
+      type === "logo"
+        ? { statie_id: statieId, logo_url: null }
+        : { statie_id: statieId, banner_url: null },
       { onConflict: "statie_id" }
     );
 

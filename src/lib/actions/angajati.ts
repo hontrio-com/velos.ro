@@ -116,7 +116,7 @@ export async function createAngajatAction(
     if (error) return { success: false, error: error.message };
 
     revalidatePath("/angajati");
-    return { success: true, data: { id: (data as any).id } };
+    return { success: true, data: { id: data.id } };
   } catch (err) {
     console.error("[createAngajatAction] catch:", err);
     return {

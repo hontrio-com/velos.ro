@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
       .maybeSingle();
     if (!pagina) return NextResponse.json({ ok: true });
 
-    await (supabase as any).from("smart_page_views").insert({
+    await supabase.from("smart_page_views").insert({
       statie_id: statieId,
       source,
       device,

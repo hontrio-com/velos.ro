@@ -63,13 +63,13 @@ export default async function AdminUtilizatoriPage() {
 
   // Get SMS quota for current month
   const thisMonth = new Date().toISOString().substring(0, 7) + "-01";
-  const { data: quotas } = await (supabase as any)
+  const { data: quotas } = await supabase
     .from("sms_quota")
     .select("profile_id, sms_trimise, sms_limita")
     .eq("luna", thisMonth);
 
   const quotaMap: Record<string, { trimise: number; limita: number }> = {};
-  (quotas as any[])?.forEach((q: any) => {
+  quotas?.forEach((q) => {
     quotaMap[q.profile_id] = { trimise: q.sms_trimise, limita: q.sms_limita };
   });
 

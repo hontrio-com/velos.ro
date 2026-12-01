@@ -50,6 +50,7 @@ export function LocationPicker({
   errors,
 }: LocationPickerProps) {
   const mapRef = useRef<HTMLDivElement>(null);
+  // S-a încărcat scriptul Google Maps adăugat aici: semnalul pentru efectul care creează harta.
   const [mapsLoaded, setMapsLoaded] = useState(false);
   const [searchValue, setSearchValue] = useState("");
 
@@ -59,10 +60,8 @@ export function LocationPicker({
   useEffect(() => {
     if (!MAPS_KEY) return;
     if (typeof window === "undefined") return;
-    if ((window as typeof window & { google?: unknown }).google) {
-      setMapsLoaded(true);
-      return;
-    }
+    // API-ul e deja încărcat: harta se creează direct, fără script nou.
+    if ((window as typeof window & { google?: unknown }).google) return;
     const script = document.createElement("script");
     script.src = `https://maps.googleapis.com/maps/api/js?key=${MAPS_KEY}&libraries=places&language=ro`;
     script.async = true;
@@ -71,7 +70,8 @@ export function LocationPicker({
   }, []);
 
   useEffect(() => {
-    if (!mapsLoaded || !mapRef.current || typeof google === "undefined") return;
+    // Harta se creează când API-ul există: deja încărcat la montare sau după scriptul de mai sus.
+    if (!mapRef.current || typeof google === "undefined") return;
 
     const map = new google.maps.Map(mapRef.current, {
       center: { lat: defaultLat, lng: defaultLng },

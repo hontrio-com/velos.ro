@@ -52,14 +52,14 @@ export default async function DashboardPage() {
   if (!user) return null;
 
   const [profileResult, statie] = await Promise.all([
-    (supabase as any).from("profiles").select("full_name, role").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name, role").eq("id", user.id).single(),
     getStatieForUser(),
   ]);
   const profile = profileResult?.data as { full_name: string | null; role: string } | null;
 
   if (!statie) {
     // Employees without a station should be signed out (deactivated/removed)
-    if ((profile as any)?.role === "angajat") {
+    if (profile?.role === "angajat") {
       await supabase.auth.signOut();
       redirect("/login");
     }
@@ -67,12 +67,12 @@ export default async function DashboardPage() {
   }
 
   const azi = format(new Date(), "yyyy-MM-dd");
-  const ieri = format(new Date(Date.now() - 86400000), "yyyy-MM-dd");
+  const ieri = format(new Date(new Date().getTime() - 86400000), "yyyy-MM-dd");
   const lunaStart = format(startOfMonth(new Date()), "yyyy-MM-dd");
   const lunaEnd = format(endOfMonth(new Date()), "yyyy-MM-dd");
   const lunaPreStart = format(startOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd");
   const lunaPreEnd = format(endOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd");
-  const in30 = format(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), "yyyy-MM-dd");
+  const in30 = format(new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000), "yyyy-MM-dd");
   const lunaLabel = format(new Date(), "MMMM yyyy", { locale: ro });
   const lunaLabelCap = lunaLabel.charAt(0).toUpperCase() + lunaLabel.slice(1);
   const dataAzi = format(new Date(), "EEEE, d MMMM yyyy", { locale: ro });
@@ -180,8 +180,8 @@ export default async function DashboardPage() {
   const todayStr = now.toISOString().slice(0, 10);
 
   const [smartPageResult, smartViewsResult] = await Promise.all([
-    (svc as any).from("smart_page").select("id, activa").eq("statie_id", statie.id).maybeSingle(),
-    (svc as any).from("smart_page_views").select("viewed_at").eq("statie_id", statie.id).gte("viewed_at", ago30).order("viewed_at", { ascending: true }),
+    svc.from("smart_page").select("id, activa").eq("statie_id", statie.id).maybeSingle(),
+    svc.from("smart_page_views").select("viewed_at").eq("statie_id", statie.id).gte("viewed_at", ago30).order("viewed_at", { ascending: true }),
   ]);
 
   const hasSmartPage = !!smartPageResult?.data;

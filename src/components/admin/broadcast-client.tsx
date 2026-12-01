@@ -6,6 +6,7 @@ import { format } from "date-fns";
 import { ro } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { sendBroadcast } from "@/lib/actions/admin";
+import type { Json } from "@/types/database.types";
 
 const TIP_OPTIONS = [
   { value: "info",    label: "Info",     icon: Info,          color: "#1877F2", bg: "#EFF6FF" },
@@ -27,10 +28,13 @@ interface BroadcastClientProps {
   recentBroadcasts: Array<{
     id: string;
     admin_email: string;
-    detalii: Record<string, unknown> | null;
+    detalii: Json | null;
     created_at: string;
   }>;
 }
+
+/** Detaliile din jurnal scrise de sendBroadcast (src/lib/actions/admin.ts). */
+type DetaliiBroadcast = { tip?: string; titlu?: string; target?: string; destinatari?: number };
 
 export function BroadcastClient({ planCounts, recentBroadcasts }: BroadcastClientProps) {
   const [titlu, setTitlu] = useState("");
@@ -185,7 +189,7 @@ export function BroadcastClient({ planCounts, recentBroadcasts }: BroadcastClien
 
         <div className="space-y-3">
           {recentBroadcasts.map((b) => {
-            const d = b.detalii as any;
+            const d = b.detalii as DetaliiBroadcast | null;
             const tipConf = TIP_OPTIONS.find((t) => t.value === d?.tip) ?? TIP_OPTIONS[0];
             const BIcon = tipConf.icon;
             return (

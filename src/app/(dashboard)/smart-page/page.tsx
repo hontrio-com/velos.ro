@@ -23,7 +23,7 @@ export default async function SmartPageDashboard() {
   const statiiList = statii ?? [];
 
   // Fetch smart_page status for all stations
-  const { data: smartPages } = await (supabase as any)
+  const { data: smartPages } = await supabase
     .from("smart_page")
     .select("statie_id, activa")
     .in("statie_id", statiiList.map((s) => s.id));

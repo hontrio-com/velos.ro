@@ -52,7 +52,7 @@ export async function updateCrmStatus(payload: CrmUpdatePayload) {
 
   const supabase = createServiceClient();
 
-  const { error } = await (supabase as any).from("statii_rar_crm").upsert(
+  const { error } = await supabase.from("statii_rar_crm").upsert(
     {
       statie_rar_id: payload.statieRarId,
       status: payload.status,
@@ -102,7 +102,7 @@ export async function sendProspectareBulkSms(
   const supabase = createServiceClient();
 
   // Fetch phone numbers
-  const { data: statii } = await (supabase as any)
+  const { data: statii } = await supabase
     .from("statii_rar")
     .select("id, telefon")
     .in("id", statieIds);
@@ -116,7 +116,7 @@ export async function sendProspectareBulkSms(
   if (!text) throw new Error("Mesajul este gol.");
 
   // Send one by one (sequential to respect rate limits)
-  for (const statie of statii as { id: string; telefon: string }[]) {
+  for (const statie of statii) {
     if (!statie.telefon) {
       results.push({ statieRarId: statie.id, telefon: "", success: false, error: "Fără telefon" });
       continue;
@@ -151,7 +151,7 @@ export async function sendProspectareBulkSms(
       const smso_id = typeof data?.responseToken === "string" ? data.responseToken : null;
 
       // Log
-      await (supabase as any).from("prospectare_sms_log").insert({
+      await supabase.from("prospectare_sms_log").insert({
         statie_rar_id: statie.id,
         telefon,
         mesaj: text,
@@ -160,7 +160,7 @@ export async function sendProspectareBulkSms(
       });
 
       // Update CRM status → contactat, canal → sms
-      await (supabase as any).from("statii_rar_crm").upsert(
+      await supabase.from("statii_rar_crm").upsert(
         {
           statie_rar_id: statie.id,
           status: "contactat",
@@ -174,7 +174,7 @@ export async function sendProspectareBulkSms(
       results.push({ statieRarId: statie.id, telefon, success: true });
     } catch (err) {
       const error = (err as Error).message;
-      await (supabase as any).from("prospectare_sms_log").insert({
+      await supabase.from("prospectare_sms_log").insert({
         statie_rar_id: statie.id,
         telefon,
         mesaj: text,

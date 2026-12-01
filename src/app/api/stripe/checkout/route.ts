@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Citim prețul din admin_settings (fallback 0.05€)
-  const { data: priceSetting } = await (serviceSupabase as any)
+  const { data: priceSetting } = await serviceSupabase
     .from("admin_settings").select("valoare").eq("cheie", "sms_pret_eur").single();
   const pretPerSms = parseFloat(priceSetting?.valoare ?? "0.05");
 

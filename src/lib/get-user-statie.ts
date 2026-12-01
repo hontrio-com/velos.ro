@@ -94,10 +94,10 @@ export const getStatieForUser = cache(async (): Promise<UserStatie | null> => {
   if (!statie) return null;
 
   return {
-    id: (statie as any).id,
-    nume: (statie as any).nume,
-    slug: (statie as any).slug ?? null,
-    telefon: (statie as any).telefon ?? null,
-    owner_profile_id: (statie as any).owner_id,
+    id: statie.id,
+    nume: statie.nume,
+    slug: statie.slug ?? null,
+    telefon: statie.telefon ?? null,
+    owner_profile_id: statie.owner_id,
   };
 });
