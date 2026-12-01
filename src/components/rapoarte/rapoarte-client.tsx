@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import { useQueryState } from "nuqs";
 import { format, parseISO, differenceInDays, isValid } from "date-fns";
 import { ro } from "date-fns/locale";
@@ -50,6 +51,7 @@ export function RapoarteClient({
   });
 
   const [loadingPdf, setLoadingPdf] = useState(false);
+  const [loadingCsv, setLoadingCsv] = useState(false);
 
   const fromDate = fromParam && isValid(parseISO(fromParam)) ? parseISO(fromParam) : undefined;
   const toDate = toParam && isValid(parseISO(toParam)) ? parseISO(toParam) : undefined;
@@ -71,7 +73,21 @@ export function RapoarteClient({
   async function handleExportCsv() {
     const range = { from, to };
     const slug = statieSlug;
+    setLoadingCsv(true);
+    try {
+      const exportat = await exportaCsv(range, slug);
+      // Înainte, un clic cu datele încă neîncărcate nu făcea nimic, fără niciun mesaj.
+      if (!exportat) toast.info("Datele raportului se încarcă încă. Încearcă din nou în câteva secunde.");
+    } catch (err) {
+      console.error("[rapoarte] export CSV:", err);
+      toast.error("Exportul CSV nu a reușit. Verifică conexiunea și încearcă din nou.");
+    } finally {
+      setLoadingCsv(false);
+    }
+  }
 
+  /** Descarcă CSV-ul tabului curent; false dacă datele nu sunt încă încărcate. */
+  async function exportaCsv(range: { from: string; to: string }, slug: string): Promise<boolean> {
     if (tab === "financiar" && finData?.zilnic) {
       const { exportCsvFinanciar } = await import("./export/export-csv");
       exportCsvFinanciar(finData.zilnic, slug, range);
@@ -88,12 +104,16 @@ export function RapoarteClient({
       const { exportCsvSms } = await import("./export/export-csv");
       exportCsvSms(smsData.lista, slug, range);
     } else if (tab === "angajati") {
-      const result = await getRaportAngajatiAction(statieId);
-      if (result?.angajati) {
-        const { exportCsvAngajati } = await import("./export/export-csv");
-        exportCsvAngajati(result.angajati, slug, range);
-      }
+      // Pe perioada aleasă, ca tabul și PDF-ul (înainte: fără interval, deși numele
+      // fișierului spunea perioada).
+      const result = await getRaportAngajatiAction(statieId, from, to);
+      if (!result?.angajati) return false;
+      const { exportCsvAngajati } = await import("./export/export-csv");
+      exportCsvAngajati(result.angajati, slug, range);
+    } else {
+      return false;
     }
+    return true;
   }
 
   async function handleExportPdf() {
@@ -137,7 +157,8 @@ export function RapoarteClient({
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      console.error("PDF error:", err);
+      console.error("[rapoarte] export PDF:", err);
+      toast.error("Raportul PDF nu a putut fi generat. Încearcă din nou; dacă se repetă, alege o perioadă mai scurtă.");
     } finally {
       setLoadingPdf(false);
     }
@@ -155,8 +176,8 @@ export function RapoarteClient({
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <DateRangePicker />
-          <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={handleExportCsv}>
-            <Download className="h-3.5 w-3.5" />
+          <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={handleExportCsv} disabled={loadingCsv}>
+            {loadingCsv ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
             CSV
           </Button>
           <Button
