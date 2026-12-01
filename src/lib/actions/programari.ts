@@ -33,7 +33,7 @@ async function logAngajatActivitate(params: {
   const serviceClient = createServiceClient();
 
   // Insert audit log (fire-and-forget, don't block)
-  void (serviceClient as any)
+  void serviceClient
     .from("angajat_activitati")
     .insert({
       angajat_id: params.angajatId,
@@ -62,7 +62,7 @@ export async function deleteProgramareAction(
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
 
-  const ctx = await getOwnerContext(supabase as any, user.id);
+  const ctx = await getOwnerContext(supabase, user.id);
   if (!ctx) return { error: "Neautentificat" };
 
   // Fetch programare + statie for ownership check and email
@@ -170,7 +170,7 @@ export async function createProgramareStaffAction(input: {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
 
-  const ctx = await getOwnerContext(supabase as any, user.id);
+  const ctx = await getOwnerContext(supabase, user.id);
   if (!ctx) return { error: "Neautentificat" };
 
   const [{ data: statie }, { data: ownerProfile }] = await Promise.all([
@@ -353,7 +353,7 @@ export async function updateProgramareStatusAction(
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
 
-  const ctx = await getOwnerContext(supabase as any, user.id);
+  const ctx = await getOwnerContext(supabase, user.id);
   if (!ctx) return { error: "Neautentificat" };
 
   const { data: p } = await supabase
@@ -459,7 +459,7 @@ export async function saveRezultatItpAction(input: {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
 
-  const ctx = await getOwnerContext(supabase as any, user.id);
+  const ctx = await getOwnerContext(supabase, user.id);
   if (!ctx) return { error: "Neautentificat" };
 
   const { data: p } = await supabase

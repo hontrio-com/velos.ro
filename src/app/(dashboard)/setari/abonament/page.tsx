@@ -119,8 +119,8 @@ export default async function AbonamentPage({
     dateFacturareCont(user.id),
   ]);
 
-  const trialEndsAt = (profile as any)?.trial_expires_at as string | null;
-  const currentPlan = ((profile as any)?.plan ?? "trial") as string;
+  const trialEndsAt = profile?.trial_expires_at ?? null;
+  const currentPlan = profile?.plan ?? "trial";
 
   // Aceeași regulă ca layout-ul (blocarea accesului) și cronul de remindere.
   const effectiveStatus: SubscriptionStatus = stareEfectiva(profile);
@@ -147,14 +147,14 @@ export default async function AbonamentPage({
           </p>
         </div>
         <AbonamentClient
-          currentPlan={(profile as any)?.plan ?? "trial"}
+          currentPlan={profile?.plan ?? "trial"}
           subscriptionStatus={effectiveStatus}
           trialEndsAt={trialEndsAt}
-          billingCycle={(profile as any)?.billing_cycle ?? "monthly"}
-          subscriptionEndsAt={(profile as any)?.subscription_ends_at ?? null}
-          hasStripeCustomer={!!((profile as any)?.stripe_customer_id)}
+          billingCycle={profile?.billing_cycle ?? "monthly"}
+          subscriptionEndsAt={profile?.subscription_ends_at ?? null}
+          hasStripeCustomer={!!profile?.stripe_customer_id}
           email={profile?.email ?? user.email ?? ""}
-          smsCredit={(profile as any)?.sms_credit ?? 0}
+          smsCredit={profile?.sms_credit ?? 0}
           successPlan={abonamentActivat ? currentPlan : null}
           abonamentNeconfirmat={abonamentNeconfirmat}
           wasCanceled={!!canceled}

@@ -15,7 +15,7 @@ interface Payment {
   pret_total: number;
   status: string;
   completed_at: string | null;
-  created_at: string;
+  created_at: string | null;
   profile: { id: string; email: string; full_name: string | null } | null;
 }
 
@@ -148,7 +148,7 @@ export function PlatiAdminClient({ payments }: { payments: Payment[] }) {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs text-[#9CA3AF]">
-                      {format(new Date(p.created_at), "d MMM yyyy HH:mm", { locale: ro })}
+                      {format(new Date(p.created_at ?? 0), "d MMM yyyy HH:mm", { locale: ro })}
                     </td>
                   </tr>
                 );

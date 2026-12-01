@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
     .eq("id", user.id)
     .single();
 
-  const customerId = (profile as any)?.stripe_customer_id as string | null;
+  const customerId = profile?.stripe_customer_id;
   if (!customerId) {
     return NextResponse.redirect(new URL("/setari/abonament", request.url));
   }

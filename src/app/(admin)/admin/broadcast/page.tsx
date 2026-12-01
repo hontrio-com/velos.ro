@@ -22,7 +22,7 @@ export default async function AdminBroadcastPage() {
   }, {});
 
   // Ultimele broadcast-uri din audit log
-  const { data: recentBroadcasts } = await (supabase as any)
+  const { data: recentBroadcasts } = await supabase
     .from("admin_audit_log")
     .select("id, admin_email, detalii, created_at")
     .eq("actiune", "send_broadcast")

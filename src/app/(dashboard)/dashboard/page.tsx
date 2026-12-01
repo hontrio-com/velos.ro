@@ -52,14 +52,14 @@ export default async function DashboardPage() {
   if (!user) return null;
 
   const [profileResult, statie] = await Promise.all([
-    (supabase as any).from("profiles").select("full_name, role").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name, role").eq("id", user.id).single(),
     getStatieForUser(),
   ]);
   const profile = profileResult?.data as { full_name: string | null; role: string } | null;
 
   if (!statie) {
     // Employees without a station should be signed out (deactivated/removed)
-    if ((profile as any)?.role === "angajat") {
+    if (profile?.role === "angajat") {
       await supabase.auth.signOut();
       redirect("/login");
     }
@@ -180,8 +180,8 @@ export default async function DashboardPage() {
   const todayStr = now.toISOString().slice(0, 10);
 
   const [smartPageResult, smartViewsResult] = await Promise.all([
-    (svc as any).from("smart_page").select("id, activa").eq("statie_id", statie.id).maybeSingle(),
-    (svc as any).from("smart_page_views").select("viewed_at").eq("statie_id", statie.id).gte("viewed_at", ago30).order("viewed_at", { ascending: true }),
+    svc.from("smart_page").select("id, activa").eq("statie_id", statie.id).maybeSingle(),
+    svc.from("smart_page_views").select("viewed_at").eq("statie_id", statie.id).gte("viewed_at", ago30).order("viewed_at", { ascending: true }),
   ]);
 
   const hasSmartPage = !!smartPageResult?.data;

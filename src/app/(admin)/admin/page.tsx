@@ -71,20 +71,20 @@ export default async function AdminOverviewPage() {
       .gte("created_at", `${thisMonth}T00:00:00Z`),
     // Incluse în plan consumate luna aceasta: plasă pentru cifra din mesaje (vezi smsSentMonth).
     supabase.from("sms_quota").select("sms_trimise").eq("luna", thisMonth),
-    (supabase as any).from("sms_purchases").select("pret_total, created_at").eq("status", "completed"),
+    supabase.from("sms_purchases").select("pret_total, created_at").eq("status", "completed"),
     supabase
       .from("profiles")
       .select("id, email, full_name, plan, created_at")
       .order("created_at", { ascending: false })
       .limit(8),
-    (supabase as any)
+    supabase
       .from("sms_purchases")
       .select("id, profile_id, cantitate, pret_total, created_at, profiles!profile_id(email, full_name)")
       .eq("status", "completed")
       .order("created_at", { ascending: false })
       .limit(8),
     supabase.from("profiles").select("created_at").gte("created_at", thirtyDaysAgo),
-    (supabase as any).from("sms_purchases").select("pret_total, created_at")
+    supabase.from("sms_purchases").select("pret_total, created_at")
       .eq("status", "completed").gte("created_at", sixMonthsAgo.toISOString()),
   ]);
 
@@ -93,7 +93,7 @@ export default async function AdminOverviewPage() {
     const d = new Date();
     d.setDate(d.getDate() - (29 - i));
     const dateStr = d.toISOString().split("T")[0];
-    const count = (usersForChart as any[])?.filter((u: any) => u.created_at.startsWith(dateStr)).length ?? 0;
+    const count = usersForChart?.filter((u) => u.created_at.startsWith(dateStr)).length ?? 0;
     return { date: dateStr, utilizatori: count };
   });
 
@@ -101,26 +101,26 @@ export default async function AdminOverviewPage() {
     const d = new Date();
     d.setMonth(d.getMonth() - (5 - i));
     const monthStr = d.toISOString().substring(0, 7);
-    const total = (paymentsForChart as any[])
-      ?.filter((p: any) => p.created_at.startsWith(monthStr))
-      .reduce((sum: number, p: any) => sum + Number(p.pret_total ?? 0), 0) ?? 0;
+    const total = paymentsForChart
+      ?.filter((p) => p.created_at?.startsWith(monthStr))
+      .reduce((sum: number, p) => sum + Number(p.pret_total ?? 0), 0) ?? 0;
     return { luna: format(d, "MMM", { locale: ro }), venituri: Math.round(total * 100) / 100 };
   });
 
   // Compute stats
   const totalUsers = allProfiles?.length ?? 0;
-  const newUsers30d = allProfiles?.filter((p: any) => p.created_at >= thirtyDaysAgo).length ?? 0;
+  const newUsers30d = allProfiles?.filter((p) => p.created_at >= thirtyDaysAgo).length ?? 0;
   const totalStatii = allStatii?.length ?? 0;
-  const activeStatii = allStatii?.filter((s: any) => s.activa).length ?? 0;
+  const activeStatii = allStatii?.filter((s) => s.activa).length ?? 0;
   // Cel puțin suma din sms_quota (cifra de dinainte): rândurile din mesaje dispar odată cu
   // stația ștearsă (ON DELETE CASCADE) sau lipsesc dacă salvarea lor a eșuat.
   const smsIncluseLuna = (smsQuota ?? []).reduce((sum, q) => sum + (q.sms_trimise ?? 0), 0);
   const smsSentMonth = Math.max(smsTrimiseLuna ?? 0, smsIncluseLuna);
-  const revenueTotal = (purchases as any[])?.reduce((sum: number, p: any) => sum + (p.pret_total ?? 0), 0) ?? 0;
-  const revenueMonth = (purchases as any[])?.filter((p: any) => p.created_at >= thisMonth)
-    .reduce((sum: number, p: any) => sum + (p.pret_total ?? 0), 0) ?? 0;
+  const revenueTotal = purchases?.reduce((sum: number, p) => sum + (p.pret_total ?? 0), 0) ?? 0;
+  const revenueMonth = purchases?.filter((p) => p.created_at !== null && p.created_at >= thisMonth)
+    .reduce((sum: number, p) => sum + (p.pret_total ?? 0), 0) ?? 0;
 
-  const planCounts = allProfiles?.reduce((acc: Record<string, number>, p: any) => {
+  const planCounts = allProfiles?.reduce((acc: Record<string, number>, p) => {
     acc[p.plan] = (acc[p.plan] ?? 0) + 1;
     return acc;
   }, {}) ?? {};
@@ -212,7 +212,7 @@ export default async function AdminOverviewPage() {
             </Link>
           </div>
           <div className="space-y-2">
-            {recentUsers?.map((u: any) => (
+            {recentUsers?.map((u) => (
               <div key={u.id} className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6] last:border-0">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-[#111318] truncate">{u.full_name || u.email}</p>
@@ -246,10 +246,10 @@ export default async function AdminOverviewPage() {
             </Link>
           </div>
           <div className="space-y-2">
-            {(recentPayments as any[])?.length === 0 && (
+            {recentPayments?.length === 0 && (
               <p className="text-sm text-[#9CA3AF] text-center py-4">Nicio plată încă</p>
             )}
-            {(recentPayments as any[])?.map((p: any) => {
+            {recentPayments?.map((p) => {
               const profile = Array.isArray(p.profiles) ? p.profiles[0] : p.profiles;
               return (
                 <div key={p.id} className="flex items-center justify-between py-1.5 border-b border-[#F3F4F6] last:border-0">
@@ -262,7 +262,7 @@ export default async function AdminOverviewPage() {
                   <div className="flex items-center gap-2 shrink-0 ml-2">
                     <span className="text-sm font-bold text-[#059669]">€{Number(p.pret_total).toFixed(2)}</span>
                     <span className="text-[10px] text-[#9CA3AF]">
-                      {format(new Date(p.created_at), "d MMM", { locale: ro })}
+                      {format(new Date(p.created_at ?? 0), "d MMM", { locale: ro })}
                     </span>
                   </div>
                 </div>

@@ -13,7 +13,10 @@ interface OverviewChartsProps {
   revenueByMonth: MonthData[];
 }
 
-function CustomTooltipUsers({ active, payload, label }: any) {
+/** Câmpurile din tooltip-ul recharts folosite aici. */
+type TooltipGrafic = { active?: boolean; payload?: { value: number }[]; label?: string };
+
+function CustomTooltipUsers({ active, payload, label }: TooltipGrafic) {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-white border border-[#E5E7EB] rounded-lg shadow-sm px-3 py-2 text-xs">
@@ -23,7 +26,7 @@ function CustomTooltipUsers({ active, payload, label }: any) {
   );
 }
 
-function CustomTooltipRevenue({ active, payload, label }: any) {
+function CustomTooltipRevenue({ active, payload, label }: TooltipGrafic) {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-white border border-[#E5E7EB] rounded-lg shadow-sm px-3 py-2 text-xs">

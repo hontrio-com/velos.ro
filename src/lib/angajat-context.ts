@@ -3,6 +3,7 @@ import "server-only";
 import { areAccesActiune } from "@/lib/acces-actiune";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database.types";
 
 export interface OwnerContext {
   role: "owner" | "angajat";
@@ -19,13 +20,13 @@ export interface OwnerContext {
  * - If angajat: ownerId = their owner's profile id (for station ownership checks)
  */
 export async function getOwnerContext(
-  supabase: SupabaseClient<any>,
+  supabase: SupabaseClient<Database>,
   userId: string
 ): Promise<OwnerContext | null> {
   // Plan valabil, cont nesuspendat, angajat cu permisiunea „Programări”.
   if (!(await areAccesActiune("programari"))) return null;
 
-  const { data: profile } = await (supabase as any)
+  const { data: profile } = await supabase
     .from("profiles")
     .select("role, owner_profile_id")
     .eq("id", userId)
@@ -33,7 +34,7 @@ export async function getOwnerContext(
 
   if (!profile) return null;
 
-  const role: "owner" | "angajat" = profile.role ?? "owner";
+  const role = profile.role ?? "owner";
 
   if (role === "owner") {
     return {
@@ -50,7 +51,7 @@ export async function getOwnerContext(
   const ownerProfileId = profile.owner_profile_id;
   if (!ownerProfileId) return null;
 
-  const { data: angajat } = await (supabase as any)
+  const { data: angajat } = await supabase
     .from("angajati")
     .select("id, nume, functie, statie_id")
     .eq("profile_id", userId)

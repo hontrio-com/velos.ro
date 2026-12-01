@@ -10,7 +10,7 @@ export default async function AdminSuportPage() {
   await cereAdminPagina();
   const supabase = createServiceClient();
 
-  const { data: tichete } = await (supabase as any)
+  const { data: tichete } = await supabase
     .from("tichete")
     .select("*, profiles(email, full_name)")
     .order("updated_at", { ascending: false });

@@ -36,7 +36,7 @@ export async function trimiteRecenzieAction(
   if (!client?.telefon || client.sms_optin === false) return { success: true };
 
   // Verifică setările recenzii pentru stație
-  const { data: setari } = await (supabase as any)
+  const { data: setari } = await supabase
     .from("setari_statie")
     .select("recenzii_activ, google_review_url")
     .eq("statie_id", p.statie_id)

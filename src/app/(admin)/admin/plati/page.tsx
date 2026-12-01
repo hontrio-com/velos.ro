@@ -9,7 +9,7 @@ export default async function AdminPlatiPage() {
   await cereAdminPagina();
   const supabase = createServiceClient();
 
-  const { data: payments } = await (supabase as any)
+  const { data: payments } = await supabase
     .from("sms_purchases")
     .select(`
       id, profile_id, stripe_session_id, stripe_payment_intent,
@@ -18,7 +18,7 @@ export default async function AdminPlatiPage() {
     `)
     .order("created_at", { ascending: false });
 
-  const normalized = (payments as any[])?.map((p: any) => ({
+  const normalized = payments?.map((p) => ({
     ...p,
     profile: Array.isArray(p.profiles) ? p.profiles[0] : p.profiles,
   })) ?? [];

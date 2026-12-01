@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cereMfaAdmin } from "@/lib/mfa-admin";
 import { createServiceClient } from "@/lib/supabase/service";
 import { sendContSuspendatEmail, sendContReactivatEmail } from "@/lib/email";
+import type { Json } from "@/types/database.types";
 
 interface AdminUser { id: string; email: string }
 
@@ -26,11 +27,11 @@ async function logAudit(
   targetType: string,
   targetId: string,
   targetLabel: string,
-  detalii?: Record<string, unknown>
+  detalii?: { [cheie: string]: Json | undefined }
 ) {
   try {
     const supabase = createServiceClient();
-    await (supabase as any).from("admin_audit_log").insert({
+    await supabase.from("admin_audit_log").insert({
       admin_id: admin.id,
       admin_email: admin.email,
       actiune,
@@ -132,7 +133,7 @@ export async function suspendUser(profileId: string, reason: string) {
 
   if (data?.email) {
     await sendContSuspendatEmail(data.email, {
-      numeComplet: (data as any).full_name ?? data.email,
+      numeComplet: data.full_name ?? data.email,
       motiv: reason || undefined,
     }).catch(console.error);
   }
@@ -151,7 +152,7 @@ export async function unsuspendUser(profileId: string) {
 
   if (data?.email) {
     await sendContReactivatEmail(data.email, {
-      numeComplet: (data as any).full_name ?? data.email,
+      numeComplet: data.full_name ?? data.email,
     }).catch(console.error);
   }
 }
@@ -228,7 +229,7 @@ export async function updateAdminSetting(
   }
 
   const supabase = createServiceClient();
-  const { error } = await (supabase as any).from("admin_settings").upsert(
+  const { error } = await supabase.from("admin_settings").upsert(
     { cheie, valoare: deSalvat, updated_at: new Date().toISOString() },
     { onConflict: "cheie" }
   );
@@ -254,7 +255,7 @@ export async function sendBroadcast(data: {
 
   let query = supabase.from("profiles").select("id").is("suspended_at", null);
   if (data.target !== "all") {
-    query = (query as any).eq("plan", data.target);
+    query = query.eq("plan", data.target);
   }
   const { data: profiles } = await query;
   if (!profiles || profiles.length === 0) return { count: 0 };
@@ -279,7 +280,8 @@ export async function sendBroadcast(data: {
 
 // ── Audit Log ────────────────────────────────────────────────────
 
-export async function getAuditLog(limit = 200): Promise<Array<{
+/** Un rând din jurnal; detalii (jsonb) e obiectul scris de logAudit, sau null. */
+type RandAudit = {
   id: string;
   admin_email: string;
   actiune: string;
@@ -287,13 +289,15 @@ export async function getAuditLog(limit = 200): Promise<Array<{
   target_label: string | null;
   detalii: Record<string, unknown> | null;
   created_at: string;
-}>> {
+};
+
+export async function getAuditLog(limit = 200): Promise<RandAudit[]> {
   await requireAdmin();
   const supabase = createServiceClient();
-  const { data } = await (supabase as any)
+  const { data } = await supabase
     .from("admin_audit_log")
     .select("id, admin_email, actiune, target_type, target_label, detalii, created_at")
     .order("created_at", { ascending: false })
     .limit(limit);
-  return (data as any[]) ?? [];
+  return (data ?? []) as RandAudit[];
 }

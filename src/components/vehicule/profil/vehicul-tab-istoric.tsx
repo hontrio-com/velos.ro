@@ -97,7 +97,7 @@ export function VehiculTabIstoric({ vehiculId, statieId, nrInmatriculare, userSt
       ]);
 
       // ── Cross-stație: aceeași mașină la alte stații ale aceluiași owner ──
-      let crossProgramari: typeof programari = [];
+      let crossProgramari: (NonNullable<typeof programari>[number] & { _statieName?: string })[] = [];
       if (otherStatiiIds.length > 0) {
         const { data: otherVehicule } = await supabase
           .from("vehicule")
@@ -120,10 +120,10 @@ export function VehiculTabIstoric({ vehiculId, statieId, nrInmatriculare, userSt
 
           // Atașăm statieName pe fiecare programare cross
           crossProgramari = (cp ?? []).map(p => {
-            const ov = otherVehicule.find(v => v.id === (p as any).vehicul_id);
+            const ov = otherVehicule.find(v => v.id === p.vehicul_id);
             const statieNume = userStatii.find(s => s.id === ov?.statie_id)?.nume;
             return { ...p, _statieName: statieNume };
-          }) as typeof programari;
+          });
         }
       }
 
@@ -176,7 +176,7 @@ export function VehiculTabIstoric({ vehiculId, statieId, nrInmatriculare, userSt
 
       addProgramariToTimeline(programari);
       // Cross-stație: fiecare programare cu statieName individual
-      for (const cp of crossProgramari as any[]) {
+      for (const cp of crossProgramari) {
         addProgramariToTimeline([cp], cp._statieName);
       }
 

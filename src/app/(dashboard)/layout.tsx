@@ -34,7 +34,7 @@ export default async function DashboardLayout({
   // proprietari; pentru un angajat, citirea e ieftină și ignorată.
   const [impersonare, { data: profileRaw }, { data: statiiProprietar }, statieActiva] = await Promise.all([
     getImpersonare(),
-    (supabase as any)
+    supabase
       .from("profiles")
       .select("full_name, suspended_at, plan, subscription_status, trial_expires_at, onboarding_completed, role, owner_profile_id, is_admin")
       .eq("id", user.id)

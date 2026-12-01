@@ -5,7 +5,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createServiceClient();
 
   // Get all active smart pages
-  const { data: smartPages } = await (supabase as any)
+  const { data: smartPages } = await supabase
     .from("smart_page")
     .select("statie_id, updated_at")
     .eq("activa", true);

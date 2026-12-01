@@ -103,7 +103,7 @@ export function StatiiAdminClient({ statii: initialStatii }: { statii: Statie[] 
         </div>
         <select
           value={filter}
-          onChange={(e) => setFilter(e.target.value as any)}
+          onChange={(e) => setFilter(e.target.value as typeof filter)}
           className="px-3 py-2 text-sm border border-[#E5E7EB] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#1877F2]/20"
         >
           <option value="all">Toate</option>

@@ -11,7 +11,7 @@ function getStripeInstance(): Stripe {
 
 export const stripe = new Proxy({} as Stripe, {
   get(_, prop: string | symbol) {
-    return (getStripeInstance() as any)[prop as string];
+    return Reflect.get(getStripeInstance(), prop);
   },
 });
 

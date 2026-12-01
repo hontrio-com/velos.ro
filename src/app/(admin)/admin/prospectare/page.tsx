@@ -11,14 +11,18 @@ const STATUS_LIST: StatusCrm[] = [
   "refuzat", "foloseste_alt_soft", "are_soft_custom",
 ];
 
-async function fetchAllPages(supabase: any, table: string, select: string, filters?: (q: any) => any) {
+/**
+ * Toate rândurile, în pagini de 1000 (plafonul PostgREST). La eroare se oprește și
+ * întoarce ce a citit până atunci.
+ */
+async function fetchAllPages<T>(
+  cerere: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>
+): Promise<T[]> {
   const PAGE = 1000;
-  const all: any[] = [];
+  const all: T[] = [];
   let from = 0;
   while (true) {
-    let q = supabase.from(table).select(select).range(from, from + PAGE - 1);
-    if (filters) q = filters(q);
-    const { data, error } = await q;
+    const { data, error } = await cerere(from, from + PAGE - 1);
     if (error || !data || data.length === 0) break;
     all.push(...data);
     if (data.length < PAGE) break;
@@ -33,22 +37,30 @@ export default async function ProspectarePage() {
 
   // Fetch statii + crm în paralel, join în cod (evită problema cache schema PostgREST)
   const [statiiRaw, crmRaw] = await Promise.all([
-    fetchAllPages(
-      supabase,
-      "statii_rar",
-      "id, cod_statie, denumire, localitate, judet, adresa, telefon, email, persoana_contact, clase_autorizare, nr_linii, data_valabilitate_sfarsit, status_autorizare",
-      (q: any) => q.not("telefon", "is", null).not("telefon", "eq", "").order("denumire", { ascending: true })
+    fetchAllPages((from, to) =>
+      supabase
+        .from("statii_rar")
+        .select("id, cod_statie, denumire, localitate, judet, adresa, telefon, email, persoana_contact, clase_autorizare, nr_linii, data_valabilitate_sfarsit, status_autorizare")
+        .range(from, to)
+        .not("telefon", "is", null)
+        .not("telefon", "eq", "")
+        .order("denumire", { ascending: true })
     ),
-    fetchAllPages(supabase, "statii_rar_crm", "statie_rar_id, status, canal_contact, note, data_contact, updated_at"),
+    fetchAllPages((from, to) =>
+      supabase
+        .from("statii_rar_crm")
+        .select("statie_rar_id, status, canal_contact, note, data_contact, updated_at")
+        .range(from, to)
+    ),
   ]);
 
   // Build lookup map CRM by statie_rar_id
-  const crmMap = new Map<string, any>();
+  const crmMap = new Map<string, (typeof crmRaw)[number]>();
   for (const c of crmRaw) {
     crmMap.set(c.statie_rar_id, c);
   }
 
-  const statii = (statiiRaw ?? []).map((s: any) => ({
+  const statii = (statiiRaw ?? []).map((s) => ({
     ...s,
     crm: crmMap.get(s.id) ?? null,
   }));
@@ -62,7 +74,7 @@ export default async function ProspectarePage() {
 
   // Judete list
   const judete = Array.from(
-    new Set(statii.map((s: any) => s.judet).filter(Boolean) as string[])
+    new Set(statii.map((s) => s.judet).filter(Boolean) as string[])
   ).sort();
 
   return (

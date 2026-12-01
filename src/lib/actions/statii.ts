@@ -405,7 +405,7 @@ export async function updateRecenziiAction(
 
   if (!statie) return { error: "Stație negăsită" };
 
-  const { error } = await (supabase as any)
+  const { error } = await supabase
     .from("setari_statie")
     .upsert(
       { statie_id: statieId, ...data },
