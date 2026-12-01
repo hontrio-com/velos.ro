@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { sendContSuspendatEmail, sendContReactivatEmail } from "@/lib/actions/email";
+import { sendContSuspendatEmail, sendContReactivatEmail } from "@/lib/email";
 
 interface AdminUser { id: string; email: string }
 

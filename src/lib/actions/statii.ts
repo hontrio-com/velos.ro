@@ -1,5 +1,5 @@
 "use server";
-import { sendStatieNouaEmail } from "@/lib/actions/email";
+import { sendStatieNouaEmail } from "@/lib/email";
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";

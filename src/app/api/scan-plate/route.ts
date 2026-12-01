@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { areAccesLaDate, type StareAcces } from "@/lib/acces-rute";
+import { inLimita, MESAJ_LIMITA } from "@/lib/limita-rata";
 
 let _anthropic: import("@anthropic-ai/sdk").default | null = null;
 function getAnthropic() {
@@ -20,6 +22,16 @@ export async function POST(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ plate: null, error: "Neautorizat" }, { status: 401 });
+  }
+
+  // Doar conturi cu plan valabil (sau angajații lor) și cel mult 30 de scanări pe
+  // oră per utilizator: altfel orice cont nou ar putea rula scanări plătite în buclă.
+  const { data: stare } = await supabase.rpc("stare_acces");
+  if (!areAccesLaDate((stare ?? null) as unknown as StareAcces | null)) {
+    return NextResponse.json({ plate: null, error: "Contul nu are un plan activ." }, { status: 403 });
+  }
+  if (!(await inLimita(`scan:${user.id}`, 3600, 30))) {
+    return NextResponse.json({ plate: null, error: MESAJ_LIMITA }, { status: 429 });
   }
 
   const formData = await request.formData();

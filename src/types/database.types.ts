@@ -1480,6 +1480,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      consuma_limita: {
+        Args: { p_cheie: string; p_fereastra_secunde: number; p_maxim: number }
+        Returns: boolean
+      }
       consuma_credit_sms: {
         Args: { p_count?: number; p_profile_id: string }
         Returns: number

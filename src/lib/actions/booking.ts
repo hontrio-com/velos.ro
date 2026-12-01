@@ -1,5 +1,5 @@
 "use server";
-import { sendBookingOnlineEmail, sendConfirmareProgramareEmail } from "@/lib/actions/email";
+import { sendBookingOnlineEmail, sendConfirmareProgramareEmail } from "@/lib/email";
 import { createServiceClient } from "@/lib/supabase/service";
 import { normalizeazaTelefon } from "@/lib/phone";
 import { fetchAll } from "@/lib/fetch-all";

@@ -1,9 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
-import { IMPERSONARE_COOKIE, parseImpersonareCookie } from "@/lib/impersonation-shared";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { IMPERSONARE_COOKIE, idSesiune, parseImpersonareCookie } from "@/lib/impersonation-shared";
+import { jurnalizeazaActiuneImpersonare } from "@/lib/jurnal-impersonare";
 import { decizieAcces, esteRutaAdmin, esteRutaDashboard, type StareAcces } from "@/lib/acces-rute";
 
-export async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -37,6 +38,17 @@ export async function proxy(request: NextRequest) {
   const impersonare = parseImpersonareCookie(request.cookies.get(IMPERSONARE_COOKIE)?.value);
   if (impersonare && Date.now() > impersonare.expires_at) {
     return NextResponse.redirect(new URL("/api/admin/impersonare/stop", request.url));
+  }
+
+  // În impersonare, fiecare acțiune server a adminului în contul clientului intră în
+  // jurnalul de audit (pagina + acțiunea) — doar din sesiunea deschisă la pornire.
+  // În fundal: răspunsul nu așteaptă scrierea.
+  const actiuneServer = request.method === "POST" ? request.headers.get("next-action") : null;
+  if (impersonare && user && actiuneServer) {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (idSesiune(session?.access_token) === impersonare.session_id) {
+      event.waitUntil(jurnalizeazaActiuneImpersonare(impersonare, user.id, pathname, actiuneServer));
+    }
   }
 
   const protectedRoutes = [

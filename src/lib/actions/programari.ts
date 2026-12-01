@@ -11,7 +11,7 @@ import {
   sendProgramareAnulataEmail,
   sendRezultatItpEmail,
   sendAngajatActivitateEmail,
-} from "@/lib/actions/email";
+} from "@/lib/email";
 import { getOwnerContext } from "@/lib/angajat-context";
 import { citesteCheiPozeActive, purjeazaChei } from "@/lib/poze-itp/server";
 

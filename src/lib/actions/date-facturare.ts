@@ -8,6 +8,7 @@ import { cautaFirmaAnaf } from "@/lib/anaf";
 import type { FirmaAnaf } from "@/lib/anaf-firma";
 import { reemiteFacturiBlocate } from "@/lib/facturare";
 import { PREFIX_DATE_FACTURARE } from "@/lib/validare-facturare";
+import { inLimita, MESAJ_LIMITA } from "@/lib/limita-rata";
 
 const DOAR_PROPRIETARUL = "Doar proprietarul contului poate schimba datele de facturare.";
 
@@ -28,8 +29,11 @@ const cuiAcceptat = (cui: unknown): cui is string => typeof cui === "string" && 
 export async function cautaFirmaAction(
   cui: string
 ): Promise<{ success: true; firma: FirmaAnaf } | { success: false; error: string }> {
-  if (!(await proprietarCurent())) return { success: false, error: DOAR_PROPRIETARUL };
+  const profileId = await proprietarCurent();
+  if (!profileId) return { success: false, error: DOAR_PROPRIETARUL };
   if (!cuiAcceptat(cui)) return { success: false, error: "Scrie CUI-ul firmei (ex. 12345678 sau RO12345678)." };
+  // ANAF limitează la o cerere pe secundă pentru tot serverul: cel mult 20 de căutări pe oră per cont.
+  if (!(await inLimita(`anaf:${profileId}`, 3600, 20))) return { success: false, error: MESAJ_LIMITA };
   const r = await cautaFirmaAnaf(cui);
   return r.ok ? { success: true, firma: r.firma } : { success: false, error: r.mesaj };
 }

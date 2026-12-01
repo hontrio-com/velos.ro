@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { inLimita, ipClient } from "@/lib/limita-rata";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function detectSource(referer: string | null): string {
   if (!referer) return "direct";
@@ -26,8 +29,12 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { statieId, referer: bodyReferer } = body;
-    if (!statieId || typeof statieId !== "string") {
+    if (typeof statieId !== "string" || !UUID.test(statieId)) {
       return NextResponse.json({ ok: false }, { status: 400 });
+    }
+    // Vizitele unui IP pe o stație: cel mult 30 pe oră (statisticile nu se umflă cu un script).
+    if (!(await inLimita(`track:${await ipClient()}:${statieId}`, 3600, 30))) {
+      return NextResponse.json({ ok: true });
     }
 
     const ua = req.headers.get("user-agent");
@@ -38,6 +45,15 @@ export async function POST(req: NextRequest) {
     const device = detectDevice(ua);
 
     const supabase = createServiceClient();
+    // Doar paginile publice active.
+    const { data: pagina } = await supabase
+      .from("smart_page")
+      .select("statie_id")
+      .eq("statie_id", statieId)
+      .eq("activa", true)
+      .maybeSingle();
+    if (!pagina) return NextResponse.json({ ok: true });
+
     await (supabase as any).from("smart_page_views").insert({
       statie_id: statieId,
       source,

@@ -7,12 +7,13 @@ import {
   registerSchema,
   forgotPasswordSchema,
 } from "@/lib/validations/auth";
-import { sendBunVenitEmail, sendResetParolaEmail } from "@/lib/actions/email";
+import { sendBunVenitEmail, sendResetParolaEmail } from "@/lib/email";
 import { createServiceClient } from "@/lib/supabase/service";
 import { headers, cookies } from "next/headers";
 import { sendMetaEvent } from "@/lib/meta-conversions";
 import { clearImpersonareCookies } from "@/lib/impersonation";
 import { destinatieDupaAutentificare } from "@/lib/destinatie-acces";
+import { inLimita, ipClient, MESAJ_LIMITA } from "@/lib/limita-rata";
 
 export async function loginAction(
   _prev: { error: string } | null,
@@ -27,6 +28,13 @@ export async function loginAction(
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message };
+  }
+
+  // Încercări de parole: cel mult 20 la 10 minute de pe un IP și 10 pe un email.
+  const ip = await ipClient();
+  const email = parsed.data.email.trim().toLowerCase();
+  if (!(await inLimita(`login:ip:${ip}`, 600, 20)) || !(await inLimita(`login:email:${email}`, 600, 10))) {
+    return { error: MESAJ_LIMITA };
   }
 
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -56,6 +64,11 @@ export async function registerAction(
     return { error: parsed.error.issues[0].message };
   }
 
+  // Conturi noi: cel mult 5 pe oră de pe același IP.
+  if (!(await inLimita(`register:ip:${await ipClient()}`, 3600, 5))) {
+    return { error: MESAJ_LIMITA };
+  }
+
   const { error, data } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -68,7 +81,8 @@ export async function registerAction(
     if (error.message.includes("already registered")) {
       return { error: "Există deja un cont cu acest email" };
     }
-    return { error: error.message };
+    console.error("[register]", error.message);
+    return { error: "Contul nu a putut fi creat. Încearcă din nou peste câteva minute." };
   }
 
   await sendBunVenitEmail(parsed.data.email, parsed.data.full_name).catch(console.error);
@@ -138,33 +152,42 @@ export async function forgotPasswordAction(
     return { error: parsed.error.issues[0].message };
   }
 
+  // Același răspuns indiferent dacă emailul are cont (nu se pot afla conturile
+  // existente), iar emailurile de resetare sunt limitate: 3 pe oră per adresă și
+  // 10 pe oră per IP. Erorile rămân în jurnalul serverului.
+  const email = parsed.data.email.trim().toLowerCase();
+  if (!(await inLimita(`reset:ip:${await ipClient()}`, 3600, 10))) {
+    return { error: MESAJ_LIMITA };
+  }
+  if (!(await inLimita(`reset:email:${email}`, 3600, 3))) {
+    return { error: "", success: true };
+  }
+
   const serviceSupabase = createServiceClient();
 
-  // Fetch profile name for personalized email
   const { data: profile } = await serviceSupabase
     .from("profiles")
     .select("full_name")
-    .eq("email", parsed.data.email)
+    .eq("email", email)
     .maybeSingle();
+  if (!profile) return { error: "", success: true };
 
-  // Generate reset link via Admin API so we can send it through Resend
+  // Linkul de resetare prin Admin API, ca emailul să plece prin Resend.
   const { data: linkData, error: linkError } = await serviceSupabase.auth.admin.generateLink({
     type: "recovery",
-    email: parsed.data.email,
+    email,
     options: {
       redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
     },
   });
+  const resetUrl = (linkData as { properties?: { action_link?: string } } | null)?.properties?.action_link;
+  if (linkError || !resetUrl) {
+    console.error("[reset-parola] linkul nu a putut fi generat:", linkError?.message);
+    return { error: "", success: true };
+  }
 
-  if (linkError) return { error: linkError.message };
-
-  const resetUrl = (linkData as any)?.properties?.action_link as string | undefined;
-  if (!resetUrl) return { error: "Nu am putut genera link-ul de resetare" };
-
-  await sendResetParolaEmail(
-    parsed.data.email,
-    profile?.full_name ?? parsed.data.email,
-    resetUrl
+  await sendResetParolaEmail(email, profile.full_name ?? email, resetUrl).catch((err) =>
+    console.error("[reset-parola] emailul nu a plecat:", err)
   );
 
   return { error: "", success: true };

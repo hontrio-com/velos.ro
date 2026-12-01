@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { revalidatePath } from "next/cache";
-import { sendAngajatInvitatieEmail } from "@/lib/actions/email";
+import { sendAngajatInvitatieEmail } from "@/lib/email";
 import type { Angajat, Permisiuni, ActionResult } from "@/lib/actions/angajati-types";
 
 // ─────────────────────────────────────────────────────────────────────────────

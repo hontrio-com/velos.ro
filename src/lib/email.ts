@@ -1,4 +1,6 @@
-"use server";
+// Emailurile platformei. NU e un modul de acțiuni server: funcțiile de aici nu
+// trebuie să poată fi apelate din browser (ar trimite emailuri cu text arbitrar).
+import "server-only";
 
 import { sendEmail } from "@/lib/resend";
 import { BunVenitEmail } from "@/emails/bun-venit";

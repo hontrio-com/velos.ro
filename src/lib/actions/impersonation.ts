@@ -90,7 +90,8 @@ export async function startImpersonation(profileId: string) {
 
   await logAuditImpersonare(
     "impersonate_start", user.id, adminProfile.email, target.id, target.email,
-    { durata_maxima_minute: DURATA_MINUTE }
+    // session_id: jurnalul acțiunilor din impersonare se leagă de această pornire.
+    { durata_maxima_minute: DURATA_MINUTE, session_id: sesiuneTinta }
   );
 
   redirect(await destinatieDupaAutentificare(supabase));

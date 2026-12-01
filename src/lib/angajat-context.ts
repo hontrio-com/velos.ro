@@ -1,4 +1,5 @@
-"use server";
+// Contextul angajatului pentru acțiunile server — modul doar de server, nu acțiune.
+import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
