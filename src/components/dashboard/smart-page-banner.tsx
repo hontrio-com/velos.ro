@@ -23,7 +23,7 @@ export function SmartPageBanner({ slug }: SmartPageBannerProps) {
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <Link
-          href={`https://velos.ro/${slug}`}
+          href={`https://www.velos.ro/${slug}`}
           target="_blank"
           className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-[#E5E7EB] px-3 py-2 text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] transition-colors shadow-sm"
         >

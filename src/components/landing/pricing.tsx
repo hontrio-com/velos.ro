@@ -78,7 +78,8 @@ const PLANS = [
       "Onboarding personalizat",
     ],
     cta: "Alege Enterprise",
-    href: "/contact",
+    // Nu există o pagină de contact: discuția pentru Enterprise pornește pe WhatsApp.
+    href: "https://wa.me/40757941553?text=" + encodeURIComponent("Bună! Sunt interesat de planul Enterprise Velos."),
     highlight: false,
   },
 ];

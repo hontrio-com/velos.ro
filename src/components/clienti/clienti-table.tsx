@@ -60,7 +60,8 @@ function exportCsv(rows: ClientRow[]) {
       .join(",")
   );
   const csv = [headers.join(","), ...lines].join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  // BOM-ul UTF-8: fără el, Excel deschide fișierul în altă codificare și strică diacriticele.
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

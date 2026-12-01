@@ -74,7 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: statie.nume, robots: { index: false, follow: false } };
   }
   const location = [statie.localitate, statie.judet].filter(Boolean).join(", ");
-  const canonicalUrl = `https://velos.ro/${slug}`;
+  const canonicalUrl = `https://www.velos.ro/${slug}`;
   const title = `ITP ${statie.localitate ?? statie.nume} — ${statie.nume} | Programare Online`;
   const description = smartPage?.seo_description ??
     `Programare ITP online la ${statie.nume}${location ? ` din ${location}` : ""}. Slot-uri disponibile, confirmare imediată. Rapid, simplu, fără așteptare.`;
@@ -173,7 +173,7 @@ export default async function SmartPage({ params }: Props) {
     : `https://maps.google.com/maps?q=${encodeURIComponent(location)}&output=embed`;
 
   // JSON-LD LocalBusiness schema
-  const canonicalUrl = `https://velos.ro/${slug}`;
+  const canonicalUrl = `https://www.velos.ro/${slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": ["AutoRepair", "LocalBusiness"],

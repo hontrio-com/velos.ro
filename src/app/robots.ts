@@ -23,6 +23,6 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: "https://velos.ro/sitemap.xml",
+    sitemap: "https://www.velos.ro/sitemap.xml",
   };
 }
