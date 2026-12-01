@@ -116,8 +116,8 @@ function NewTichetForm({ onSuccess, onCancel }: { onSuccess: (id: string) => voi
 
       {/* Titlu */}
       <div className="space-y-1.5">
-        <label className="text-sm font-medium text-[#374151]">Titlu <span className="text-red-500">*</span></label>
-        <input
+        <label htmlFor="ajutor-client-titlu" className="text-sm font-medium text-[#374151]">Titlu <span className="text-red-500">*</span></label>
+        <input id="ajutor-client-titlu"
           type="text"
           value={titlu}
           onChange={(e) => setTitlu(e.target.value)}
@@ -128,8 +128,8 @@ function NewTichetForm({ onSuccess, onCancel }: { onSuccess: (id: string) => voi
 
       {/* Descriere */}
       <div className="space-y-1.5">
-        <label className="text-sm font-medium text-[#374151]">Descriere <span className="text-red-500">*</span></label>
-        <Textarea
+        <label htmlFor="ajutor-client-descriere" className="text-sm font-medium text-[#374151]">Descriere <span className="text-red-500">*</span></label>
+        <Textarea id="ajutor-client-descriere"
           value={mesaj}
           onChange={(e) => setMesaj(e.target.value)}
           placeholder="Descrie cât mai detaliat problema, pașii urmați, și ce rezultat ai primit..."

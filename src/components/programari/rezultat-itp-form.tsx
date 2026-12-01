@@ -184,8 +184,8 @@ export function RezultatItpForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label>Inspector (opțional)</Label>
-        <Input
+        <Label htmlFor="rezultat-itp-form-inspector-optional">Inspector (opțional)</Label>
+        <Input id="rezultat-itp-form-inspector-optional"
           value={inspector}
           onChange={(e) => setInspector(e.target.value)}
           placeholder="Nume inspector"
@@ -193,8 +193,8 @@ export function RezultatItpForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label>Observații tehnice (opțional)</Label>
-        <Textarea
+        <Label htmlFor="rezultat-itp-form-observatii-tehnice-optional">Observații tehnice (opțional)</Label>
+        <Textarea id="rezultat-itp-form-observatii-tehnice-optional"
           value={observatii}
           onChange={(e) => setObservatii(e.target.value)}
           rows={2}

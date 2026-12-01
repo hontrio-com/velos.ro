@@ -403,10 +403,10 @@ export function StatieWizard() {
                   Identificare
                 </p>
                 <div className="space-y-1.5">
-                  <Label>
+                  <Label htmlFor="statie-wizard-nume-statie">
                     Nume stație <span className="text-destructive">*</span>
                   </Label>
-                  <Input
+                  <Input id="statie-wizard-nume-statie"
                     {...pas1.register("nume")}
                     placeholder="Auto Test Cluj"
                   />
@@ -423,8 +423,8 @@ export function StatieWizard() {
                 </div>
                 {slugManual && (
                   <div className="space-y-1.5">
-                    <Label>Slug URL</Label>
-                    <Input
+                    <Label htmlFor="statie-wizard-slug-url">Slug URL</Label>
+                    <Input id="statie-wizard-slug-url"
                       {...pas1.register("slug")}
                       placeholder="auto-test-cluj"
                     />
@@ -447,8 +447,8 @@ export function StatieWizard() {
                 </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label>Telefon</Label>
-                    <Input
+                    <Label htmlFor="statie-wizard-telefon">Telefon</Label>
+                    <Input id="statie-wizard-telefon"
                       {...pas1.register("telefon")}
                       placeholder="0722 123 456 sau +39 333 1234567"
                     />
@@ -460,8 +460,8 @@ export function StatieWizard() {
                     )}
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Email</Label>
-                    <Input
+                    <Label htmlFor="statie-wizard-email">Email</Label>
+                    <Input id="statie-wizard-email"
                       {...pas1.register("email")}
                       type="email"
                       placeholder="contact@statie.ro"
@@ -475,8 +475,8 @@ export function StatieWizard() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Website</Label>
-                  <Input
+                  <Label htmlFor="statie-wizard-website">Website</Label>
+                  <Input id="statie-wizard-website"
                     {...pas1.register("website")}
                     placeholder="https://statie.ro"
                   />
@@ -493,8 +493,8 @@ export function StatieWizard() {
                 </p>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label>CUI</Label>
-                    <Input
+                    <Label htmlFor="statie-wizard-cui">CUI</Label>
+                    <Input id="statie-wizard-cui"
                       {...pas1.register("cui")}
                       placeholder="RO12345678"
                     />
@@ -506,8 +506,8 @@ export function StatieWizard() {
                     )}
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Nr. autorizație RAR</Label>
-                    <Input
+                    <Label htmlFor="statie-wizard-nr-autorizatie-rar">Nr. autorizație RAR</Label>
+                    <Input id="statie-wizard-nr-autorizatie-rar"
                       {...pas1.register("nr_autorizatie_rar")}
                       placeholder="ITP-0000/2024"
                     />

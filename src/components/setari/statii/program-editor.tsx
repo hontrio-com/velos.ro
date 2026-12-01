@@ -214,12 +214,12 @@ export function ProgramEditor({
         </div>
 
         <div className="space-y-2">
-          <Label className="text-sm font-medium">Durata slot</Label>
+          <Label htmlFor="program-editor-durata-slot" className="text-sm font-medium">Durata slot</Label>
           <Select
             value={String(durataSlot)}
             onValueChange={(v) => { if (v) onDurataChange(Number(v)); }}
           >
-            <SelectTrigger className="w-32">
+            <SelectTrigger id="program-editor-durata-slot" className="w-32">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

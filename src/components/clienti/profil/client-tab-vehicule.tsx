@@ -268,10 +268,10 @@ export function ClientTabVehicule({
               <input type="hidden" {...register("client_id")} value={clientId} />
 
               <div className="space-y-1.5">
-                <Label className="text-[#374151]">
+                <Label htmlFor="client-tab-vehicule-nr-inmatriculare" className="text-[#374151]">
                   Nr. înmatriculare <span className="text-red-500">*</span>
                 </Label>
-                <Input
+                <Input id="client-tab-vehicule-nr-inmatriculare"
                   {...register("nr_inmatriculare")}
                   className="border-[#E5E7EB] font-mono uppercase"
                   placeholder="B 123 ABC"
@@ -285,10 +285,10 @@ export function ClientTabVehicule({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-[#374151]">
+                  <Label htmlFor="client-tab-vehicule-marca" className="text-[#374151]">
                     Marcă <span className="text-red-500">*</span>
                   </Label>
-                  <Input
+                  <Input id="client-tab-vehicule-marca"
                     {...register("marca")}
                     className="border-[#E5E7EB]"
                     placeholder="Dacia"
@@ -298,10 +298,10 @@ export function ClientTabVehicule({
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[#374151]">
+                  <Label htmlFor="client-tab-vehicule-model" className="text-[#374151]">
                     Model <span className="text-red-500">*</span>
                   </Label>
-                  <Input
+                  <Input id="client-tab-vehicule-model"
                     {...register("model")}
                     className="border-[#E5E7EB]"
                     placeholder="Logan"
@@ -331,8 +331,8 @@ export function ClientTabVehicule({
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[#374151]">Culoare</Label>
-                  <Input
+                  <Label htmlFor="client-tab-vehicule-culoare" className="text-[#374151]">Culoare</Label>
+                  <Input id="client-tab-vehicule-culoare"
                     {...register("culoare")}
                     className="border-[#E5E7EB]"
                     placeholder="Alb"
@@ -341,8 +341,8 @@ export function ClientTabVehicule({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[#374151]">Serie șasiu (VIN)</Label>
-                <Input
+                <Label htmlFor="client-tab-vehicule-serie-sasiu-vin" className="text-[#374151]">Serie șasiu (VIN)</Label>
+                <Input id="client-tab-vehicule-serie-sasiu-vin"
                   {...register("serie_sasiu")}
                   className="border-[#E5E7EB] font-mono text-xs uppercase"
                   placeholder="WBA3A5..."

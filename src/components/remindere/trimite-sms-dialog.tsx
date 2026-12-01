@@ -100,8 +100,8 @@ export function TrimiteSmsDialog({
 
           {/* Message */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#6B7280]">Mesaj</Label>
-            <Textarea
+            <Label htmlFor="trimite-sms-dialog-mesaj" className="text-xs font-medium text-[#6B7280]">Mesaj</Label>
+            <Textarea id="trimite-sms-dialog-mesaj"
               value={mesaj}
               onChange={(e) => setMesaj(e.target.value)}
               disabled={seIncarca}

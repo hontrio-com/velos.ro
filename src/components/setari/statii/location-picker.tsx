@@ -158,9 +158,9 @@ export function LocationPicker({
       {/* Câmpuri text */}
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <Label>Județ <span className="text-destructive">*</span></Label>
+          <Label htmlFor="location-picker-judet">Județ <span className="text-destructive">*</span></Label>
           <Select value={judet || undefined} onValueChange={(v) => { if (v) onJudetChange(v); }}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="location-picker-judet" className="w-full">
               <SelectValue placeholder="Selectează județul" />
             </SelectTrigger>
             <SelectContent>
@@ -173,20 +173,20 @@ export function LocationPicker({
         </div>
 
         <div className="space-y-1.5">
-          <Label>Localitate <span className="text-destructive">*</span></Label>
-          <Input value={localitate} onChange={(e) => onLocalitateChange(e.target.value)} placeholder="Cluj-Napoca" />
+          <Label htmlFor="location-picker-localitate">Localitate <span className="text-destructive">*</span></Label>
+          <Input id="location-picker-localitate" value={localitate} onChange={(e) => onLocalitateChange(e.target.value)} placeholder="Cluj-Napoca" />
           {errors?.localitate && <p className="text-xs text-destructive">{errors.localitate}</p>}
         </div>
 
         <div className="space-y-1.5">
-          <Label>Adresă <span className="text-destructive">*</span></Label>
-          <Input value={adresa} onChange={(e) => onAdresaChange(e.target.value)} placeholder="Str. Exemplu nr. 1" />
+          <Label htmlFor="location-picker-adresa">Adresă <span className="text-destructive">*</span></Label>
+          <Input id="location-picker-adresa" value={adresa} onChange={(e) => onAdresaChange(e.target.value)} placeholder="Str. Exemplu nr. 1" />
           {errors?.adresa && <p className="text-xs text-destructive">{errors.adresa}</p>}
         </div>
 
         <div className="space-y-1.5">
-          <Label>Cod poștal</Label>
-          <Input value={codPostal} onChange={(e) => onCodPostalChange(e.target.value)} placeholder="400001" maxLength={6} />
+          <Label htmlFor="location-picker-cod-postal">Cod poștal</Label>
+          <Input id="location-picker-cod-postal" value={codPostal} onChange={(e) => onCodPostalChange(e.target.value)} placeholder="400001" maxLength={6} />
           {errors?.cod_postal && <p className="text-xs text-destructive">{errors.cod_postal}</p>}
         </div>
       </div>

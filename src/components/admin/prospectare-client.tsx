@@ -385,8 +385,8 @@ function CrmDrawer({
 
           {/* Note */}
           <div>
-            <label className="block text-xs font-semibold text-[#374151] mb-2">Note</label>
-            <textarea
+            <label htmlFor="prospectare-client-note" className="block text-xs font-semibold text-[#374151] mb-2">Note</label>
+            <textarea id="prospectare-client-note"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={4}

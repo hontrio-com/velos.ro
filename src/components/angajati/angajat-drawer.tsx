@@ -339,10 +339,10 @@ export function AngajatDrawer({
             </p>
 
             <div>
-              <label className="block text-xs font-medium text-[#374151] mb-1.5">
+              <label htmlFor="angajat-drawer-nume-complet" className="block text-xs font-medium text-[#374151] mb-1.5">
                 Nume complet <span className="text-red-500">*</span>
               </label>
-              <input
+              <input id="angajat-drawer-nume-complet"
                 type="text"
                 value={form.nume}
                 onChange={(e) => setField("nume", e.target.value)}
@@ -353,10 +353,10 @@ export function AngajatDrawer({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#374151] mb-1.5">
+              <label htmlFor="angajat-drawer-functie-rol" className="block text-xs font-medium text-[#374151] mb-1.5">
                 Funcție / Rol
               </label>
-              <input
+              <input id="angajat-drawer-functie-rol"
                 type="text"
                 value={form.functie}
                 onChange={(e) => setField("functie", e.target.value)}
@@ -368,10 +368,10 @@ export function AngajatDrawer({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#374151] mb-1.5">
+                <label htmlFor="angajat-drawer-telefon" className="block text-xs font-medium text-[#374151] mb-1.5">
                   Telefon
                 </label>
-                <input
+                <input id="angajat-drawer-telefon"
                   type="tel"
                   value={form.telefon}
                   onChange={(e) => setField("telefon", e.target.value)}
@@ -381,10 +381,10 @@ export function AngajatDrawer({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#374151] mb-1.5">
+                <label htmlFor="angajat-drawer-email" className="block text-xs font-medium text-[#374151] mb-1.5">
                   Email
                 </label>
-                <input
+                <input id="angajat-drawer-email"
                   type="email"
                   value={form.email}
                   onChange={(e) => setField("email", e.target.value)}
@@ -485,7 +485,7 @@ export function AngajatDrawer({
                     <div className="space-y-3 pt-1">
                       {/* Email cont */}
                       <div>
-                        <label className="block text-xs font-medium text-[#374151] mb-1.5">
+                        <label htmlFor="angajat-drawer-email-cont" className="block text-xs font-medium text-[#374151] mb-1.5">
                           Email cont{" "}
                           <span className="text-red-500">*</span>
                           {form.email && !contEmail && (
@@ -494,7 +494,7 @@ export function AngajatDrawer({
                             </span>
                           )}
                         </label>
-                        <input
+                        <input id="angajat-drawer-email-cont"
                           type="email"
                           value={contEmail}
                           onChange={(e) => setContEmail(e.target.value)}

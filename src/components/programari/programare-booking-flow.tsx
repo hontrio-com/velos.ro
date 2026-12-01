@@ -447,10 +447,10 @@ export function ProgramareBookingFlow({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label className="text-[#374151]">
+                    <Label htmlFor="programare-booking-flow-proprietar" className="text-[#374151]">
                       Proprietar <span className="text-red-500">*</span>
                     </Label>
-                    <Input
+                    <Input id="programare-booking-flow-proprietar"
                       value={newNume}
                       onChange={(e) => setNewNume(e.target.value)}
                       placeholder="Ion Popescu"
@@ -458,10 +458,10 @@ export function ProgramareBookingFlow({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-[#374151]">
+                    <Label htmlFor="programare-booking-flow-telefon" className="text-[#374151]">
                       Telefon <span className="text-red-500">*</span>
                     </Label>
-                    <Input
+                    <Input id="programare-booking-flow-telefon"
                       value={newTelefon}
                       onChange={(e) => setNewTelefon(e.target.value)}
                       placeholder="0722 123 456 sau +39 333 1234567"
@@ -471,10 +471,10 @@ export function ProgramareBookingFlow({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-[#374151]">
+                  <Label htmlFor="programare-booking-flow-nr-inmatriculare" className="text-[#374151]">
                     Nr. înmatriculare <span className="text-red-500">*</span>
                   </Label>
-                  <Input
+                  <Input id="programare-booking-flow-nr-inmatriculare"
                     value={newNr}
                     onChange={(e) => setNewNr(e.target.value.toUpperCase())}
                     placeholder="B 123 ABC"
@@ -484,8 +484,8 @@ export function ProgramareBookingFlow({
 
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-1.5">
-                    <Label className="text-[#374151]">Marcă</Label>
-                    <Input
+                    <Label htmlFor="programare-booking-flow-marca" className="text-[#374151]">Marcă</Label>
+                    <Input id="programare-booking-flow-marca"
                       value={newMarca}
                       onChange={(e) => setNewMarca(e.target.value)}
                       placeholder="Dacia"
@@ -493,8 +493,8 @@ export function ProgramareBookingFlow({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-[#374151]">Model</Label>
-                    <Input
+                    <Label htmlFor="programare-booking-flow-model" className="text-[#374151]">Model</Label>
+                    <Input id="programare-booking-flow-model"
                       value={newModel}
                       onChange={(e) => setNewModel(e.target.value)}
                       placeholder="Logan"
@@ -502,8 +502,8 @@ export function ProgramareBookingFlow({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-[#374151]">An</Label>
-                    <Input
+                    <Label htmlFor="programare-booking-flow-an" className="text-[#374151]">An</Label>
+                    <Input id="programare-booking-flow-an"
                       type="number"
                       value={newAn}
                       onChange={(e) => setNewAn(e.target.value)}
@@ -520,8 +520,8 @@ export function ProgramareBookingFlow({
             {/* ── Detalii ── */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-[#374151]">Tip serviciu</Label>
-                <Input
+                <Label htmlFor="programare-booking-flow-tip-serviciu" className="text-[#374151]">Tip serviciu</Label>
+                <Input id="programare-booking-flow-tip-serviciu"
                   value={tipServiciu}
                   onChange={(e) => setTipServiciu(e.target.value)}
                   placeholder="ITP"
@@ -529,8 +529,8 @@ export function ProgramareBookingFlow({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[#374151]">Preț (RON)</Label>
-                <Input
+                <Label htmlFor="programare-booking-flow-pret-ron" className="text-[#374151]">Preț (RON)</Label>
+                <Input id="programare-booking-flow-pret-ron"
                   type="number"
                   placeholder="0"
                   value={pret}
@@ -547,8 +547,8 @@ export function ProgramareBookingFlow({
 
             {angajati.length > 0 && (
               <div className="space-y-1.5">
-                <Label className="text-[#374151]">Inspector / Angajat (opțional)</Label>
-                <select
+                <Label htmlFor="programare-booking-flow-inspector-angajat-optional" className="text-[#374151]">Inspector / Angajat (opțional)</Label>
+                <select id="programare-booking-flow-inspector-angajat-optional"
                   value={angajatId ?? ""}
                   onChange={(e) => setAngajatId(e.target.value || null)}
                   className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] focus:ring-2 focus:ring-[#1877F2]/20 text-[#111318] bg-white"
@@ -564,8 +564,8 @@ export function ProgramareBookingFlow({
             )}
 
             <div className="space-y-1.5">
-              <Label className="text-[#374151]">Observații (opțional)</Label>
-              <Textarea
+              <Label htmlFor="programare-booking-flow-observatii-optional" className="text-[#374151]">Observații (opțional)</Label>
+              <Textarea id="programare-booking-flow-observatii-optional"
                 rows={2}
                 placeholder="..."
                 value={observatii}

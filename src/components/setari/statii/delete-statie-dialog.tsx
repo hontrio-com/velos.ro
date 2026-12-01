@@ -75,11 +75,11 @@ export function DeleteStatieDialog({
         </DialogHeader>
 
         <div className="space-y-3 py-2">
-          <Label className="text-sm">
+          <Label htmlFor="delete-statie-dialog-scrie-pentru-a-confirma" className="text-sm">
             Scrie <strong className="font-semibold">{statieNume}</strong> pentru
             a confirma:
           </Label>
-          <Input
+          <Input id="delete-statie-dialog-scrie-pentru-a-confirma"
             value={confirmare}
             onChange={(e) => setConfirmare(e.target.value)}
             placeholder={statieNume}

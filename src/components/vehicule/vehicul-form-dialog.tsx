@@ -275,10 +275,10 @@ export function VehiculFormDialog({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label>
+                  <Label htmlFor="vehicul-form-dialog-telefon">
                     Telefon <span className="text-destructive">*</span>
                   </Label>
-                  <Input
+                  <Input id="vehicul-form-dialog-telefon"
                     value={telefon}
                     onChange={(e) => setTelefon(e.target.value)}
                     placeholder="0722 123 456 sau +39 333 1234567"
@@ -293,8 +293,8 @@ export function VehiculFormDialog({
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Email</Label>
-                  <Input
+                  <Label htmlFor="vehicul-form-dialog-email">Email</Label>
+                  <Input id="vehicul-form-dialog-email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="email@exemplu.ro"
@@ -305,18 +305,18 @@ export function VehiculFormDialog({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label>
+                  <Label htmlFor="vehicul-form-dialog-nume">
                     Nume <span className="text-destructive">*</span>
                   </Label>
-                  <Input
+                  <Input id="vehicul-form-dialog-nume"
                     value={nume}
                     onChange={(e) => setNume(e.target.value)}
                     placeholder="Popescu"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Prenume</Label>
-                  <Input
+                  <Label htmlFor="vehicul-form-dialog-prenume">Prenume</Label>
+                  <Input id="vehicul-form-dialog-prenume"
                     value={prenume}
                     onChange={(e) => setPrenume(e.target.value)}
                     placeholder="Ion"
@@ -335,10 +335,10 @@ export function VehiculFormDialog({
               </div>
 
               <div className="space-y-1.5">
-                <Label>
+                <Label htmlFor="vehicul-form-dialog-nr-inmatriculare">
                   Nr. înmatriculare <span className="text-destructive">*</span>
                 </Label>
-                <Input
+                <Input id="vehicul-form-dialog-nr-inmatriculare"
                   value={nrInmatriculare}
                   onChange={(e) =>
                     setNrInmatriculare(e.target.value.toUpperCase())
@@ -350,16 +350,16 @@ export function VehiculFormDialog({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label>Marca</Label>
-                  <Input
+                  <Label htmlFor="vehicul-form-dialog-marca">Marca</Label>
+                  <Input id="vehicul-form-dialog-marca"
                     value={marca}
                     onChange={(e) => setMarca(e.target.value)}
                     placeholder="Dacia"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Model</Label>
-                  <Input
+                  <Label htmlFor="vehicul-form-dialog-model">Model</Label>
+                  <Input id="vehicul-form-dialog-model"
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
                     placeholder="Logan"
@@ -369,8 +369,8 @@ export function VehiculFormDialog({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label>An fabricație</Label>
-                  <Input
+                  <Label htmlFor="vehicul-form-dialog-an-fabricatie">An fabricație</Label>
+                  <Input id="vehicul-form-dialog-an-fabricatie"
                     value={anFabricatie}
                     onChange={(e) => setAnFabricatie(e.target.value)}
                     placeholder="2020"
@@ -380,8 +380,8 @@ export function VehiculFormDialog({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Culoare</Label>
-                  <Input
+                  <Label htmlFor="vehicul-form-dialog-culoare">Culoare</Label>
+                  <Input id="vehicul-form-dialog-culoare"
                     value={culoare}
                     onChange={(e) => setCuloare(e.target.value)}
                     placeholder="Alb"
@@ -391,8 +391,8 @@ export function VehiculFormDialog({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label>Serie șasiu (VIN)</Label>
-                  <Input
+                  <Label htmlFor="vehicul-form-dialog-serie-sasiu-vin">Serie șasiu (VIN)</Label>
+                  <Input id="vehicul-form-dialog-serie-sasiu-vin"
                     value={serieSasiu}
                     onChange={(e) => setSerieSasiu(e.target.value.toUpperCase())}
                     placeholder="WBA3A5..."
@@ -409,8 +409,8 @@ export function VehiculFormDialog({
               </div>
 
               <div className="space-y-1.5">
-                <Label>Observații</Label>
-                <Textarea
+                <Label htmlFor="vehicul-form-dialog-observatii">Observații</Label>
+                <Textarea id="vehicul-form-dialog-observatii"
                   value={observatii}
                   onChange={(e) => setObservatii(e.target.value)}
                   rows={2}

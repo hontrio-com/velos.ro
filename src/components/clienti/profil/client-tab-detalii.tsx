@@ -66,10 +66,10 @@ export function ClientTabDetalii({ client }: ClientTabDetaliiProps) {
         </p>
 
         <div className="space-y-1.5">
-          <Label className="text-[#374151]">
+          <Label htmlFor="client-tab-detalii-nume" className="text-[#374151]">
             Nume <span className="text-red-500">*</span>
           </Label>
-          <Input {...register("nume")} className="border-[#E5E7EB]" />
+          <Input id="client-tab-detalii-nume" {...register("nume")} className="border-[#E5E7EB]" />
           {errors.nume && (
             <p className="text-xs text-red-500">{errors.nume.message}</p>
           )}
@@ -77,14 +77,14 @@ export function ClientTabDetalii({ client }: ClientTabDetaliiProps) {
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-[#374151]">Prenume</Label>
-            <Input {...register("prenume")} className="border-[#E5E7EB]" />
+            <Label htmlFor="client-tab-detalii-prenume" className="text-[#374151]">Prenume</Label>
+            <Input id="client-tab-detalii-prenume" {...register("prenume")} className="border-[#E5E7EB]" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[#374151]">
+            <Label htmlFor="client-tab-detalii-telefon" className="text-[#374151]">
               Telefon <span className="text-red-500">*</span>
             </Label>
-            <Input {...register("telefon")} type="tel" className="border-[#E5E7EB]" />
+            <Input id="client-tab-detalii-telefon" {...register("telefon")} type="tel" className="border-[#E5E7EB]" />
             {errors.telefon && (
               <p className="text-xs text-red-500">{errors.telefon.message}</p>
             )}
@@ -92,8 +92,8 @@ export function ClientTabDetalii({ client }: ClientTabDetaliiProps) {
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-[#374151]">Email</Label>
-          <Input {...register("email")} type="email" className="border-[#E5E7EB]" />
+          <Label htmlFor="client-tab-detalii-email" className="text-[#374151]">Email</Label>
+          <Input id="client-tab-detalii-email" {...register("email")} type="email" className="border-[#E5E7EB]" />
           {errors.email && (
             <p className="text-xs text-red-500">{errors.email.message}</p>
           )}
@@ -101,8 +101,8 @@ export function ClientTabDetalii({ client }: ClientTabDetaliiProps) {
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label className="text-[#374151]">CNP</Label>
-            <Input
+            <Label htmlFor="client-tab-detalii-cnp" className="text-[#374151]">CNP</Label>
+            <Input id="client-tab-detalii-cnp"
               {...register("cnp")}
               className="border-[#E5E7EB] font-mono"
               placeholder="1900101123456"
@@ -112,8 +112,8 @@ export function ClientTabDetalii({ client }: ClientTabDetaliiProps) {
             )}
           </div>
           <div className="space-y-1.5">
-            <Label className="text-[#374151]">Adresă</Label>
-            <Input
+            <Label htmlFor="client-tab-detalii-adresa" className="text-[#374151]">Adresă</Label>
+            <Input id="client-tab-detalii-adresa"
               {...register("adresa")}
               className="border-[#E5E7EB]"
               placeholder="Str. Exemplu nr. 1"

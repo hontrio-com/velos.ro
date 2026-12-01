@@ -109,10 +109,10 @@ export function QuickAddVehiculModal({ statieId, prefillPlate = "", onClose, onS
 
           <div className="p-5 space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-[#374151]">
+              <Label htmlFor="quick-add-vehicul-modal-nr-inmatriculare" className="text-[#374151]">
                 Nr. înmatriculare <span className="text-red-500">*</span>
               </Label>
-              <Input
+              <Input id="quick-add-vehicul-modal-nr-inmatriculare"
                 value={plate}
                 onChange={(e) => setPlate(e.target.value.toUpperCase())}
                 placeholder="B 123 ABC"
@@ -122,10 +122,10 @@ export function QuickAddVehiculModal({ statieId, prefillPlate = "", onClose, onS
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-[#374151]">
+              <Label htmlFor="quick-add-vehicul-modal-telefon-proprietar" className="text-[#374151]">
                 Telefon proprietar <span className="text-red-500">*</span>
               </Label>
-              <Input
+              <Input id="quick-add-vehicul-modal-telefon-proprietar"
                 value={telefon}
                 onChange={(e) => setTelefon(e.target.value)}
                 placeholder="0722 123 456 sau +39 333 1234567"
@@ -134,10 +134,10 @@ export function QuickAddVehiculModal({ statieId, prefillPlate = "", onClose, onS
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-[#374151]">
+              <Label htmlFor="quick-add-vehicul-modal-nume-proprietar" className="text-[#374151]">
                 Nume proprietar <span className="text-red-500">*</span>
               </Label>
-              <Input
+              <Input id="quick-add-vehicul-modal-nume-proprietar"
                 value={nume}
                 onChange={(e) => setNume(e.target.value)}
                 placeholder="Popescu Ion"

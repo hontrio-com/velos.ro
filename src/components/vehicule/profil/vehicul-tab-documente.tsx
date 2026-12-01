@@ -343,23 +343,23 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#374151] mb-1.5">Categorie</label>
-              <select value={form.categorie}
+              <label htmlFor="vehicul-tab-documente-categorie" className="block text-xs font-medium text-[#374151] mb-1.5">Categorie</label>
+              <select id="vehicul-tab-documente-categorie" value={form.categorie}
                 onChange={(e) => { setField("categorie", e.target.value); setField("tip_document", CATEGORII[e.target.value].types[0]); }}
                 className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] bg-white text-[#111318]">
                 {Object.entries(CATEGORII).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#374151] mb-1.5">Tip document</label>
-              <select value={form.tip_document} onChange={(e) => setField("tip_document", e.target.value)}
+              <label htmlFor="vehicul-tab-documente-tip-document" className="block text-xs font-medium text-[#374151] mb-1.5">Tip document</label>
+              <select id="vehicul-tab-documente-tip-document" value={form.tip_document} onChange={(e) => setField("tip_document", e.target.value)}
                 className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] bg-white text-[#111318]">
                 {CATEGORII[form.categorie].types.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#374151] mb-1.5">Titlu *</label>
-              <input type="text" value={form.titlu} onChange={(e) => setField("titlu", e.target.value)}
+              <label htmlFor="vehicul-tab-documente-titlu" className="block text-xs font-medium text-[#374151] mb-1.5">Titlu *</label>
+              <input id="vehicul-tab-documente-titlu" type="text" value={form.titlu} onChange={(e) => setField("titlu", e.target.value)}
                 placeholder="ex: RCA Allianz 2025"
                 className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] focus:ring-2 focus:ring-[#1877F2]/20 text-[#111318] placeholder:text-[#6B7280]" />
             </div>
@@ -372,8 +372,8 @@ export function VehiculTabDocumente({ vehiculId, statieId }: Props) {
               <DatePicker value={form.data_expirare} onChange={(v) => setField("data_expirare", v)} />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#374151] mb-1.5">Descriere (opțional)</label>
-              <textarea value={form.descriere} onChange={(e) => setField("descriere", e.target.value)} rows={2}
+              <label htmlFor="vehicul-tab-documente-descriere-optional" className="block text-xs font-medium text-[#374151] mb-1.5">Descriere (opțional)</label>
+              <textarea id="vehicul-tab-documente-descriere-optional" value={form.descriere} onChange={(e) => setField("descriere", e.target.value)} rows={2}
                 placeholder="Detalii suplimentare..."
                 className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] resize-none text-[#111318] placeholder:text-[#6B7280]" />
             </div>

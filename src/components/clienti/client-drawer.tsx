@@ -110,10 +110,10 @@ export function ClientDrawer({ open, onClose, onSuccess, initial }: ClientDrawer
               </p>
 
               <div className="space-y-1.5">
-                <Label className="text-[#374151]">
+                <Label htmlFor="client-drawer-nume" className="text-[#374151]">
                   Nume <span className="text-red-500">*</span>
                 </Label>
-                <Input
+                <Input id="client-drawer-nume"
                   placeholder="Popescu"
                   className="border-[#E5E7EB]"
                   {...register("nume")}
@@ -125,18 +125,18 @@ export function ClientDrawer({ open, onClose, onSuccess, initial }: ClientDrawer
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-[#374151]">Prenume</Label>
-                  <Input
+                  <Label htmlFor="client-drawer-prenume" className="text-[#374151]">Prenume</Label>
+                  <Input id="client-drawer-prenume"
                     placeholder="Ion"
                     className="border-[#E5E7EB]"
                     {...register("prenume")}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[#374151]">
+                  <Label htmlFor="client-drawer-telefon" className="text-[#374151]">
                     Telefon <span className="text-red-500">*</span>
                   </Label>
-                  <Input
+                  <Input id="client-drawer-telefon"
                     placeholder="0722 123 456 sau +39 333 1234567"
                     type="tel"
                     className="border-[#E5E7EB]"
@@ -149,8 +149,8 @@ export function ClientDrawer({ open, onClose, onSuccess, initial }: ClientDrawer
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[#374151]">Email</Label>
-                <Input
+                <Label htmlFor="client-drawer-email" className="text-[#374151]">Email</Label>
+                <Input id="client-drawer-email"
                   placeholder="ion@exemplu.ro"
                   type="email"
                   className="border-[#E5E7EB]"
@@ -170,8 +170,8 @@ export function ClientDrawer({ open, onClose, onSuccess, initial }: ClientDrawer
                 </AccordionTrigger>
                 <AccordionContent className="space-y-4 pt-3">
                   <div className="space-y-1.5">
-                    <Label className="text-[#374151]">CNP</Label>
-                    <Input
+                    <Label htmlFor="client-drawer-cnp" className="text-[#374151]">CNP</Label>
+                    <Input id="client-drawer-cnp"
                       placeholder="1900101123456"
                       className="border-[#E5E7EB] font-mono"
                       {...register("cnp")}
@@ -181,8 +181,8 @@ export function ClientDrawer({ open, onClose, onSuccess, initial }: ClientDrawer
                     )}
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-[#374151]">Adresă</Label>
-                    <Input
+                    <Label htmlFor="client-drawer-adresa" className="text-[#374151]">Adresă</Label>
+                    <Input id="client-drawer-adresa"
                       placeholder="Str. Exemplu nr. 1, București"
                       className="border-[#E5E7EB]"
                       {...register("adresa")}

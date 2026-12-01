@@ -405,10 +405,10 @@ export function TrimiteBulkDialog({
         {step === 2 && (
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-[#6B7280]">
+              <Label htmlFor="trimite-bulk-dialog-exemplu-de-mesaj-primul-destin" className="text-xs font-medium text-[#6B7280]">
                 Exemplu de mesaj (primul destinatar)
               </Label>
-              <Textarea
+              <Textarea id="trimite-bulk-dialog-exemplu-de-mesaj-primul-destin"
                 value={mesajBase}
                 readOnly
                 placeholder="Se încarcă mesajul…"

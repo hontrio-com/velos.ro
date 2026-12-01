@@ -98,8 +98,8 @@ export function BroadcastClient({ planCounts, recentBroadcasts }: BroadcastClien
 
           {/* Target */}
           <div>
-            <label className="text-xs font-medium text-[#374151] mb-2 block">Destinatari</label>
-            <select
+            <label htmlFor="broadcast-client-destinatari" className="text-xs font-medium text-[#374151] mb-2 block">Destinatari</label>
+            <select id="broadcast-client-destinatari"
               value={target}
               onChange={(e) => setTarget(e.target.value)}
               className="w-full px-3 py-2 text-sm border border-[#E5E7EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1877F2]/20 focus:border-[#1877F2]"
@@ -114,8 +114,8 @@ export function BroadcastClient({ planCounts, recentBroadcasts }: BroadcastClien
 
           {/* Titlu */}
           <div>
-            <label className="text-xs font-medium text-[#374151] mb-2 block">Titlu</label>
-            <input
+            <label htmlFor="broadcast-client-titlu" className="text-xs font-medium text-[#374151] mb-2 block">Titlu</label>
+            <input id="broadcast-client-titlu"
               type="text"
               value={titlu}
               onChange={(e) => setTitlu(e.target.value)}
@@ -128,8 +128,8 @@ export function BroadcastClient({ planCounts, recentBroadcasts }: BroadcastClien
 
           {/* Mesaj */}
           <div>
-            <label className="text-xs font-medium text-[#374151] mb-2 block">Mesaj</label>
-            <textarea
+            <label htmlFor="broadcast-client-mesaj" className="text-xs font-medium text-[#374151] mb-2 block">Mesaj</label>
+            <textarea id="broadcast-client-mesaj"
               value={mesaj}
               onChange={(e) => setMesaj(e.target.value)}
               placeholder="Conținutul notificării..."

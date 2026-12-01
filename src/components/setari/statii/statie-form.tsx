@@ -283,8 +283,8 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label>Nume stație <span className="text-destructive">*</span></Label>
-            <Input {...baseForm.register("nume")} />
+            <Label htmlFor="statie-form-nume-statie">Nume stație <span className="text-destructive">*</span></Label>
+            <Input id="statie-form-nume-statie" {...baseForm.register("nume")} />
             {baseForm.formState.errors.nume && (
               <p className="text-xs text-destructive flex items-center gap-1">
                 <AlertTriangle className="h-3 w-3 shrink-0" />
@@ -293,8 +293,8 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
             )}
           </div>
           <div className="space-y-1.5">
-            <Label>Slug URL <span className="text-destructive">*</span></Label>
-            <Input {...baseForm.register("slug")} />
+            <Label htmlFor="statie-form-slug-url">Slug URL <span className="text-destructive">*</span></Label>
+            <Input id="statie-form-slug-url" {...baseForm.register("slug")} />
             <p className="text-xs text-muted-foreground">Folosit în link-ul de booking public</p>
             {baseForm.formState.errors.slug && (
               <p className="text-xs text-destructive flex items-center gap-1">
@@ -312,8 +312,8 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
           <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280]">Contact</p>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>Telefon <span className="text-destructive">*</span></Label>
-              <Input {...baseForm.register("telefon")} placeholder="0722 123 456 sau +39 333 1234567" />
+              <Label htmlFor="statie-form-telefon">Telefon <span className="text-destructive">*</span></Label>
+              <Input id="statie-form-telefon" {...baseForm.register("telefon")} placeholder="0722 123 456 sau +39 333 1234567" />
               {baseForm.formState.errors.telefon && (
                 <p className="text-xs text-destructive flex items-center gap-1">
                   <AlertTriangle className="h-3 w-3 shrink-0" />
@@ -322,13 +322,13 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
               )}
             </div>
             <div className="space-y-1.5">
-              <Label>Email</Label>
-              <Input {...baseForm.register("email")} type="email" placeholder="contact@statie.ro" />
+              <Label htmlFor="statie-form-email">Email</Label>
+              <Input id="statie-form-email" {...baseForm.register("email")} type="email" placeholder="contact@statie.ro" />
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label>Website</Label>
-            <Input {...baseForm.register("website")} placeholder="https://statie.ro" />
+            <Label htmlFor="statie-form-website">Website</Label>
+            <Input id="statie-form-website" {...baseForm.register("website")} placeholder="https://statie.ro" />
           </div>
         </div>
 
@@ -341,8 +341,8 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
           </p>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label>CUI</Label>
-              <Input {...baseForm.register("cui")} placeholder="RO12345678" />
+              <Label htmlFor="statie-form-cui">CUI</Label>
+              <Input id="statie-form-cui" {...baseForm.register("cui")} placeholder="RO12345678" />
               {baseForm.formState.errors.cui && (
                 <p className="text-xs text-destructive flex items-center gap-1">
                   <AlertTriangle className="h-3 w-3 shrink-0" />
@@ -351,8 +351,8 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
               )}
             </div>
             <div className="space-y-1.5">
-              <Label>Nr. autorizație RAR</Label>
-              <Input {...baseForm.register("nr_autorizatie_rar")} placeholder="ITP-0000/2024" />
+              <Label htmlFor="statie-form-nr-autorizatie-rar">Nr. autorizație RAR</Label>
+              <Input id="statie-form-nr-autorizatie-rar" {...baseForm.register("nr_autorizatie_rar")} placeholder="ITP-0000/2024" />
             </div>
           </div>
         </div>
@@ -547,8 +547,8 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
             </div>
 
             <div className="space-y-1.5">
-              <Label>Link recenzie Google Maps</Label>
-              <Input
+              <Label htmlFor="statie-form-link-recenzie-google-maps">Link recenzie Google Maps</Label>
+              <Input id="statie-form-link-recenzie-google-maps"
                 value={googleReviewUrl}
                 onChange={(e) => setGoogleReviewUrl(e.target.value)}
                 placeholder="https://g.page/r/..."

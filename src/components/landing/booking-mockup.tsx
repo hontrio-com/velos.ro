@@ -372,8 +372,8 @@ export function BookingMockup() {
                       <Field label="Nr. înmatriculare *"        value={form.nrInmatriculare} onChange={v => setField("nrInmatriculare", v.toUpperCase())} placeholder="B 123 ABC" />
                       <Field label="Marcă și model (opțional)"  value={form.marcaModel}      onChange={v => setField("marcaModel", v)}      placeholder="ex: Dacia Logan" />
                       <div>
-                        <label className="block text-xs font-medium text-[#374151] mb-1.5">Observații (opțional)</label>
-                        <textarea value={form.observatii} onChange={e => setField("observatii", e.target.value)}
+                        <label htmlFor="booking-mockup-observatii-optional" className="block text-xs font-medium text-[#374151] mb-1.5">Observații (opțional)</label>
+                        <textarea id="booking-mockup-observatii-optional" value={form.observatii} onChange={e => setField("observatii", e.target.value)}
                           placeholder="Orice informații suplimentare..." rows={3}
                           className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] focus:ring-2 focus:ring-[#1877F2]/20 resize-none text-[#111318] placeholder:text-[#6B7280]" />
                       </div>
@@ -571,8 +571,8 @@ function Field({ label, value, onChange, placeholder, type = "text", hint }: {
 }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-[#374151] mb-1.5">{label}</label>
-      <input type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+      <label htmlFor="booking-mockup-camp" className="block text-xs font-medium text-[#374151] mb-1.5">{label}</label>
+      <input id="booking-mockup-camp" type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
         className="w-full text-sm rounded-lg border border-[#E5E7EB] px-3 py-2 outline-none focus:border-[#1877F2] focus:ring-2 focus:ring-[#1877F2]/20 text-[#111318] placeholder:text-[#6B7280]" />
       {hint && <p className="text-[11px] text-[#6B7280] mt-1">{hint}</p>}
     </div>

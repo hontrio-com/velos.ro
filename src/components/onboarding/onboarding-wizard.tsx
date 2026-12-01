@@ -207,10 +207,10 @@ export function OnboardingWizard({
 
                 <div className="flex flex-col gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                    <label htmlFor="onboarding-wizard-numele-statiei" className="block text-sm font-medium text-[#374151] mb-1.5">
                       Numele stației <span className="text-red-500">*</span>
                     </label>
-                    <input
+                    <input id="onboarding-wizard-numele-statiei"
                       type="text"
                       value={statie.nume}
                       onChange={(e) => { setStatie((s) => ({ ...s, nume: e.target.value })); setStatieError((err) => ({ ...err, nume: undefined })); }}
@@ -226,10 +226,10 @@ export function OnboardingWizard({
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                    <label htmlFor="onboarding-wizard-orasul" className="block text-sm font-medium text-[#374151] mb-1.5">
                       Orașul <span className="text-red-500">*</span>
                     </label>
-                    <input
+                    <input id="onboarding-wizard-orasul"
                       type="text"
                       value={statie.oras}
                       onChange={(e) => { setStatie((s) => ({ ...s, oras: e.target.value })); setStatieError((err) => ({ ...err, oras: undefined })); }}
@@ -245,10 +245,10 @@ export function OnboardingWizard({
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                    <label htmlFor="onboarding-wizard-telefon" className="block text-sm font-medium text-[#374151] mb-1.5">
                       Telefon
                     </label>
-                    <input
+                    <input id="onboarding-wizard-telefon"
                       type="tel"
                       value={statie.telefon}
                       onChange={(e) => { setStatie((s) => ({ ...s, telefon: e.target.value })); setStatieError((err) => ({ ...err, telefon: undefined })); }}
