@@ -24,7 +24,8 @@ function generateSlug(name: string): string {
     .replace(/^-|-$/g, "")
     .slice(0, 40);
   const suffix = Math.random().toString(36).slice(2, 6);
-  return `${base}-${suffix}`;
+  // Un nume fără litere sau cifre dădea „-xxxx”.
+  return `${base || "statie"}-${suffix}`;
 }
 
 async function createStatie(
@@ -42,7 +43,9 @@ async function createStatie(
       owner_id: userId,
       nume: data.nume,
       slug,
+      // Pagina publică, sitemap-ul și datele structurate citesc „localitate” (UX-05).
       oras: data.oras,
+      localitate: data.oras,
       telefon: data.telefon || null,
     } as never)
     .select("id, slug")
@@ -110,7 +113,7 @@ async function statiaDinOnboarding(
     if (!data) return { id: existenta.id };
     const { error } = await supabase
       .from("statii")
-      .update({ nume: data.nume, oras: data.oras, telefon: data.telefon || null } as never)
+      .update({ nume: data.nume, oras: data.oras, localitate: data.oras, telefon: data.telefon || null } as never)
       .eq("id", existenta.id);
     if (error) throw new Error("Datele stației nu au putut fi salvate. Încearcă din nou.");
     return { id: existenta.id };

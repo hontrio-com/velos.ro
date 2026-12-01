@@ -78,7 +78,7 @@ export default function LandingFaq() {
         <div className="text-center mt-10">
           <p className="text-sm text-[#9CA3AF]">
             Nu ai gasit raspunsul?{" "}
-            <a href="mailto:contact@itpbase.ro" className="text-[#1877F2] hover:underline font-medium">
+            <a href="mailto:contact@velos.ro" className="text-[#1877F2] hover:underline font-medium">
               Scrie-ne pe email
             </a>{" "}
             si iti raspundem in maxim 24 de ore.

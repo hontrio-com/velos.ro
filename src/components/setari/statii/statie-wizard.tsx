@@ -102,7 +102,7 @@ function SlugPreview({
   onEdit: () => void;
 }) {
   const slugValid = (s: string) => !!s && s.length >= 3;
-  const [status, setStatus] = useState<"idle" | "checking" | "ok" | "taken">(() =>
+  const [status, setStatus] = useState<"idle" | "checking" | "ok" | "taken" | "rezervat">(() =>
     slugValid(slug) ? "checking" : "idle"
   );
   // Slug nou și valid: „se verifică” din randare (nu dintr-un efect); un slug prea
@@ -117,7 +117,7 @@ function SlugPreview({
     if (!slug || slug.length < 3) return;
     const t = setTimeout(async () => {
       const r = await checkSlugUnicAction(slug);
-      setStatus(r.available ? "ok" : "taken");
+      setStatus(r.available ? "ok" : r.rezervat ? "rezervat" : "taken");
     }, 500);
     return () => clearTimeout(t);
   }, [slug]);
@@ -125,8 +125,8 @@ function SlugPreview({
   return (
     <div className="mt-1.5 flex items-center gap-2">
       <p className="text-xs text-muted-foreground flex-1 truncate">
-        Link booking:{" "}
-        <span className="font-mono">itpcrm.ro/booking/{slug || "..."}</span>
+        Pagina publică:{" "}
+        <span className="font-mono">velos.ro/{slug || "..."}</span>
       </p>
       {status === "checking" && (
         <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
@@ -139,6 +139,11 @@ function SlugPreview({
       {status === "taken" && (
         <span className="text-xs text-destructive flex items-center gap-0.5">
           <X className="h-3 w-3" /> Ocupat
+        </span>
+      )}
+      {status === "rezervat" && (
+        <span className="text-xs text-destructive flex items-center gap-0.5">
+          <X className="h-3 w-3" /> Rezervat
         </span>
       )}
       <button

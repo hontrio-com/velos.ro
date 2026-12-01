@@ -1,13 +1,11 @@
 import { z } from "zod";
 import { esteTelefonValid, normalizeazaTelefon } from "@/lib/phone";
+import { slugStatieSchema } from "@/lib/slug-statie";
 
 export const statieBaseSchema = z.object({
   nume: z.string().min(3, "Minim 3 caractere").max(100),
-  slug: z
-    .string()
-    .min(3, "Minim 3 caractere")
-    .max(60, "Maxim 60 caractere")
-    .regex(/^[a-z0-9-]+$/, "Doar litere mici, cifre și cratime"),
+  // Aceeași regulă peste tot, inclusiv adresele rezervate de rutele aplicației (UX-35).
+  slug: slugStatieSchema,
   nr_autorizatie_rar: z.string().optional(),
   cui: z
     .string()

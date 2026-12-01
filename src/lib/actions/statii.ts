@@ -10,6 +10,7 @@ import type { Json } from "@/types/database.types";
 import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
 import { createServiceClient } from "@/lib/supabase/service";
 import { eroareLimitaStatii } from "@/lib/limita-statii";
+import { esteSlugRezervat, MESAJ_SLUG_OCUPAT, slugStatieSchema } from "@/lib/slug-statie";
 
 // ── createStatieAction ───────────────────────────────────────────
 export async function createStatieAction(data: {
@@ -41,20 +42,17 @@ export async function createStatieAction(data: {
   const eroareLimita = await eroareLimitaStatii(supabase, user.id);
   if (eroareLimita) return { error: eroareLimita };
 
-  const { data: existing } = await supabase
-    .from("statii")
-    .select("id")
-    .eq("slug", data.slug)
-    .maybeSingle();
-
-  if (existing) return { error: "Slug-ul este deja folosit. Alege altul." };
+  const slugVerificat = slugStatieSchema.safeParse(data.slug);
+  if (!slugVerificat.success) return { error: slugVerificat.error.issues[0]?.message ?? "Adresă invalidă" };
+  // Unicitatea o garantează indexul statii_slug_key (23505 mai jos). Verificarea de
+  // dinainte, cu clientul utilizatorului, nu vedea stațiile altor conturi (RLS).
 
   const { data: statie, error } = await supabase
     .from("statii")
     .insert({
       owner_id: user.id,
       nume: data.nume,
-      slug: data.slug,
+      slug: slugVerificat.data,
       telefon: data.telefon,
       email: data.email || null,
       website: data.website || null,
@@ -75,6 +73,7 @@ export async function createStatieAction(data: {
     .select("id, slug")
     .single();
 
+  if (error?.code === "23505") return { error: MESAJ_SLUG_OCUPAT };
   if (error) return { error: error.message };
 
   await supabase.from("setari_statie").insert({ statie_id: statie.id });
@@ -150,9 +149,12 @@ export async function updateStatieAction(
       nr_linii: parsed.data.nr_linii,
     };
   } else if (section === "booking") {
+    // Înainte: slug-ul se salva fără nicio validare (spații, majuscule, rute rezervate).
+    const slugVerificat = slugStatieSchema.safeParse(data.slug);
+    if (!slugVerificat.success) return { error: slugVerificat.error.issues[0]?.message ?? "Adresă invalidă" };
     updateData = {
       booking_activ: Boolean(data.booking_activ),
-      slug: data.slug as string,
+      slug: slugVerificat.data,
       mesaj_intampinare: (data.mesaj_intampinare as string) || null,
       instructiuni_client: (data.instructiuni_client as string) || null,
       afiseaza_tarife: Boolean(data.afiseaza_tarife),
@@ -163,6 +165,7 @@ export async function updateStatieAction(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { error } = await (supabase.from("statii").update(updateData as any).eq("id", id) as any);
 
+  if (error?.code === "23505") return { error: MESAJ_SLUG_OCUPAT };
   if (error) return { error: error.message };
 
   revalidatePath("/setari/statii");
@@ -247,10 +250,11 @@ export async function deleteLogoAction(
 export async function checkSlugUnicAction(
   slug: string,
   excludeId?: string
-): Promise<{ available: boolean }> {
+): Promise<{ available: boolean; rezervat?: boolean }> {
   // Cu clientul de service: RLS ascunde stațiile altor conturi, iar verificarea ar
   // spune „disponibil” pentru un slug ocupat. Din funcție iese doar da / nu.
   if (typeof slug !== "string" || !/^[a-z0-9-]{1,80}$/.test(slug)) return { available: false };
+  if (esteSlugRezervat(slug)) return { available: false, rezervat: true };
   const supabase = createServiceClient();
 
   let query = supabase
