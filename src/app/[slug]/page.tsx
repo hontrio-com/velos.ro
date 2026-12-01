@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServiceClient } from "@/lib/supabase/service";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -12,6 +13,7 @@ import { SmartChatbot } from "@/components/smart-page/smart-chatbot";
 import { SmartGallery } from "@/components/smart-page/smart-gallery";
 import { SmartPageTracker } from "@/components/smart-page/smart-page-tracker";
 import type { SmartPageData } from "@/lib/actions/smart-page";
+import { proprietarCuAcces, zileInchiseViitoare } from "@/lib/programare-online";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -26,26 +28,38 @@ const ZILE: Record<string, string> = {
 
 const DEFAULT_SECTION_ORDER = ["programare", "program", "servicii", "galerie", "locatie", "contact"];
 
-async function getPageData(slug: string) {
+// O singură încărcare pe cerere (metadatele și pagina o folosesc amândouă).
+const getPageData = cache(async function getPageData(slug: string) {
   const supabase = createServiceClient();
 
   const { data: statie } = await supabase
     .from("statii")
-    .select("id, nume, slug, adresa, localitate, judet, telefon, email, website, logo_url, program_lucru, durata_slot_minute, nr_linii, lat, lng, booking_activ")
+    .select("id, nume, slug, adresa, localitate, judet, telefon, email, website, logo_url, program_lucru, durata_slot_minute, nr_linii, lat, lng, booking_activ, owner_id")
     .eq("slug", slug)
     .eq("activa", true)
     .single();
 
   if (!statie) return null;
 
-  const { data: smartPage } = await (supabase as any)
-    .from("smart_page")
-    .select("*")
-    .eq("statie_id", statie.id)
-    .maybeSingle();
+  const [{ data: smartPage }, { data: proprietar }] = await Promise.all([
+    (supabase as any).from("smart_page").select("*").eq("statie_id", statie.id).maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("plan, subscription_status, trial_expires_at, suspended_at")
+      .eq("id", statie.owner_id)
+      .maybeSingle(),
+  ]);
 
-  return { statie, smartPage: smartPage as SmartPageData | null };
-}
+  // Pagina dezactivată din editorul Smart Page nu e publică (nici indexată).
+  if ((smartPage as SmartPageData | null)?.activa === false) return null;
+
+  // Programarea online: pornită de stație și proprietarul cu acces (nesuspendat,
+  // abonament sau perioadă de probă valabilă). Altfel pagina rămâne, fără formular.
+  const programareOnline = !!statie.booking_activ && proprietarCuAcces(proprietar);
+  const zileInchise = programareOnline ? await zileInchiseViitoare(supabase, statie.id) : [];
+
+  return { statie, smartPage: smartPage as SmartPageData | null, programareOnline, zileInchise };
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -98,7 +112,7 @@ export default async function SmartPage({ params }: Props) {
   const data = await getPageData(slug);
   if (!data) notFound();
 
-  const { statie, smartPage } = data;
+  const { statie, smartPage, programareOnline, zileInchise } = data;
 
   const accent = smartPage?.culoare_primara ?? "#1877F2";
   const tagline = smartPage?.tagline ?? "Programare ITP online, rapidă și ușoară";
@@ -161,7 +175,7 @@ export default async function SmartPage({ params }: Props) {
       opens: (hours as { start: string })?.start,
       closes: (hours as { end: string })?.end,
     })),
-    potentialAction: {
+    ...(programareOnline ? { potentialAction: {
       "@type": "ReserveAction",
       name: "Programare ITP online",
       target: {
@@ -172,7 +186,7 @@ export default async function SmartPage({ params }: Props) {
           "https://schema.org/MobileWebPlatform",
         ],
       },
-    },
+    } } : {}),
     priceRange: "$$",
     currenciesAccepted: "RON",
     paymentAccepted: "Cash, Card",
@@ -192,15 +206,35 @@ export default async function SmartPage({ params }: Props) {
           </div>
           <div>
             <h2 className="text-lg font-bold text-[#111318]">Programare online</h2>
-            <p className="text-sm text-[#6B7280]">Alege data și ora convenabilă</p>
+            <p className="text-sm text-[#6B7280]">
+              {programareOnline ? "Alege data și ora convenabilă" : "Momentan programările se fac telefonic"}
+            </p>
           </div>
         </div>
         <div className="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-5 shadow-sm">
-          <SmartBookingWizard
-            statieId={statie.id}
-            programLucru={programLucru}
-            accent={accent}
-          />
+          {programareOnline ? (
+            <SmartBookingWizard
+              statieId={statie.id}
+              numeStatie={statie.nume}
+              programLucru={programLucru}
+              zileInchise={zileInchise}
+              accent={accent}
+            />
+          ) : (
+            <div className="text-center py-4 space-y-3">
+              <p className="text-sm text-[#374151]">Programările online sunt oprite momentan la această stație.</p>
+              {statie.telefon && (
+                <a
+                  href={`tel:${statie.telefon}`}
+                  className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white"
+                  style={{ backgroundColor: accent }}
+                >
+                  <Phone className="h-4 w-4" aria-hidden />
+                  Sună pentru programare: {statie.telefon}
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </section>
     ),
@@ -468,10 +502,10 @@ export default async function SmartPage({ params }: Props) {
               </div>
 
               <div className="flex flex-wrap gap-3 mt-2">
-                <a href="#programare"
+                <a href={programareOnline || !statie.telefon ? "#programare" : `tel:${statie.telefon}`}
                   className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-bold shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5"
                   style={{ color: accent }}>
-                  Programează acum
+                  {programareOnline || !statie.telefon ? "Programează acum" : "Sună pentru programare"}
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
                   </svg>

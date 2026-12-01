@@ -11,6 +11,7 @@ import { ReminderProgramareEmail } from "@/emails/reminder-programare";
 import { ProgramareAnulataEmail } from "@/emails/programare-anulata";
 import { ReminderItpEmail } from "@/emails/reminder-itp";
 import { BookingOnlineEmail } from "@/emails/booking-online";
+import { ProgramareOnlineNouaEmail } from "@/emails/programare-online-noua";
 import { StatieNouaEmail } from "@/emails/statie-noua";
 import { RezultatItpEmail } from "@/emails/rezultat-itp";
 import { ContSuspendatEmail } from "@/emails/cont-suspendat";
@@ -191,13 +192,26 @@ export async function sendBookingOnlineEmail(
     numeStatie: string;
     adresaStatie?: string;
     telefonStatie?: string;
-    observatii?: string;
   }
 ) {
+  // Fără observațiile vizitatorului: emailul pleacă la o adresă introdusă în formularul
+  // public, deci nu duce text liber scris de oricine (releu de spam).
   return sendEmail({
     to,
     subject: `Rezervare online confirmată: ${params.tipServiciu} — ${params.dataFormatata}`,
     react: React.createElement(BookingOnlineEmail, params),
+  });
+}
+
+/** Pentru stație: o programare nouă din pagina publică. */
+export async function sendProgramareOnlineNouaEmail(
+  to: string,
+  params: Omit<React.ComponentProps<typeof ProgramareOnlineNouaEmail>, "linkProgramari">
+) {
+  return sendEmail({
+    to,
+    subject: `Programare online nouă: ${params.nrInmatriculare} — ${params.dataFormatata}, ${params.ora}`,
+    react: React.createElement(ProgramareOnlineNouaEmail, { ...params, linkProgramari: `${APP_URL}/programari` }),
   });
 }
 

@@ -1,27 +1,18 @@
 "use server";
-import { sendBookingOnlineEmail, sendConfirmareProgramareEmail } from "@/lib/email";
-import { createServiceClient } from "@/lib/supabase/service";
-import { normalizeazaTelefon } from "@/lib/phone";
-import { fetchAll } from "@/lib/fetch-all";
-import { parseISO, getDay, format } from "date-fns";
+
+import { after } from "next/server";
+import { z } from "zod";
+import { format, parseISO } from "date-fns";
 import { ro } from "date-fns/locale";
-import { capitalizeName, capitalizeNameOrNull } from "@/lib/format-name";
+import { sendBookingOnlineEmail, sendProgramareOnlineNouaEmail } from "@/lib/email";
+import { createServiceClient } from "@/lib/supabase/service";
+import { normalizeazaTelefon, taraTelefon, TARI_SMS } from "@/lib/phone";
+import { capitalizeName } from "@/lib/format-name";
+import { inLimita, ipClient } from "@/lib/limita-rata";
+import { esteDataIso, minuteDin, oraDin, type SlotCalculat } from "@/lib/sloturi";
+import { statiePentruRezervare, sloturiPentruRezervare } from "@/lib/programare-online";
 
-const ZILE_MAP: Record<number, string> = {
-  1: "luni",
-  2: "marti",
-  3: "miercuri",
-  4: "joi",
-  5: "vineri",
-  6: "sambata",
-  0: "duminica",
-};
-
-export interface SlotInfo {
-  slot: string;
-  libere: number;
-  total: number;
-}
+export type SlotInfo = SlotCalculat;
 
 export interface BookingAvailabilityResult {
   slots: SlotInfo[];
@@ -29,250 +20,199 @@ export interface BookingAvailabilityResult {
   error?: string;
 }
 
-export async function getBookingAvailabilityAction(
-  statieId: string,
-  date: string
-): Promise<BookingAvailabilityResult> {
+const MESAJ_OPRIT =
+  "Programările online sunt oprite momentan la această stație. Te rugăm să suni la stație pentru programare.";
+const MESAJ_PREA_MULTE = "Prea multe încercări într-un timp scurt. Încearcă din nou peste câteva minute.";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function getBookingAvailabilityAction(statieId: string, date: string): Promise<BookingAvailabilityResult> {
   try {
-    const supabase = createServiceClient();
-
-    const [{ data: statie }, rawProgramari] = await Promise.all([
-      supabase
-        .from("statii")
-        .select("program_lucru, durata_slot_minute, nr_linii")
-        .eq("id", statieId)
-        .eq("activa", true)
-        .single(),
-      fetchAll<{ ora_start: string }>((pFrom, pTo) =>
-        supabase
-          .from("programari")
-          .select("ora_start")
-          .eq("statie_id", statieId)
-          .eq("data_programare", date)
-          .neq("status", "anulat")
-          .order("id", { ascending: true })
-          .range(pFrom, pTo)
-      ),
-    ]);
-
-    if (!statie) return { slots: [], inchis: true, error: "Stația nu a fost găsită" };
-
-    const dayOfWeek = getDay(parseISO(date + "T12:00:00"));
-    const dayKey = ZILE_MAP[dayOfWeek];
-    const program = (
-      statie.program_lucru as Record<string, { start: string; end: string } | null>
-    )?.[dayKey];
-
-    if (!program) return { slots: [], inchis: true };
-
-    const durata = statie.durata_slot_minute ?? 30;
-    const nrLinii = statie.nr_linii ?? 1;
-
-    const [startH, startM] = program.start.split(":").map(Number);
-    const [endH, endM] = program.end.split(":").map(Number);
-
-    const allSlots: string[] = [];
-    let current = startH * 60 + startM;
-    const end = endH * 60 + endM;
-
-    while (current + durata <= end) {
-      const h = String(Math.floor(current / 60)).padStart(2, "0");
-      const m = String(current % 60).padStart(2, "0");
-      allSlots.push(`${h}:${m}`);
-      current += durata;
+    if (typeof statieId !== "string" || !UUID.test(statieId) || typeof date !== "string" || !esteDataIso(date)) {
+      return { slots: [], inchis: true, error: "Cerere invalidă" };
+    }
+    if (!(await inLimita(`disponibilitate:ip:${await ipClient()}`, 600, 300))) {
+      return { slots: [], inchis: false, error: MESAJ_PREA_MULTE };
     }
 
-    const counts: Record<string, number> = {};
-    for (const p of rawProgramari) {
-      const key = p.ora_start.slice(0, 5);
-      counts[key] = (counts[key] ?? 0) + 1;
-    }
+    const db = createServiceClient();
+    const statie = await statiePentruRezervare(db, statieId);
+    if (!statie) return { slots: [], inchis: true, error: MESAJ_OPRIT };
 
-    const slots: SlotInfo[] = allSlots.map((slot) => ({
-      slot,
-      libere: Math.max(0, nrLinii - (counts[slot] ?? 0)),
-      total: nrLinii,
-    }));
-
-    return { slots, inchis: false };
-  } catch {
-    return { slots: [], inchis: false, error: "Eroare la încărcarea sloturilor" };
+    const { inchis, sloturi } = await sloturiPentruRezervare(db, statie, date);
+    return { slots: sloturi, inchis };
+  } catch (err) {
+    console.error("[booking] disponibilitate:", err);
+    return { slots: [], inchis: false, error: "Orele disponibile nu au putut fi încărcate. Încearcă din nou." };
   }
 }
 
-export interface CreateBookingInput {
-  statieId: string;
-  date: string;
-  slot: string;
-  nume: string;
-  prenume: string;
-  telefon: string;
-  email?: string;
-  nrInmatriculare: string;
-  marcaModel?: string;
-  observatii?: string;
-}
+// Nume: litere (cu diacritice), spații, cratimă, apostrof, punct. Fără cifre sau
+// linkuri: numele apare în emailul trimis la adresa introdusă în formular.
+const NUME = /^\p{L}[\p{L} .'’-]*$/u;
+// Marcă / model: litere, cifre și puțină punctuație (fără „:” sau „/”, deci fără linkuri).
+const TEXT_SIMPLU = /^[\p{L}\p{N} .,'’()+-]*$/u;
+
+const rezervareSchema = z.object({
+  statieId: z.string().regex(UUID),
+  date: z.string().refine(esteDataIso),
+  slot: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  nume: z.string().trim().min(2).max(50).regex(NUME),
+  prenume: z.string().trim().min(2).max(50).regex(NUME),
+  telefon: z.string().trim().min(6).max(30),
+  email: z.union([z.literal(""), z.string().trim().max(254).email()]).optional(),
+  nrInmatriculare: z.string().trim().min(2).max(20),
+  marcaModel: z.string().trim().max(60).regex(TEXT_SIMPLU).optional(),
+  observatii: z.string().trim().max(500).optional(),
+  /** Bifa (nebifată implicit) pentru SMS-urile de reamintire ITP. */
+  smsOptin: z.boolean().optional(),
+});
+
+export type CreateBookingInput = z.input<typeof rezervareSchema>;
 
 export interface CreateBookingResult {
   success: boolean;
   error?: string;
+  /** slot_ocupat: ora a fost luată între timp — formularul reîncarcă orele. */
+  cod?: "slot_ocupat" | "oprit" | "limita" | "invalid";
   programareId?: string;
 }
 
-export async function createBookingAction(
-  input: CreateBookingInput
-): Promise<CreateBookingResult> {
+export async function createBookingAction(input: CreateBookingInput): Promise<CreateBookingResult> {
   try {
-    const supabase = createServiceClient();
+    const parsed = rezervareSchema.safeParse(input);
+    if (!parsed.success) {
+      const camp = String(parsed.error.issues[0]?.path?.[0] ?? "");
+      const mesaje: Record<string, string> = {
+        nume: "Numele poate conține doar litere (minim 2).",
+        prenume: "Prenumele poate conține doar litere (minim 2).",
+        email: "Adresa de email nu este validă.",
+        marcaModel: "Marca și modelul pot conține doar litere și cifre.",
+        observatii: "Observațiile pot avea cel mult 500 de caractere.",
+      };
+      return { success: false, cod: "invalid", error: mesaje[camp] ?? "Datele programării nu sunt valide." };
+    }
+    const d = parsed.data;
 
-    // Fetch station to get durata_slot_minute + verify it exists
-    const { data: statie } = await supabase
-      .from("statii")
-      .select("id, nume, adresa, telefon, durata_slot_minute, owner_id")
-      .eq("id", input.statieId)
-      .eq("activa", true)
-      .single();
-
-    if (!statie) return { success: false, error: "Stația nu a fost găsită" };
-
-    // Verify slot is still available
-    const availability = await getBookingAvailabilityAction(input.statieId, input.date);
-    const slotInfo = availability.slots.find((s) => s.slot === input.slot);
-    if (!slotInfo || slotInfo.libere === 0) {
-      return { success: false, error: "Slotul selectat nu mai este disponibil" };
+    const telefon = normalizeazaTelefon(d.telefon);
+    const tara = taraTelefon(d.telefon);
+    if (!telefon || !tara) return { success: false, cod: "invalid", error: "Numărul de telefon nu este valid." };
+    if (!TARI_SMS.has(tara)) {
+      return { success: false, cod: "invalid", error: "Folosește un număr de telefon din România sau din Europa." };
+    }
+    const nrInmatriculare = d.nrInmatriculare.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!/^[A-Z0-9]{2,12}$/.test(nrInmatriculare)) {
+      return { success: false, cod: "invalid", error: "Numărul de înmatriculare nu este valid." };
     }
 
-    // Find or create client by phone under station owner
-    const normalizedPhone = normalizeazaTelefon(input.telefon);
-    if (!normalizedPhone) {
-      return { success: false, error: "Numărul de telefon nu este valid" };
-    }
-    let clientId: string;
-
-    const { data: existingClient } = await supabase
-      .from("clienti")
-      .select("id")
-      .eq("statie_id", input.statieId)
-      .eq("telefon", normalizedPhone)
-      .maybeSingle();
-
-    if (existingClient) {
-      clientId = existingClient.id;
-    } else {
-      const { data: newClient, error: clientErr } = await supabase
-        .from("clienti")
-        .insert({
-          statie_id: input.statieId,
-          nume: capitalizeName(input.nume),
-          prenume: capitalizeNameOrNull(input.prenume),
-          telefon: normalizedPhone,
-          email: input.email || null,
-          sms_optin: true,
-        })
-        .select("id")
-        .single();
-
-      if (clientErr || !newClient) {
-        return { success: false, error: "Eroare la crearea profilului client" };
-      }
-      clientId = newClient.id;
+    // Limite: de pe un IP, pe un număr de telefon și pe stație (calendarul nu poate fi
+    // umplut de un script; nici emailurile către stație).
+    const ip = await ipClient();
+    if (
+      !(await inLimita(`rezervare:ip:${ip}`, 3600, 5)) ||
+      !(await inLimita(`rezervare:tel:${telefon}`, 86_400, 3)) ||
+      !(await inLimita(`rezervare:statie:${d.statieId}`, 3600, 40))
+    ) {
+      return { success: false, cod: "limita", error: MESAJ_PREA_MULTE };
     }
 
-    // Find or create vehicle by plate under this client
-    const normalizedPlate = input.nrInmatriculare.toUpperCase().replace(/\s/g, "");
-    let vehiculId: string;
+    const db = createServiceClient();
+    const statie = await statiePentruRezervare(db, d.statieId);
+    if (!statie) return { success: false, cod: "oprit", error: MESAJ_OPRIT };
 
-    const { data: existingVehicul } = await supabase
-      .from("vehicule")
-      .select("id")
-      .eq("client_id", clientId)
-      .eq("nr_inmatriculare", normalizedPlate)
-      .maybeSingle();
-
-    if (existingVehicul) {
-      vehiculId = existingVehicul.id;
-    } else {
-      const { data: newVehicul, error: vehiculErr } = await supabase
-        .from("vehicule")
-        .insert({
-          statie_id: input.statieId,
-          client_id: clientId,
-          nr_inmatriculare: normalizedPlate,
-          marca: input.marcaModel || null,
-        })
-        .select("id")
-        .single();
-
-      if (vehiculErr || !newVehicul) {
-        return { success: false, error: "Eroare la crearea vehiculului" };
-      }
-      vehiculId = newVehicul.id;
+    // Ora trebuie să fie un slot real al zilei (program, durată, zile închise, nu în trecut).
+    const { sloturi } = await sloturiPentruRezervare(db, statie, d.date);
+    const slot = sloturi.find((s) => s.slot === d.slot);
+    if (!slot || slot.libere <= 0) {
+      return { success: false, cod: "slot_ocupat", error: "Ora aleasă nu mai este disponibilă. Alege altă oră." };
     }
 
-    // Compute end time
     const durata = statie.durata_slot_minute ?? 30;
-    const [h, m] = input.slot.split(":").map(Number);
-    const endMin = h * 60 + m + durata;
-    const oraEnd = `${String(Math.floor(endMin / 60)).padStart(2, "0")}:${String(endMin % 60).padStart(2, "0")}`;
+    const email = d.email ? d.email.toLowerCase() : null;
+    const nume = capitalizeName(d.nume);
+    const prenume = capitalizeName(d.prenume);
+    const marcaModel = d.marcaModel || null;
+    const observatii = d.observatii || null;
+    const smsOptin = d.smsOptin === true;
 
-    // Create programare
-    const { data: programare, error: progErr } = await supabase
-      .from("programari")
-      .insert({
-        statie_id: input.statieId,
-        client_id: clientId,
-        vehicul_id: vehiculId,
-        data_programare: input.date,
-        ora_start: input.slot + ":00",
-        ora_sfarsit: oraEnd + ":00",
-        tip_serviciu: "ITP",
-        observatii: input.observatii || null,
-        status: "programat",
-      })
-      .select("id")
-      .single();
-
-    if (progErr || !programare) {
-      return { success: false, error: "Eroare la crearea programării" };
+    // Totul într-o singură tranzacție, cu stația blocată: locul se verifică din nou acolo.
+    const { data: rezultat, error } = await db.rpc("creeaza_programare_online", {
+      p_statie_id: statie.id,
+      p_data: d.date,
+      p_ora: `${d.slot}:00`,
+      p_ora_sfarsit: `${oraDin(minuteDin(d.slot) + durata)}:00`,
+      p_nume: nume,
+      p_prenume: prenume,
+      p_telefon: telefon,
+      p_email: email,
+      p_nr_inmatriculare: nrInmatriculare,
+      p_marca: marcaModel,
+      p_observatii: observatii,
+      p_sms_optin: smsOptin,
+    });
+    if (error) {
+      console.error("[booking] rezervare:", error.message);
+      return { success: false, error: "Programarea nu a putut fi salvată. Încearcă din nou." };
     }
-
-    // Fetch owner email for notification
-    const { data: ownerProfile } = await supabase
-      .from("profiles")
-      .select("email")
-      .eq("id", (statie as any).owner_id)
-      .single();
-
-    const numeClient = `${input.nume} ${input.prenume}`.trim();
-    const bookingEmailParams = {
-      numeClient,
-      nrInmatriculare: input.nrInmatriculare,
-      marcaModel: input.marcaModel,
-      dataFormatata: format(parseISO(input.date), "d MMMM yyyy", { locale: ro }),
-      ora: input.slot,
-      tipServiciu: "ITP",
-      numeStatie: (statie as any).nume ?? "Stație ITP",
-      adresaStatie: (statie as any).adresa ?? undefined,
-      telefonStatie: (statie as any).telefon ?? undefined,
-      observatii: input.observatii,
+    const r = (rezultat ?? {}) as {
+      eroare?: string;
+      programare_id?: string;
+      client_nou?: boolean;
+      vehicul_existent?: boolean;
     };
-
-    // Send to client (if provided) and always to owner
-    const emails: Promise<unknown>[] = [];
-    if (input.email) {
-      emails.push(sendBookingOnlineEmail(input.email, bookingEmailParams).catch(console.error));
+    if (r.eroare === "slot_ocupat" || r.eroare === "data_invalida") {
+      return { success: false, cod: "slot_ocupat", error: "Ora aleasă nu mai este disponibilă. Alege altă oră." };
     }
-    if (ownerProfile?.email && ownerProfile.email !== input.email) {
-      emails.push(sendConfirmareProgramareEmail(ownerProfile.email, {
-        ...bookingEmailParams,
-        marcaModel: bookingEmailParams.marcaModel ?? "",
-      }).catch(console.error));
-    }
-    await Promise.all(emails);
+    if (r.eroare || !r.programare_id) return { success: false, cod: "oprit", error: MESAJ_OPRIT };
 
-    return { success: true, programareId: programare.id };
+    // Emailurile pleacă după răspuns (clientul nu așteaptă după Resend).
+    const dataFormatata = format(parseISO(d.date), "d MMMM yyyy", { locale: ro });
+    const numeClient = `${prenume} ${nume}`.trim();
+    after(async () => {
+      try {
+        const { data: proprietar } = await db.from("profiles").select("email").eq("id", statie.owner_id).maybeSingle();
+        const trimiteri: Promise<unknown>[] = [];
+        if (proprietar?.email) {
+          trimiteri.push(
+            sendProgramareOnlineNouaEmail(proprietar.email, {
+              numeStatie: statie.nume,
+              numeClient,
+              telefonClient: telefon,
+              emailClient: email ?? undefined,
+              nrInmatriculare,
+              marcaModel: marcaModel ?? undefined,
+              dataFormatata,
+              ora: d.slot,
+              observatii: observatii ?? undefined,
+              clientNou: !!r.client_nou,
+              vehiculExistent: !!r.vehicul_existent,
+            })
+          );
+        }
+        // Confirmarea pentru client: cel mult 3 pe zi la aceeași adresă.
+        if (email && email !== proprietar?.email && (await inLimita(`rezervare:email:${email}`, 86_400, 3))) {
+          trimiteri.push(
+            sendBookingOnlineEmail(email, {
+              numeClient,
+              nrInmatriculare,
+              marcaModel: marcaModel ?? undefined,
+              dataFormatata,
+              ora: d.slot,
+              tipServiciu: "ITP",
+              numeStatie: statie.nume,
+              adresaStatie: statie.adresa ?? undefined,
+              telefonStatie: statie.telefon ?? undefined,
+            })
+          );
+        }
+        await Promise.all(trimiteri);
+      } catch (err) {
+        console.error("[booking] emailuri:", err);
+      }
+    });
+
+    return { success: true, programareId: r.programare_id };
   } catch (err) {
-    console.error("createBookingAction error:", err);
+    console.error("[booking] rezervare:", err);
     return { success: false, error: "Eroare neașteptată. Încearcă din nou." };
   }
 }

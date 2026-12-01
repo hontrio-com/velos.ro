@@ -138,6 +138,8 @@ export type Database = {
       }
       clienti: {
         Row: {
+          sms_optin_la: string | null
+          sms_optin_sursa: string | null
           adresa: string | null
           cnp: string | null
           created_at: string
@@ -152,6 +154,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          sms_optin_la?: string | null
+          sms_optin_sursa?: string | null
           adresa?: string | null
           cnp?: string | null
           created_at?: string
@@ -166,6 +170,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          sms_optin_la?: string | null
+          sms_optin_sursa?: string | null
           adresa?: string | null
           cnp?: string | null
           created_at?: string
@@ -591,6 +597,7 @@ export type Database = {
       }
       programari: {
         Row: {
+          sursa: string
           recenzie_trimisa_la: string | null
           angajat_id: string | null
           client_id: string
@@ -610,6 +617,7 @@ export type Database = {
           vehicul_id: string
         }
         Insert: {
+          sursa?: string
           recenzie_trimisa_la?: string | null
           angajat_id?: string | null
           client_id: string
@@ -629,6 +637,7 @@ export type Database = {
           vehicul_id: string
         }
         Update: {
+          sursa?: string
           recenzie_trimisa_la?: string | null
           angajat_id?: string | null
           client_id?: string
@@ -1488,6 +1497,23 @@ export type Database = {
           p_session_id: string
         }
         Returns: boolean
+      }
+      creeaza_programare_online: {
+        Args: {
+          p_statie_id: string
+          p_data: string
+          p_ora: string
+          p_ora_sfarsit: string
+          p_nume: string
+          p_prenume: string
+          p_telefon: string
+          p_email: string | null
+          p_nr_inmatriculare: string
+          p_marca: string | null
+          p_observatii: string | null
+          p_sms_optin: boolean
+        }
+        Returns: Json
       }
       consuma_limita: {
         Args: { p_cheie: string; p_fereastra_secunde: number; p_maxim: number }

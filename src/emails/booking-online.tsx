@@ -11,13 +11,12 @@ interface Props {
   numeStatie: string;
   adresaStatie?: string;
   telefonStatie?: string;
-  observatii?: string;
 }
 
 export function BookingOnlineEmail({
   numeClient, nrInmatriculare, marcaModel,
   dataFormatata, ora, tipServiciu,
-  numeStatie, adresaStatie, telefonStatie, observatii,
+  numeStatie, adresaStatie, telefonStatie,
 }: Props) {
   const firstName = numeClient.split(" ")[0];
 
@@ -27,11 +26,11 @@ export function BookingOnlineEmail({
       <P>Salut, <strong>{firstName}</strong>!</P>
       <P>
         Ai rezervat cu succes o programare online la <strong>{numeStatie}</strong>.
-        Echipa stației va confirma programarea și te va contacta dacă apar modificări.
+        Te așteptăm la ora aleasă; stația te contactează dacă apar modificări.
       </P>
 
       <AlertBox color="#166534" bg="#F0FDF4" border="#BBF7D0">
-        ✅ Rezervarea ta a fost primită și este în curs de confirmare.
+        ✅ Programarea ta a fost înregistrată.
       </AlertBox>
 
       <div style={{
@@ -49,12 +48,6 @@ export function BookingOnlineEmail({
         {adresaStatie && <InfoRow label="📍 Adresă" value={adresaStatie} />}
         {telefonStatie && <InfoRow label="📞 Telefon" value={telefonStatie} />}
       </div>
-
-      {observatii && (
-        <AlertBox color="#374151" bg="#F9FAFB" border="#E5E7EB">
-          💬 <strong>Observațiile tale:</strong> {observatii}
-        </AlertBox>
-      )}
 
       <Divider />
 

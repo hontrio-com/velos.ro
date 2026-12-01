@@ -32,6 +32,7 @@ import { LocationPicker } from "./location-picker";
 import { LogoUploader } from "./logo-uploader";
 import { TarifeEditor, type TarifeMap } from "./tarife-editor";
 import { DeleteStatieDialog } from "./delete-statie-dialog";
+import { ProgramareOnlineSetari } from "./programare-online-setari";
 import type { StatieExtinsa, SetariStatie } from "@/types/database.types";
 import type { z } from "zod";
 
@@ -414,6 +415,12 @@ export function StatieForm({ statie: initialStatie, setari: initialSetari }: Sta
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Salveaza programul
         </Button>
+
+        <ProgramareOnlineSetari
+          statieId={statie.id}
+          bookingActiv={!!statie.booking_activ}
+          onBookingActivChange={(activ) => setStatie((s) => ({ ...s, booking_activ: activ }))}
+        />
       </div>
     ),
 
