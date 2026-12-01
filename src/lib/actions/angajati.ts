@@ -5,6 +5,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { revalidatePath } from "next/cache";
 import { sendAngajatInvitatieEmail } from "@/lib/email";
 import type { Angajat, Permisiuni, ActionResult } from "@/lib/actions/angajati-types";
+import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers (private)
@@ -47,6 +48,7 @@ export async function getAngajatiAction(statieId: string): Promise<Angajat[]> {
   try {
     const user = await getUser();
     if (!user) return [];
+    if (!(await areAccesActiune())) return [];
 
     const owns = await assertOwnsStatie(user.id, statieId);
     if (!owns) return [];
@@ -90,6 +92,7 @@ export async function createAngajatAction(
   try {
     const user = await getUser();
     if (!user) return { success: false, error: "Neautentificat" };
+    if (!(await areAccesActiune())) return { success: false, error: MESAJ_FARA_ACCES };
 
     const owns = await assertOwnsStatie(user.id, statieId);
     if (!owns) return { success: false, error: "Acces interzis" };
@@ -140,6 +143,7 @@ export async function updateAngajatAction(
   try {
     const user = await getUser();
     if (!user) return { success: false, error: "Neautentificat" };
+    if (!(await areAccesActiune())) return { success: false, error: MESAJ_FARA_ACCES };
 
     const owns = await assertOwnsStatie(user.id, statieId);
     if (!owns) return { success: false, error: "Acces interzis" };
@@ -188,6 +192,7 @@ export async function toggleAngajatActivAction(
   try {
     const user = await getUser();
     if (!user) return { success: false, error: "Neautentificat" };
+    if (!(await areAccesActiune())) return { success: false, error: MESAJ_FARA_ACCES };
 
     const owns = await assertOwnsStatie(user.id, statieId);
     if (!owns) return { success: false, error: "Acces interzis" };
@@ -223,6 +228,7 @@ export async function deleteAngajatAction(
   try {
     const user = await getUser();
     if (!user) return { success: false, error: "Neautentificat" };
+    if (!(await areAccesActiune())) return { success: false, error: MESAJ_FARA_ACCES };
 
     const owns = await assertOwnsStatie(user.id, statieId);
     if (!owns) return { success: false, error: "Acces interzis" };
@@ -263,6 +269,7 @@ export async function createContAngajatAction(
   try {
     const user = await getUser();
     if (!user) return { success: false, error: "Neautentificat" };
+    if (!(await areAccesActiune())) return { success: false, error: MESAJ_FARA_ACCES };
 
     const owns = await assertOwnsStatie(user.id, statieId);
     if (!owns) return { success: false, error: "Acces interzis" };
@@ -371,6 +378,7 @@ export async function deleteContAngajatAction(
   try {
     const user = await getUser();
     if (!user) return { success: false, error: "Neautentificat" };
+    if (!(await areAccesActiune())) return { success: false, error: MESAJ_FARA_ACCES };
 
     const owns = await assertOwnsStatie(user.id, statieId);
     if (!owns) return { success: false, error: "Acces interzis" };

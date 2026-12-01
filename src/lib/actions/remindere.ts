@@ -13,11 +13,13 @@ import { analizeazaSablon, SMS_MAX_SEGMENTE_SABLON } from "@/lib/sms-utils";
 import type { TipReminder } from "@/lib/remindere-generator";
 import { DEFAULT_TEMPLATES } from "@/lib/remindere-generator";
 import { destinatarSmsManual } from "@/lib/sms-destinatar";
+import { cereAccesActiune } from "@/lib/acces-actiune";
 
 async function getContext() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  await cereAccesActiune("remindere");
 
   const statie = await getStatieForUser();
   // Always bill SMS against the station owner, not the employee

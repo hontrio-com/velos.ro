@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
 
 export type SmartServicii = {
   id: string;
@@ -63,6 +64,7 @@ export async function uploadSmartMediaAction(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   const file = formData.get("file") as File;
   if (!file) return { error: "Niciun fișier selectat" };
@@ -157,6 +159,7 @@ export async function getSmartPageStatsAction(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   // Verify ownership
   const { data: statie } = await supabase
@@ -243,6 +246,7 @@ export async function deleteSmartMediaAction(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   const { data: existing } = await (supabase as any)
     .from("smart_page")

@@ -2,10 +2,12 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { sendSms, getProfileIdForStatie } from "@/lib/sms";
+import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
 
 export async function trimiteRecenzieAction(
   programareId: string
 ): Promise<{ success: true } | { error: string }> {
+  if (!(await areAccesActiune("programari"))) return { error: MESAJ_FARA_ACCES };
   const supabase = await createClient();
 
   // Fetch programare cu client + vehicul + statie

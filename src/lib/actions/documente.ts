@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
 
 /** Fișierul unui document stă sub „<statie>/<vehicul>/...”: altă cale nu se acceptă. */
 function caleDocumentValida(cale: string, statieId: string, vehiculId: string): boolean {
@@ -54,6 +55,7 @@ export async function saveDocumentAction(input: SaveDocumentInput): Promise<DocA
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  if (!(await areAccesActiune("vehicule"))) return { success: false, error: MESAJ_FARA_ACCES };
 
   if (input.fisier_path && !caleDocumentValida(input.fisier_path, input.statieId, input.vehiculId)) {
     return { success: false, error: "Fișierul nu aparține acestui vehicul." };
@@ -91,6 +93,7 @@ export async function updateDocumentAction(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  if (!(await areAccesActiune("vehicule"))) return { success: false, error: MESAJ_FARA_ACCES };
 
   const { error } = await supabase
     .from("documente_vehicule")
@@ -113,6 +116,7 @@ export async function deleteDocumentAction(id: string): Promise<DocActionResult>
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  if (!(await areAccesActiune("vehicule"))) return { success: false, error: MESAJ_FARA_ACCES };
 
   // Get document first to delete from storage
   const { data: doc } = await supabase
@@ -145,6 +149,7 @@ export async function getSignedUrlAction(path: string): Promise<DocActionResult>
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  if (!(await areAccesActiune("vehicule"))) return { success: false, error: MESAJ_FARA_ACCES };
 
   const { data, error } = await supabase.storage
     .from("documente-vehicule")
@@ -161,6 +166,7 @@ export async function updateVehiculProfileAction(
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  if (!(await areAccesActiune("vehicule"))) return { success: false, error: MESAJ_FARA_ACCES };
 
   const { error } = await supabase
     .from("vehicule")

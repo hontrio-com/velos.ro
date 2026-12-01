@@ -7,11 +7,13 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { sendSms } from "@/lib/sms";
 import { destinatarSmsManual } from "@/lib/sms-destinatar";
+import { cereAccesActiune } from "@/lib/acces-actiune";
 
 async function getContext() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  await cereAccesActiune("clienti");
 
   const statie = await getStatieForUser();
   // Always bill SMS against the station owner, not the employee

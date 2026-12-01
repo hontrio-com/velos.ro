@@ -2,7 +2,8 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getStatieActivaId } from "@/lib/statie-activa";
-import { areAccesLaDate, type StareAcces } from "@/lib/acces-rute";
+import { areAccesLaDate } from "@/lib/acces-rute";
+import { stareAccesCurenta } from "@/lib/acces-actiune";
 
 /**
  * Contul curent poate lucra cu datele stației: proprietar nesuspendat cu plan
@@ -11,14 +12,10 @@ import { areAccesLaDate, type StareAcces } from "@/lib/acces-rute";
  * pagină permisă fără plan, ex. Abonament) nu ocolește blocarea contului.
  */
 const accesLaDate = cache(async (): Promise<boolean> => {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("stare_acces");
-  if (error) {
-    // Eroare tranzitorie: middleware-ul și layout-ul rămân bariera.
-    console.error("[statie] stare_acces:", error.message);
-    return true;
-  }
-  return areAccesLaDate((data ?? null) as unknown as StareAcces | null);
+  const { stare, eroare } = await stareAccesCurenta();
+  // Eroare tranzitorie la citire: proxy-ul și layout-ul rămân bariera.
+  if (eroare) return true;
+  return areAccesLaDate(stare);
 });
 
 export interface UserStatie {

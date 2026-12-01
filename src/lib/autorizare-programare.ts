@@ -3,6 +3,7 @@ import "server-only";
 import { isAuthApiError, isAuthSessionMissingError, type AuthError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { areAccesActiune } from "@/lib/acces-actiune";
 import { getImpersonare } from "@/lib/impersonation";
 import { DEFAULT_PERMISIUNI } from "@/lib/actions/angajati-types";
 
@@ -109,6 +110,8 @@ export async function autorizeazaProgramare(programareId: unknown): Promise<Rezu
     console.error("[Autorizare programare] auth:", eroareAuth.name, eroareAuth.status ?? "-", eroareAuth.message);
     return { ok: false, error: EROARE_CITIRE, tranzitoriu: true };
   }
+
+  if (!(await areAccesActiune("programari"))) return refuz("Contul nu are acces la programări (plan inactiv sau fără permisiune).");
 
   const db = createServiceClient();
   const [profilRes, programareRes] = await Promise.all([

@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { areAccesActiune } from "@/lib/acces-actiune";
 import { fetchAll } from "@/lib/fetch-all";
 import { format, parseISO, differenceInDays, subDays } from "date-fns";
 import { getStatieForUser } from "@/lib/get-user-statie";
@@ -237,6 +238,7 @@ export async function getRaportFinanciarAction(
   from: string,
   to: string
 ): Promise<RaportFinanciar | null> {
+  if (!(await areAccesActiune("rapoarte"))) return null;
   const supabase = await createClient();
   const prev = getPrevRange(from, to);
 
@@ -322,6 +324,7 @@ export async function getRaportProgramariAction(
   from: string,
   to: string
 ): Promise<RaportProgramari | null> {
+  if (!(await areAccesActiune("rapoarte"))) return null;
   const supabase = await createClient();
   const prev = getPrevRange(from, to);
 
@@ -413,6 +416,7 @@ export async function getRaportItpAction(
   from: string,
   to: string
 ): Promise<RaportItp | null> {
+  if (!(await areAccesActiune("rapoarte"))) return null;
   const supabase = await createClient();
   const prev = getPrevRange(from, to);
 
@@ -563,6 +567,7 @@ export async function getRaportSmsAction(
   from: string,
   to: string
 ): Promise<RaportSms | null> {
+  if (!(await areAccesActiune("rapoarte"))) return null;
   const supabase = await createClient();
   const fromTs = from + "T00:00:00";
   const toTs = to + "T23:59:59";
@@ -749,6 +754,7 @@ export async function getRaportVehiculeAction(
   from: string,
   to: string
 ): Promise<RaportVehicule | null> {
+  if (!(await areAccesActiune("rapoarte"))) return null;
   const supabase = await createClient();
   const prev = getPrevRange(from, to);
 
@@ -919,6 +925,7 @@ export async function getRaportAngajatiAction(
   from?: string,
   to?: string
 ): Promise<RaportAngajati | null> {
+  if (!(await areAccesActiune("rapoarte"))) return null;
   const supabase = await createClient();
 
   const [angajatiRaw, programariRaw] = await Promise.all([

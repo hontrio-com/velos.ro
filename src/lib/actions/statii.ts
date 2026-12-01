@@ -7,6 +7,8 @@ import { setStatieActivaId } from "@/lib/statie-activa";
 import { redirect } from "next/navigation";
 import { statieBaseSchema, locatieSchema, programSchema } from "@/lib/validations/statie";
 import type { Json } from "@/types/database.types";
+import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
+import { createServiceClient } from "@/lib/supabase/service";
 
 // ── createStatieAction ───────────────────────────────────────────
 export async function createStatieAction(data: {
@@ -32,6 +34,7 @@ export async function createStatieAction(data: {
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   const { data: existing } = await supabase
     .from("statii")
@@ -99,6 +102,7 @@ export async function updateStatieAction(
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   const { data: statie } = await supabase
     .from("statii")
@@ -169,6 +173,7 @@ export async function updateLogoAction(
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   const file = formData.get("file") as File;
   if (!file) return { error: "Niciun fișier selectat" };
@@ -204,6 +209,7 @@ export async function deleteLogoAction(
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   const { data: statie } = await supabase
     .from("statii")
@@ -233,7 +239,10 @@ export async function checkSlugUnicAction(
   slug: string,
   excludeId?: string
 ): Promise<{ available: boolean }> {
-  const supabase = await createClient();
+  // Cu clientul de service: RLS ascunde stațiile altor conturi, iar verificarea ar
+  // spune „disponibil” pentru un slug ocupat. Din funcție iese doar da / nu.
+  if (typeof slug !== "string" || !/^[a-z0-9-]{1,80}$/.test(slug)) return { available: false };
+  const supabase = createServiceClient();
 
   let query = supabase
     .from("statii")
@@ -257,6 +266,7 @@ export async function deleteStatieAction(
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   const { data: statie } = await supabase
     .from("statii")
@@ -289,6 +299,7 @@ export async function updateTarifeAction(
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   const { error } = await supabase
     .from("setari_statie")
@@ -312,6 +323,7 @@ export async function updateSetariSmsAction(
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   const { error } = await supabase
     .from("setari_statie")
@@ -333,6 +345,7 @@ export async function toggleStatieActivaAction(
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   const { error } = await supabase
     .from("statii")
@@ -355,6 +368,7 @@ export async function updateRecenziiAction(
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   const { data: statie } = await supabase
     .from("statii")
@@ -390,6 +404,7 @@ export async function selecteazaStatieAction(
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
+  if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
 
   const { data: statie } = await supabase
     .from("statii")

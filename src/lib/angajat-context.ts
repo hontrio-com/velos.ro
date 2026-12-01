@@ -1,5 +1,6 @@
 // Contextul angajatului pentru acțiunile server — modul doar de server, nu acțiune.
 import "server-only";
+import { areAccesActiune } from "@/lib/acces-actiune";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -21,6 +22,9 @@ export async function getOwnerContext(
   supabase: SupabaseClient<any>,
   userId: string
 ): Promise<OwnerContext | null> {
+  // Plan valabil, cont nesuspendat, angajat cu permisiunea „Programări”.
+  if (!(await areAccesActiune("programari"))) return null;
+
   const { data: profile } = await (supabase as any)
     .from("profiles")
     .select("role, owner_profile_id")
