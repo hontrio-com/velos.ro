@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { unu } from "@/lib/relatie";
 import { createClient } from "@/lib/supabase/client";
 import { format, parseISO } from "date-fns";
 import { ro } from "date-fns/locale";
@@ -132,7 +133,9 @@ export function VehiculTabIstoric({ vehiculId, statieId, nrInmatriculare, userSt
         for (const p of list ?? []) {
           const angajat = Array.isArray(p.angajat) ? p.angajat[0] : p.angajat;
           const statusCfg = STATUS_CONFIG[p.status as keyof typeof STATUS_CONFIG];
-          const rezultate = Array.isArray(p.rezultate_itp) ? p.rezultate_itp : [];
+          // rezultate_itp e 1:1 (programare_id unic): PostgREST întoarce un obiect, nu o listă.
+          const rezultatUnic = unu(p.rezultate_itp as unknown as NonNullable<(typeof p.rezultate_itp)> | null);
+          const rezultate = rezultatUnic ? [rezultatUnic] : [];
 
           timeline.push({
             id: statieName ? `cross-${p.id}` : p.id,

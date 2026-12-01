@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { sendSms, getProfileIdForStatie } from "@/lib/sms";
 import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
 import { createServiceClient } from "@/lib/supabase/service";
+import { unu } from "@/lib/relatie";
 
 export async function trimiteRecenzieAction(
   programareId: string
@@ -15,7 +16,8 @@ export async function trimiteRecenzieAction(
   const { data: p } = await supabase
     .from("programari")
     .select(`
-      id, statie_id,
+      id, statie_id, status,
+      rezultat:rezultate_itp(rezultat),
       client:clienti(id, nume, prenume, telefon, sms_optin),
       vehicul:vehicule(nr_inmatriculare)
     `)
@@ -23,6 +25,10 @@ export async function trimiteRecenzieAction(
     .single();
 
   if (!p) return { error: "Programare negăsită" };
+
+  // Recenzia se cere doar după o inspecție încheiată cu succes (nu la „Respins”).
+  const rezultat = unu(p.rezultat as { rezultat: string } | { rezultat: string }[] | null)?.rezultat;
+  if (p.status !== "finalizat" || (rezultat !== "admis" && rezultat !== "readmis")) return { success: true };
 
   const client = Array.isArray(p.client) ? p.client[0] : p.client;
 

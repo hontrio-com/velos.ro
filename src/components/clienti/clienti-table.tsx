@@ -132,13 +132,24 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
   const hasSelection = selectedRows.length > 0;
 
   const handleBulkDelete = async () => {
-    if (!confirm(`Ștergi ${selectedRows.length} clienți? Acțiunea este permanentă.`)) return;
+    if (!confirm(`Ștergi ${selectedRows.length} clienți? Acțiunea este permanentă. Clienții cu programări în istoric nu se șterg.`)) return;
+    let sterse = 0;
+    let refuzate = 0;
     for (const c of selectedRows) {
-      await deleteClientAction(c.id);
+      const r = await deleteClientAction(c.id);
+      if ("error" in r) refuzate++;
+      else sterse++;
     }
     setRowSelection({});
     router.refresh();
-    toast.success(`${selectedRows.length} clienți șterși`);
+    if (sterse > 0) toast.success(sterse === 1 ? "1 client șters" : `${sterse} clienți șterși`);
+    if (refuzate > 0) {
+      toast.warning(
+        refuzate === 1
+          ? "1 client nu a fost șters (are programări în istoric)."
+          : `${refuzate} clienți nu au fost șterși (au programări în istoric).`
+      );
+    }
   };
 
   const { rows } = table.getRowModel();

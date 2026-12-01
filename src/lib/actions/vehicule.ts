@@ -5,6 +5,7 @@ import { getStatieForUser } from "@/lib/get-user-statie";
 import { revalidatePath } from "next/cache";
 import { vehiculSchema } from "@/lib/validations/vehicul";
 import { redirect } from "next/navigation";
+import { createServiceClient } from "@/lib/supabase/service";
 
 async function getStatieId() {
   const supabase = await createClient();
@@ -88,33 +89,39 @@ export async function updateVehiculAction(id: string, formData: unknown) {
   return { success: true };
 }
 
-export async function deleteVehiculAction(id: string) {
+/**
+ * Șterge un vehicul FĂRĂ istoric. Cu programări (orice status), ștergerea ar lua cu ea
+ * inspecțiile, rezultatele ITP, pozele și venitul din rapoarte: se refuză (și RLS-ul
+ * o refuză, migrația 026).
+ */
+export async function deleteVehiculAction(id: string): Promise<{ success: true } | { error: string }> {
   const { supabase, statieId } = await getStatieId();
   if (!statieId) return { error: "Stație negăsită" };
 
-  // Check for future appointments
-  const today = new Date().toISOString().split("T")[0];
-  const { count } = await supabase
+  // Numărat cu clientul de service: un angajat fără permisiunea „programări” nu le vede.
+  const { count } = await createServiceClient()
     .from("programari")
     .select("id", { count: "exact", head: true })
     .eq("vehicul_id", id)
-    .eq("statie_id", statieId)
-    .gte("data_programare", today)
-    .in("status", ["programat", "in_lucru"]);
-
+    .eq("statie_id", statieId);
   if ((count ?? 0) > 0) {
     return {
-      error: `Vehiculul are ${count} programare(i) viitoare active. Anulează-le înainte de ștergere.`,
+      error: `Vehiculul are ${count} ${count === 1 ? "programare" : "programări"} în istoric (inspecții, rezultate ITP, poze) și nu poate fi șters. Dacă a fost adăugat din greșeală, șterge întâi programările.`,
     };
   }
 
-  const { error } = await supabase
+  const { data: sterse, error } = await supabase
     .from("vehicule")
     .delete()
     .eq("id", id)
-    .eq("statie_id", statieId);
+    .eq("statie_id", statieId)
+    .select("id");
 
-  if (error) return { error: error.message };
+  if (error) {
+    console.error("[vehicule] stergere:", error.message);
+    return { error: "Vehiculul nu a putut fi șters. Încearcă din nou." };
+  }
+  if (!sterse?.length) return { error: "Vehiculul nu a putut fi șters (are istoric sau nu ai permisiunea)." };
 
   revalidatePath("/vehicule");
   return { success: true };

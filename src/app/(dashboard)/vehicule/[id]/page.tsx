@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { getStatieForUser } from "@/lib/get-user-statie";
 import { notFound, redirect } from "next/navigation";
 import { PageTransition } from "@/components/layout/page-transition";
 import { VehiculProfilClient } from "@/components/vehicule/profil/vehicul-profil-client";
@@ -36,20 +37,16 @@ export default async function VehiculProfilPage({ params }: Props) {
 
   if (!vehicul) notFound();
 
-  // Verify ownership
-  const { data: statie } = await supabase
-    .from("statii")
-    .select("id, owner_id, durata_slot_minute")
-    .eq("id", vehicul.statie_id)
-    .single();
+  // Vehiculul stației active (ca la /clienti/[id]): proprietar sau angajat. Permisiunea
+  // „vehicule” a angajatului o aplică deja RLS-ul la citirea de mai sus.
+  const statie = await getStatieForUser();
+  if (!statie || vehicul.statie_id !== statie.id) notFound();
+  const esteProprietar = statie.owner_profile_id === user.id;
 
-  if (!statie || statie.owner_id !== user.id) notFound();
-
-  // Toate stațiile deținute de user — pentru istoricul cross-stație
-  const { data: userStatii } = await supabase
-    .from("statii")
-    .select("id, nume")
-    .eq("owner_id", user.id);
+  // Istoricul de la celelalte stații ale contului: doar pentru proprietar.
+  const { data: userStatii } = esteProprietar
+    ? await supabase.from("statii").select("id, nume").eq("owner_id", user.id)
+    : { data: [{ id: statie.id, nume: statie.nume }] };
 
   const client = Array.isArray(vehicul.client) ? vehicul.client[0] : vehicul.client;
 

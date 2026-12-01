@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { unu } from "@/lib/relatie";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -34,6 +35,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { VehiculFormDialog } from "./vehicul-form-dialog";
+import { deleteVehiculAction } from "@/lib/actions/vehicule";
 
 const rezultatConfig = {
   admis: { label: "Admis", className: "bg-emerald-100 text-emerald-700", icon: CheckCircle2 },
@@ -158,13 +160,11 @@ export function VehiculDrawer({
   async function sterge() {
     if (!vehiculId) return;
     setDeleting(true);
-    const { error } = await supabase
-      .from("vehicule")
-      .delete()
-      .eq("id", vehiculId);
+    // Prin server: vehiculele cu istoric (programări, rezultate ITP) nu se șterg.
+    const rezultat = await deleteVehiculAction(vehiculId);
 
-    if (error) {
-      toast.error("Eroare la stergerea vehiculului");
+    if ("error" in rezultat) {
+      toast.error(rezultat.error);
       setConfirmDelete(false);
     } else {
       toast.success("Vehicul sters");
@@ -184,8 +184,8 @@ export function VehiculDrawer({
 
   // Separate inspections (with result) from plain appointments
   const inspectii = (programari ?? []).filter((p) => {
-    const rez = Array.isArray(p.rezultate_itp) ? p.rezultate_itp[0] : null;
-    return !!rez;
+    // rezultate_itp e 1:1 (programare_id unic): PostgREST întoarce un obiect, nu o listă.
+    return !!unu(p.rezultate_itp);
   });
 
   const programariViitoare = (programari ?? []).filter(
@@ -374,9 +374,7 @@ export function VehiculDrawer({
                 ) : (
                   <div className="space-y-2">
                     {inspectii.map((p) => {
-                      const rez = Array.isArray(p.rezultate_itp)
-                        ? p.rezultate_itp[0]
-                        : null;
+                      const rez = unu(p.rezultate_itp);
                       if (!rez) return null;
                       const RezIcon = rezultatConfig[rez.rezultat as keyof typeof rezultatConfig]?.icon ?? CheckCircle2;
                       return (

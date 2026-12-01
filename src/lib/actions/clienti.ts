@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { clientSchema } from "@/lib/validations/client";
 import { capitalizeName } from "@/lib/format-name";
 import { redirect } from "next/navigation";
+import { createServiceClient } from "@/lib/supabase/service";
 
 /** Aplică Title Case pe nume/prenume înainte de salvare (păstrează valorile goale ca atare). */
 function normalizeNames<T extends { nume: string; prenume?: string | undefined }>(data: T): T {
@@ -73,33 +74,48 @@ export async function updateClientAction(id: string, formData: unknown) {
   return { success: true };
 }
 
-export async function deleteClientAction(id: string) {
+/**
+ * Șterge un client FĂRĂ istoric. Cu programări (ale lui sau făcute pe vehiculele lui),
+ * ștergerea ar lua cu ea inspecțiile și venitul: se refuză (și RLS-ul, migrația 026).
+ */
+export async function deleteClientAction(id: string): Promise<{ success: true } | { error: string }> {
   const { supabase, statieId } = await getStatieId();
   if (!statieId) return { error: "Stație negăsită" };
 
-  // Check for future appointments
-  const today = new Date().toISOString().split("T")[0];
-  const { count } = await supabase
-    .from("programari")
-    .select("id", { count: "exact", head: true })
-    .eq("client_id", id)
-    .eq("statie_id", statieId)
-    .gte("data_programare", today)
-    .in("status", ["programat", "in_lucru"]);
-
-  if ((count ?? 0) > 0) {
+  // Numărat cu clientul de service: un angajat fără permisiunea „programări” nu le vede.
+  const svc = createServiceClient();
+  const { data: vehicule } = await svc.from("vehicule").select("id").eq("client_id", id).eq("statie_id", statieId);
+  const idVehicule = (vehicule ?? []).map((v) => v.id);
+  const [{ count: aleLui }, { count: peVehicule }] = await Promise.all([
+    svc.from("programari").select("id", { count: "exact", head: true }).eq("client_id", id).eq("statie_id", statieId),
+    idVehicule.length
+      ? svc.from("programari").select("id", { count: "exact", head: true }).in("vehicul_id", idVehicule)
+      : Promise.resolve({ count: 0 }),
+  ]);
+  const total = Math.max(aleLui ?? 0, peVehicule ?? 0);
+  if (total > 0) {
     return {
-      error: `Clientul are ${count} programare(i) viitoare active. Anulează-le înainte de ștergere.`,
+      error: `Clientul are programări în istoric (inspecții, rezultate ITP) și nu poate fi șters. Poți păstra fișa sau, la cererea clientului, îi poți șterge datele de contact.`,
     };
   }
 
-  const { error } = await supabase
+  const { data: sterse, error } = await supabase
     .from("clienti")
     .delete()
     .eq("id", id)
-    .eq("statie_id", statieId);
+    .eq("statie_id", statieId)
+    .select("id");
 
-  if (error) return { error: error.message };
+  if (error) {
+    console.error("[clienti] stergere:", error.code, error.message);
+    return {
+      error:
+        error.code === "23503"
+          ? "Clientul are programări în istoric și nu poate fi șters."
+          : "Clientul nu a putut fi șters. Încearcă din nou.",
+    };
+  }
+  if (!sterse?.length) return { error: "Clientul nu a putut fi șters (are istoric sau nu ai permisiunea)." };
 
   revalidatePath("/clienti");
   return { success: true };

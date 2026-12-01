@@ -7,6 +7,7 @@ import { stripe, PLAN_CONFIG, isValidPlan, isValidCycle, type PlanId, type Billi
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sendStatieNouaEmail } from "@/lib/email";
+import { esteTelefonValid } from "@/lib/phone";
 
 export interface StatieOnboardingData {
   nume: string;
@@ -66,10 +67,52 @@ async function createStatie(
 
 async function markOnboardingComplete(userId: string) {
   const serviceSupabase = createServiceClient();
-  await serviceSupabase
+  const { error } = await serviceSupabase
     .from("profiles")
     .update({ onboarding_completed: true } as never)
     .eq("id", userId);
+  if (error) throw new Error("Configurarea contului nu a putut fi finalizată. Încearcă din nou.");
+}
+
+/** Datele stației din formularul de onboarding, verificate pe server. */
+function statieValidata(d: StatieOnboardingData): StatieOnboardingData | string {
+  const nume = typeof d?.nume === "string" ? d.nume.trim() : "";
+  const oras = typeof d?.oras === "string" ? d.oras.trim() : "";
+  const telefon = typeof d?.telefon === "string" ? d.telefon.trim() : "";
+  if (nume.length < 3 || nume.length > 100) return "Numele stației trebuie să aibă între 3 și 100 de caractere.";
+  if (oras.length < 2 || oras.length > 100) return "Completează orașul stației.";
+  if (telefon && (telefon.length > 30 || !esteTelefonValid(telefon))) return "Numărul de telefon al stației nu e valid.";
+  return { nume, oras, telefon };
+}
+
+/**
+ * Stația din onboarding: una singură per cont. O reîncercare (Înapoi din plata
+ * Stripe, alt plan, dublu click) o refolosește și îi actualizează datele, în loc
+ * să creeze încă o stație (eventual fără nume).
+ */
+async function statiaDinOnboarding(
+  userId: string,
+  data: StatieOnboardingData,
+  ownerEmail: string,
+  ownerName: string
+): Promise<{ id: string }> {
+  const supabase = await createClient();
+  const { data: existenta } = await supabase
+    .from("statii")
+    .select("id")
+    .eq("owner_id", userId)
+    .order("created_at")
+    .limit(1)
+    .maybeSingle();
+  if (existenta) {
+    const { error } = await supabase
+      .from("statii")
+      .update({ nume: data.nume, oras: data.oras, telefon: data.telefon || null } as never)
+      .eq("id", existenta.id);
+    if (error) throw new Error("Datele stației nu au putut fi salvate. Încearcă din nou.");
+    return { id: existenta.id };
+  }
+  return createStatie(userId, data, ownerEmail, ownerName);
 }
 
 // ── Trial onboarding ────────────────────────────────────────────
@@ -82,17 +125,24 @@ export async function completeTrialOnboardingAction(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("email, full_name")
+    .select("email, full_name, onboarding_completed")
     .eq("id", user.id)
     .single();
+
+  // Deja configurat (dublu click, reîncercare): nimic nou de creat.
+  if (profile?.onboarding_completed) redirect("/dashboard");
+
+  const validata = statieValidata(statieData);
+  if (typeof validata === "string") return { error: validata };
 
   const ownerEmail = (profile as any)?.email ?? user.email ?? "";
   const ownerName = (profile as any)?.full_name ?? ownerEmail;
 
   try {
-    await createStatie(user.id, statieData, ownerEmail, ownerName);
+    await statiaDinOnboarding(user.id, validata, ownerEmail, ownerName);
     await markOnboardingComplete(user.id);
   } catch (e: unknown) {
+    console.error("[onboarding] trial:", e);
     return { error: e instanceof Error ? e.message : "Eroare necunoscută" };
   }
 
@@ -127,20 +177,14 @@ export async function startPaidOnboardingAction(
   const ownerEmail = (profile as any)?.email ?? user.email ?? "";
   const ownerName = (profile as any)?.full_name ?? ownerEmail;
 
-  // Only create station if one doesn't exist yet (handles refresh/cancel flow)
-  const { data: existingStatie } = await supabase
-    .from("statii")
-    .select("id")
-    .eq("owner_id", user.id)
-    .limit(1)
-    .maybeSingle();
-
-  if (!existingStatie) {
-    try {
-      await createStatie(user.id, statieData, ownerEmail, ownerName);
-    } catch (e: unknown) {
-      return { error: e instanceof Error ? e.message : "Eroare la creare stație" };
-    }
+  // O singură stație per cont: reîncercarea (Înapoi din Stripe) o refolosește.
+  const validata = statieValidata(statieData);
+  if (typeof validata === "string") return { error: validata };
+  try {
+    await statiaDinOnboarding(user.id, validata, ownerEmail, ownerName);
+  } catch (e: unknown) {
+    console.error("[onboarding] plata:", e);
+    return { error: e instanceof Error ? e.message : "Eroare la creare stație" };
   }
 
   // NOTE: onboarding_completed is marked AFTER payment — in /onboarding/success

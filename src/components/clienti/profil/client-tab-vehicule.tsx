@@ -313,15 +313,21 @@ export function ClientTabVehicule({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-[#374151]">An fabricație</Label>
+                  <Label htmlFor="vehicul-an-fabricatie" className="text-[#374151]">An fabricație</Label>
                   <Input
-                    {...register("an_fabricatie", { valueAsNumber: true })}
+                    id="vehicul-an-fabricatie"
+                    // Gol = necunoscut (nu NaN, care bloca tăcut trimiterea formularului).
+                    {...register("an_fabricatie", { setValueAs: (v) => (v === "" || v === null || v === undefined ? undefined : Number(v)) })}
+                    aria-invalid={!!errors.an_fabricatie}
                     type="number"
-                    min={1970}
+                    min={1950}
                     max={new Date().getFullYear() + 1}
                     className="border-[#E5E7EB]"
                     placeholder="2020"
                   />
+                  {errors.an_fabricatie && (
+                    <p className="text-xs text-red-500">{errors.an_fabricatie.message ?? "An invalid"}</p>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-[#374151]">Culoare</Label>

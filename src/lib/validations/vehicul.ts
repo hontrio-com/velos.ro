@@ -15,9 +15,10 @@ export const vehiculSchema = z.object({
   marca: z.string().min(2, "Minim 2 caractere").max(50),
   model: z.string().min(1, "Completează modelul").max(50),
   an_fabricatie: z
-    .number()
-    .min(1970, "An minim: 1970")
-    .max(new Date().getFullYear() + 1)
+    .number({ error: "Scrie anul cu cifre (ex. 2015)" })
+    .int("Scrie anul cu cifre (ex. 2015)")
+    .min(1950, "An minim: 1950")
+    .max(new Date().getFullYear() + 1, "Anul nu poate fi în viitor")
     .optional(),
   culoare: z.string().max(50).optional().or(z.literal("")),
   tip_vehicul: z

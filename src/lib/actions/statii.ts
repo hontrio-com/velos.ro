@@ -9,6 +9,7 @@ import { statieBaseSchema, locatieSchema, programSchema } from "@/lib/validation
 import type { Json } from "@/types/database.types";
 import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
 import { createServiceClient } from "@/lib/supabase/service";
+import { eroareLimitaStatii } from "@/lib/limita-statii";
 
 // ── createStatieAction ───────────────────────────────────────────
 export async function createStatieAction(data: {
@@ -35,6 +36,10 @@ export async function createStatieAction(data: {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
   if (!(await areAccesActiune())) return { error: MESAJ_FARA_ACCES };
+
+  // Limita de stații active a planului (o aplică și baza de date, migrația 027).
+  const eroareLimita = await eroareLimitaStatii(supabase, user.id);
+  if (eroareLimita) return { error: eroareLimita };
 
   const { data: existing } = await supabase
     .from("statii")
@@ -361,6 +366,8 @@ export async function toggleStatieActivaAction(
     if (statie.blocata_de_admin) {
       return { error: "Stația a fost dezactivată de administratorul platformei. Scrie-ne ca s-o reactivăm." };
     }
+    const eroareLimita = await eroareLimitaStatii(supabase, user.id, id);
+    if (eroareLimita) return { error: eroareLimita };
   }
 
   const { error } = await supabase

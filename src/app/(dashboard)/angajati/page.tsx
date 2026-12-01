@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { getStatieForUser } from "@/lib/get-user-statie";
 import { redirect } from "next/navigation";
 import { PageTransition } from "@/components/layout/page-transition";
 import { AngajatiClient } from "@/components/angajati/angajati-client";
@@ -14,16 +15,10 @@ export default async function AngajatiPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: statie } = await supabase
-    .from("statii")
-    .select("id, nume")
-    .eq("owner_id", user.id)
-    .eq("activa", true)
-    .order("created_at")
-    .limit(1)
-    .maybeSingle();
-
+  // Stația aleasă în comutator (nu prima stație a contului); angajații nu gestionează angajați.
+  const statie = await getStatieForUser();
   if (!statie) redirect("/setari");
+  if (statie.owner_profile_id !== user.id) redirect("/dashboard");
 
   return (
     <PageTransition>

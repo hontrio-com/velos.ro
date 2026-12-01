@@ -178,8 +178,15 @@ export function ProgramareDrawer({
       return;
     }
 
-    await updateProgramareStatusAction(programareId, "finalizat");
-    trimiteRecenzieAction(programareId).catch(() => null);
+    const st = await updateProgramareStatusAction(programareId, "finalizat");
+    if ("error" in st) {
+      toast.error(`Rezultatul e salvat, dar programarea nu a fost marcată finalizată: ${st.error}`);
+      invalidate();
+      setUpdatingStatus(false);
+      return;
+    }
+    // Cererea de recenzie: doar după „Admis” (serverul verifică din nou).
+    if (rez === "admis") trimiteRecenzieAction(programareId).catch(() => null);
     setShowRezultatForm(false);
     toast.success(rez === "admis" ? "Marcat: Admis" : "Marcat: Respins");
     invalidate();
