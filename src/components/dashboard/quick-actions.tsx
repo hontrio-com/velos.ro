@@ -5,8 +5,12 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, X, CalendarDays, Users, Car, ScanText } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ScanVehiculModal } from "./scan-vehicul-modal";
-import { QuickAddVehiculModal } from "./quick-add-vehicul-modal";
+import dynamic from "next/dynamic";
+
+// Modalele (scanarea cu OCR, adăugarea rapidă) se încarcă abia la deschidere, nu în
+// JavaScript-ul inițial al panoului (PERF-08).
+const ScanVehiculModal = dynamic(() => import("./scan-vehicul-modal").then((m) => m.ScanVehiculModal), { ssr: false });
+const QuickAddVehiculModal = dynamic(() => import("./quick-add-vehicul-modal").then((m) => m.QuickAddVehiculModal), { ssr: false });
 
 const NAV_ACTIONS = [
   { icon: CalendarDays, label: "Programare nouă", href: "/programari", color: "bg-[#1877F2]" },

@@ -14,10 +14,10 @@ import { KpiCards } from "@/components/dashboard/kpi-cards";
 import { ProgramariAzi } from "@/components/dashboard/programari-azi";
 import { CalendarProgramari } from "@/components/dashboard/calendar-programari";
 import { ExpirareCurande } from "@/components/dashboard/expirare-curande";
-import { GraficLunar, type ZiData } from "@/components/dashboard/grafic-lunar";
+import type { ZiData } from "@/components/dashboard/grafic-lunar";
+import { GraficLunarLazy, SmartPageWidgetLazy } from "@/components/dashboard/grafice-lazy";
 import { ActivitateRecenta } from "@/components/dashboard/activitate-recenta";
 import { QuickActions } from "@/components/dashboard/quick-actions";
-import { SmartPageWidget } from "@/components/dashboard/smart-page-widget";
 import { SmartPageBanner } from "@/components/dashboard/smart-page-banner";
 import { FadeUp } from "@/components/layout/fade-up";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -334,7 +334,7 @@ export default async function DashboardPage() {
 
       {/* Grafic lunar */}
       <FadeUp delay={0.44}>
-        <GraficLunar data={graficData} lunaLabel={lunaLabelCap} />
+        <GraficLunarLazy data={graficData} lunaLabel={lunaLabelCap} />
       </FadeUp>
 
       {/* Activitate + rezumat */}
@@ -346,7 +346,7 @@ export default async function DashboardPage() {
         <div className="flex flex-col gap-6">
           {hasSmartPage && statie.slug && (
             <FadeUp delay={0.52}>
-              <SmartPageWidget
+              <SmartPageWidgetLazy
                 slug={statie.slug}
                 totalToday={smartTotalToday}
                 total7d={smartTotal7d}

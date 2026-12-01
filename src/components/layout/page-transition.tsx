@@ -1,52 +1,19 @@
-"use client";
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/utils";
 
-import { motion, type Variants } from "framer-motion";
+/**
+ * Tranzițiile de intrare ale paginilor, ca animații CSS (tw-animate-css): rulează din
+ * HTML-ul de pe server, fără JavaScript — conținutul nu mai pornește invizibil
+ * (opacity: 0) până la hidratare (PERF-09). Fără animație pentru „reduce motion”.
+ */
+const INTRARE = "animate-in fade-in fill-mode-both ease-out motion-reduce:animate-none";
 
-const pageVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { duration: 0.12, ease: "easeOut" },
-  },
-};
-
-const cardVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { duration: 0.12, ease: "easeOut" },
-  },
-};
-
-const listVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.03,
-    },
-  },
-};
-
-const listItemVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { duration: 0.1, ease: "easeOut" },
-  },
-};
+function intarziere(delay: number): CSSProperties | undefined {
+  return delay ? ({ "--tw-animation-delay": `${delay}s` } as CSSProperties) : undefined;
+}
 
 export function PageTransition({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div
-      variants={pageVariants}
-      initial="hidden"
-      animate="visible"
-      className="h-full"
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={cn("h-full", INTRARE)}>{children}</div>;
 }
 
 export function CardTransition({
@@ -59,24 +26,14 @@ export function CardTransition({
   className?: string;
 }) {
   return (
-    <motion.div
-      variants={cardVariants}
-      initial="hidden"
-      animate="visible"
-      transition={{ delay }}
-      className={className}
-    >
+    <div className={cn(INTRARE, className)} style={intarziere(delay)}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export function StaggerList({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div variants={listVariants} initial="hidden" animate="visible">
-      {children}
-    </motion.div>
-  );
+  return <div>{children}</div>;
 }
 
 export function StaggerItem({
@@ -86,9 +43,5 @@ export function StaggerItem({
   children: React.ReactNode;
   className?: string;
 }) {
-  return (
-    <motion.div variants={listItemVariants} className={className}>
-      {children}
-    </motion.div>
-  );
+  return <div className={cn(INTRARE, className)}>{children}</div>;
 }

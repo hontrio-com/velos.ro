@@ -1,6 +1,5 @@
-"use client";
-
-import { motion } from "framer-motion";
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/utils";
 
 interface FadeUpProps {
   children: React.ReactNode;
@@ -8,19 +7,21 @@ interface FadeUpProps {
   className?: string;
 }
 
+/**
+ * Apariție discretă (opacitate + 6px), ca animație CSS: rulează din HTML-ul de pe
+ * server, fără să aștepte JavaScript-ul — conținutul nu mai stă invizibil până la
+ * hidratare (PERF-09). Fără animație pentru cine a cerut „reduce motion”.
+ */
 export function FadeUp({ children, delay = 0, className }: FadeUpProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.15,
-        delay,
-        ease: [0.25, 0.46, 0.45, 0.94],
-      }}
-      className={className}
+    <div
+      className={cn(
+        "animate-in fade-in slide-in-from-bottom-[6px] fill-mode-both ease-out motion-reduce:animate-none",
+        className
+      )}
+      style={delay ? ({ "--tw-animation-delay": `${delay}s` } as CSSProperties) : undefined}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

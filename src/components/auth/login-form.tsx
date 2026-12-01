@@ -22,11 +22,12 @@ const inputClass = cn(
 
 const labelClass = "block text-[13px] font-medium text-[#374151] mb-1.5";
 
+// Apariția câmpurilor ca animație CSS (fără framer-motion): câmpurile sunt vizibile din
+// HTML-ul de pe server, nu abia după hidratare.
 function fieldAnim(i: number) {
   return {
-    initial: { opacity: 0, y: 10 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.3, delay: 0.14 + i * 0.04, ease: "easeOut" as const },
+    className: "animate-in fade-in slide-in-from-bottom-[10px] duration-300 fill-mode-both ease-out motion-reduce:animate-none",
+    style: { animationDelay: `${0.14 + i * 0.04}s` },
   };
 }
 
