@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { contineNr } from "@/lib/nr-inmatriculare";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { fetchAll } from "@/lib/fetch-all";
@@ -137,6 +138,7 @@ export function VehiculeClient({ statieId }: VehiculeClientProps) {
     const q = search.toLowerCase();
     return (
       v.nr_inmatriculare.toLowerCase().includes(q) ||
+      contineNr(v.nr_inmatriculare, q) ||
       v.marca?.toLowerCase().includes(q) ||
       v.model?.toLowerCase().includes(q) ||
       v.client?.nume?.toLowerCase().includes(q) ||

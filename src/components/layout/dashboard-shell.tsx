@@ -77,6 +77,7 @@ export function DashboardShell({
         userName={userName}
         onMenuToggle={() => setSidebarOpen((v) => !v)}
         role={role}
+        statieId={statieActivaId}
       />
 
       <main className="lg:ml-[220px] pt-14 min-h-screen">

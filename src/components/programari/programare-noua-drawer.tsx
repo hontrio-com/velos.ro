@@ -23,7 +23,9 @@ import { SlotPicker } from "./slot-picker";
 import { DayNavigator } from "./day-navigator";
 import { cn } from "@/lib/utils";
 import { createProgramareStaffAction } from "@/lib/actions/programari";
-import { capitalizeName } from "@/lib/format-name";
+import { gasesteSauCreeazaVehiculAction } from "@/lib/actions/vehicul-client";
+import { textAvertismente } from "@/lib/avertismente-programare";
+import { normalizeazaNr } from "@/lib/nr-inmatriculare";
 
 interface VehiculFound {
   id: string;
@@ -126,54 +128,41 @@ export function ProgramareNouaDrawer({
   const { data: vehiculeGasite, isLoading: searchLoading } = useQuery<VehiculFound[]>({
     queryKey: ["vehicule-search", statieId, plateSearch],
     queryFn: async () => {
-      if (plateSearch.length < 2) return [];
+      if (normalizeazaNr(plateSearch).length < 2) return [];
       const { data } = await supabase
         .from("vehicule")
         .select(
           "id, nr_inmatriculare, marca, model, an_fabricatie, expirare_itp, client:clienti(id, nume, prenume, telefon)"
         )
         .eq("statie_id", statieId)
-        .ilike("nr_inmatriculare", `%${plateSearch}%`)
+        .ilike("nr_inmatriculare", `%${normalizeazaNr(plateSearch)}%`)
         .limit(6);
       return (data ?? []) as VehiculFound[];
     },
     enabled: open && plateSearch.length >= 2 && !selectedVehicul,
   });
 
+  // Prin server: telefonul și numărul normalizate, clientul existent refolosit, iar un
+  // număr deja existent în stație e selectat (nu se creează un duplicat).
   async function createVehiculAndClient(): Promise<VehiculFound | null> {
-    const { data: existing } = await supabase
-      .from("clienti")
-      .select("id, nume, prenume, telefon")
-      .eq("statie_id", statieId)
-      .eq("telefon", newTelefon)
-      .maybeSingle();
-
-    let client = existing;
-    if (!client) {
-      const { data: created } = await supabase
-        .from("clienti")
-        .insert({ statie_id: statieId, nume: capitalizeName(newNume), telefon: newTelefon })
-        .select("id, nume, prenume, telefon")
-        .single();
-      client = created;
+    const r = await gasesteSauCreeazaVehiculAction({
+      statieId,
+      nr: newNr,
+      marca: newMarca || null,
+      model: newModel || null,
+      an: newAn ? parseInt(newAn, 10) : null,
+      nume: newNume,
+      telefon: newTelefon,
+    });
+    if (!r.ok) {
+      toast.error(r.error);
+      return null;
     }
-    if (!client) return null;
-
-    const { data: vehicul, error } = await supabase
-      .from("vehicule")
-      .insert({
-        statie_id: statieId,
-        client_id: client.id,
-        nr_inmatriculare: newNr.toUpperCase().replace(/\s+/g, " ").trim(),
-        marca: newMarca || null,
-        model: newModel || null,
-        an_fabricatie: newAn ? parseInt(newAn) : null,
-      })
-      .select("id, nr_inmatriculare, marca, model, an_fabricatie, expirare_itp")
-      .single();
-
-    if (error || !vehicul) return null;
-    return { ...vehicul, client } as VehiculFound;
+    if (r.existent) {
+      const proprietar = r.vehicul.client ? `${r.vehicul.client.nume}${r.vehicul.client.prenume ? " " + r.vehicul.client.prenume : ""}` : "fără proprietar";
+      toast.info(`Vehiculul ${r.vehicul.nr_inmatriculare} există deja (proprietar: ${proprietar}) și a fost selectat.`);
+    }
+    return r.vehicul as VehiculFound;
   }
 
   async function handleStep1Next() {
@@ -189,7 +178,8 @@ export function ProgramareNouaDrawer({
       setIsSaving(true);
       const v = await createVehiculAndClient();
       setIsSaving(false);
-      if (!v) { toast.error("Eroare la adăugarea vehiculului"); return; }
+      // Eroarea concretă a fost deja afișată de createVehiculAndClient.
+      if (!v) return;
       setSelectedVehicul(v);
       setShowCreate(false);
       queryClient.invalidateQueries({ queryKey: ["vehicule-search"] });
@@ -197,7 +187,7 @@ export function ProgramareNouaDrawer({
     setStep(2);
   }
 
-  async function handleSave() {
+  async function handleSave(forteaza = false) {
     if (!selectedVehicul || !selectedSlot) return;
     if (!selectedVehicul.client?.id) {
       toast.error("Vehiculul nu are un proprietar asociat");
@@ -214,8 +204,19 @@ export function ProgramareNouaDrawer({
       pret: pret ? parseFloat(pret) : null,
       observatii: observatii || null,
       angajatId: angajatId || null,
+      forteaza,
     });
     setIsSaving(false);
+
+    if ("avertismente" in result) {
+      // Serverul n-a salvat: personalul decide (ex. o programare peste program, la cererea clientului).
+      toast.warning(textAvertismente(result.avertismente), {
+        description: "Programarea nu a fost salvată încă.",
+        action: { label: "Salvează oricum", onClick: () => void handleSave(true) },
+        duration: 15000,
+      });
+      return;
+    }
     if ("error" in result) {
       toast.error(`Eroare la salvare: ${result.error}`);
     } else {
@@ -626,7 +627,7 @@ export function ProgramareNouaDrawer({
               </Button>
             ) : (
               <Button
-                onClick={handleSave}
+                onClick={() => handleSave()}
                 disabled={isSaving}
                 className="bg-[#1877F2] hover:bg-[#1565D8] text-white"
               >

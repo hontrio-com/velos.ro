@@ -1515,6 +1515,36 @@ export type Database = {
         }
         Returns: Json
       }
+      programeaza_crm: {
+        Args: {
+          p_statie_id: string
+          p_client_id: string
+          p_vehicul_id: string
+          p_data: string
+          p_ora: string
+          p_ora_sfarsit: string
+          p_tip_serviciu: string
+          p_pret: number | null
+          p_observatii: string | null
+          p_angajat_id: string | null
+          p_forteaza?: boolean
+        }
+        Returns: Json
+      }
+      reprogrameaza_crm: {
+        Args: {
+          p_programare_id: string
+          p_data: string
+          p_ora: string
+          p_ora_sfarsit: string
+          p_forteaza?: boolean
+        }
+        Returns: Json
+      }
+      reseteaza_remindere_programare: {
+        Args: { p_programare_id: string; p_detaseaza_trimise: boolean }
+        Returns: undefined
+      }
       consuma_limita: {
         Args: { p_cheie: string; p_fereastra_secunde: number; p_maxim: number }
         Returns: boolean

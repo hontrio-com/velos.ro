@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { normalizeazaNr } from "@/lib/nr-inmatriculare";
 import { X, Loader2, Car, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -183,7 +184,7 @@ export function VehiculFormDialog({
       }
 
       const vehiculPayload = {
-        nr_inmatriculare: nrInmatriculare.trim().toUpperCase(),
+        nr_inmatriculare: normalizeazaNr(nrInmatriculare),
         marca: marca.trim() || null,
         model: model.trim() || null,
         an_fabricatie: anFabricatie ? parseInt(anFabricatie) : null,

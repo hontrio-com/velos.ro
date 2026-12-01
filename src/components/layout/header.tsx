@@ -32,9 +32,11 @@ interface HeaderProps {
   userName?: string;
   onMenuToggle?: () => void;
   role?: "owner" | "angajat";
+  /** Stația activă (comutator): căutarea globală caută doar în ea. */
+  statieId?: string | null;
 }
 
-export function Header({ userEmail, userName, onMenuToggle, role = "owner" }: HeaderProps) {
+export function Header({ userEmail, userName, onMenuToggle, role = "owner", statieId = null }: HeaderProps) {
   const isEmployee = role === "angajat";
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -181,7 +183,7 @@ export function Header({ userEmail, userName, onMenuToggle, role = "owner" }: He
         </div>
       </header>
 
-      <SearchCommand open={searchOpen} onOpenChange={setSearchOpen} />
+      <SearchCommand open={searchOpen} onOpenChange={setSearchOpen} statieId={statieId} />
       <CumparaSmsModal open={smsModalOpen} onClose={() => setSmsModalOpen(false)} />
     </>
   );

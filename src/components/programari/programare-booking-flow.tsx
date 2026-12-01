@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
@@ -28,7 +28,9 @@ import {
 } from "@/components/ui/dialog";
 import { WeekSlotGrid } from "./week-slot-grid";
 import { createProgramareStaffAction } from "@/lib/actions/programari";
-import { capitalizeName } from "@/lib/format-name";
+import { gasesteSauCreeazaVehiculAction } from "@/lib/actions/vehicul-client";
+import { textAvertismente } from "@/lib/avertismente-programare";
+import { normalizeazaNr } from "@/lib/nr-inmatriculare";
 
 type ProgramLucru = Record<string, { start: string; end: string } | null>;
 
@@ -63,11 +65,14 @@ function suggestedPret(
 interface ProgramareBookingFlowProps {
   statieId: string;
   onCreated?: (savedDate: string) => void;
+  /** Din fișa clientului („Programare nouă”): vehiculul lui e preselectat. */
+  clientIdInitial?: string | null;
 }
 
 export function ProgramareBookingFlow({
   statieId,
   onCreated,
+  clientIdInitial = null,
 }: ProgramareBookingFlowProps) {
   const supabase = createClient();
   const queryClient = useQueryClient();
@@ -129,19 +134,46 @@ export function ProgramareBookingFlow({
   const { data: vehiculeGasite, isLoading: searchLoading } = useQuery<VehiculFound[]>({
     queryKey: ["vehicule-search", statieId, plateSearch],
     queryFn: async () => {
-      if (plateSearch.length < 2) return [];
+      if (normalizeazaNr(plateSearch).length < 2) return [];
       const { data } = await supabase
         .from("vehicule")
         .select(
           "id, nr_inmatriculare, marca, model, an_fabricatie, tip_vehicul, expirare_itp, client:clienti(id, nume, prenume, telefon)"
         )
         .eq("statie_id", statieId)
-        .ilike("nr_inmatriculare", `%${plateSearch}%`)
+        .ilike("nr_inmatriculare", `%${normalizeazaNr(plateSearch)}%`)
         .limit(6);
       return (data ?? []) as VehiculFound[];
     },
     enabled: plateSearch.length >= 2 && !selectedVehicul,
   });
+
+  // Vehiculele clientului venit din fișa lui: unul singur e preselectat, mai multe se propun.
+  const [vehiculeClient, setVehiculeClient] = useState<VehiculFound[]>([]);
+  useEffect(() => {
+    if (!clientIdInitial) return;
+    let anulat = false;
+    supabase
+      .from("vehicule")
+      .select(
+        "id, nr_inmatriculare, marca, model, an_fabricatie, tip_vehicul, expirare_itp, client:clienti(id, nume, prenume, telefon)"
+      )
+      .eq("statie_id", statieId)
+      .eq("client_id", clientIdInitial)
+      .order("created_at")
+      .limit(20)
+      .then(({ data }) => {
+        if (anulat || !data?.length) return;
+        const lista = data as unknown as VehiculFound[];
+        if (lista.length === 1) setSelectedVehicul(lista[0]);
+        else setVehiculeClient(lista);
+      });
+    return () => {
+      anulat = true;
+    };
+    // supabase e stabil pentru componentă; doar clientul / stația schimbă cererea.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clientIdInitial, statieId]);
 
   // Selectează un vehicul și precompletează prețul din tarifele stației
   function chooseVehicul(v: VehiculFound) {
@@ -151,40 +183,27 @@ export function ProgramareBookingFlow({
   }
 
   // ── Creare vehicul + client ────────────────────────────────────────────────
+  // Prin server: telefonul și numărul normalizate, clientul existent refolosit, iar un
+  // număr deja existent în stație e selectat (nu se creează un duplicat).
   async function createVehiculAndClient(): Promise<VehiculFound | null> {
-    const { data: existing } = await supabase
-      .from("clienti")
-      .select("id, nume, prenume, telefon")
-      .eq("statie_id", statieId)
-      .eq("telefon", newTelefon)
-      .maybeSingle();
-
-    let client = existing;
-    if (!client) {
-      const { data: created } = await supabase
-        .from("clienti")
-        .insert({ statie_id: statieId, nume: capitalizeName(newNume), telefon: newTelefon })
-        .select("id, nume, prenume, telefon")
-        .single();
-      client = created;
+    const r = await gasesteSauCreeazaVehiculAction({
+      statieId,
+      nr: newNr,
+      marca: newMarca || null,
+      model: newModel || null,
+      an: newAn ? parseInt(newAn, 10) : null,
+      nume: newNume,
+      telefon: newTelefon,
+    });
+    if (!r.ok) {
+      toast.error(r.error);
+      return null;
     }
-    if (!client) return null;
-
-    const { data: vehicul, error } = await supabase
-      .from("vehicule")
-      .insert({
-        statie_id: statieId,
-        client_id: client.id,
-        nr_inmatriculare: newNr.toUpperCase().replace(/\s+/g, " ").trim(),
-        marca: newMarca || null,
-        model: newModel || null,
-        an_fabricatie: newAn ? parseInt(newAn) : null,
-      })
-      .select("id, nr_inmatriculare, marca, model, an_fabricatie, tip_vehicul, expirare_itp")
-      .single();
-
-    if (error || !vehicul) return null;
-    return { ...vehicul, client } as VehiculFound;
+    if (r.existent) {
+      const proprietar = r.vehicul.client ? `${r.vehicul.client.nume}${r.vehicul.client.prenume ? " " + r.vehicul.client.prenume : ""}` : "fără proprietar";
+      toast.info(`Vehiculul ${r.vehicul.nr_inmatriculare} există deja (proprietar: ${proprietar}) și a fost selectat.`);
+    }
+    return r.vehicul as VehiculFound;
   }
 
   // ── Reset / închidere popup ────────────────────────────────────────────────
@@ -200,7 +219,7 @@ export function ProgramareBookingFlow({
   }
 
   // ── Salvare ────────────────────────────────────────────────────────────────
-  async function handleSave() {
+  async function handleSave(forteaza = false) {
     if (!selectedDate || !selectedSlot) return;
 
     let vehicul = selectedVehicul;
@@ -215,9 +234,12 @@ export function ProgramareBookingFlow({
       vehicul = await createVehiculAndClient();
       if (!vehicul) {
         setIsSaving(false);
-        toast.error("Eroare la adăugarea vehiculului");
+        // Eroarea concretă a fost deja afișată de createVehiculAndClient.
         return;
       }
+      // Rămâne selectat: la „Salvează oricum” nu se mai creează încă o dată.
+      setSelectedVehicul(vehicul);
+      setShowCreate(false);
       queryClient.invalidateQueries({ queryKey: ["vehicule-search"] });
     }
 
@@ -242,8 +264,19 @@ export function ProgramareBookingFlow({
       pret: pret ? parseFloat(pret) : null,
       observatii: observatii || null,
       angajatId: angajatId || null,
+      forteaza,
     });
     setIsSaving(false);
+
+    if ("avertismente" in result) {
+      // Serverul n-a salvat: personalul decide (ex. o programare peste program, la cererea clientului).
+      toast.warning(textAvertismente(result.avertismente), {
+        description: "Programarea nu a fost salvată încă.",
+        action: { label: "Salvează oricum", onClick: () => void handleSave(true) },
+        duration: 15000,
+      });
+      return;
+    }
 
     if ("error" in result) {
       toast.error(`Eroare la salvare: ${result.error}`);
@@ -344,9 +377,9 @@ export function ProgramareBookingFlow({
                   </div>
                 </div>
 
-                {vehiculeGasite && vehiculeGasite.length > 0 && (
+                {(vehiculeGasite?.length ? vehiculeGasite : plateSearch ? [] : vehiculeClient).length > 0 && (
                   <div className="rounded-xl border border-[#E5E7EB] overflow-hidden">
-                    {vehiculeGasite.map((v) => (
+                    {(vehiculeGasite?.length ? vehiculeGasite : plateSearch ? [] : vehiculeClient).map((v) => (
                       <button
                         key={v.id}
                         type="button"
@@ -552,7 +585,7 @@ export function ProgramareBookingFlow({
               </Button>
               <Button
                 className="flex-1 bg-[#1877F2] hover:bg-[#1565D8] h-10"
-                onClick={handleSave}
+                onClick={() => handleSave()}
                 disabled={isSaving || (!selectedVehicul && !showCreate)}
               >
                 {isSaving ? (

@@ -14,10 +14,13 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { Users, Car } from "lucide-react";
+import { normalizeazaNr } from "@/lib/nr-inmatriculare";
 
 interface SearchCommandProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Doar clienții și vehiculele stației active. */
+  statieId?: string | null;
 }
 
 interface ClientResult {
@@ -34,7 +37,7 @@ interface VehiculResult {
   model: string | null;
 }
 
-export function SearchCommand({ open, onOpenChange }: SearchCommandProps) {
+export function SearchCommand({ open, onOpenChange, statieId = null }: SearchCommandProps) {
   const router = useRouter();
   const supabase = createClient();
   const [query, setQuery] = useState("");
@@ -49,18 +52,41 @@ export function SearchCommand({ open, onOpenChange }: SearchCommandProps) {
         setVehicule([]);
         return;
       }
+      if (!statieId) {
+        setClienti([]);
+        setVehicule([]);
+        return;
+      }
+      // Fără caracterele speciale ale filtrului PostgREST (virgula, parantezele,
+      // ghilimelele, wildcard-urile): o căutare ca „Pop, Ion” strica cererea.
+      const text = q.replace(/[,()"*%\\]/g, " ").replace(/\s+/g, " ").trim();
+      const cifre = q.replace(/[^0-9+]/g, "");
+      const nr = normalizeazaNr(q);
+      const filtreClient = [
+        text ? `nume.ilike.%${text}%` : null,
+        text ? `prenume.ilike.%${text}%` : null,
+        cifre.length >= 3 ? `telefon.ilike.%${cifre}%` : null,
+      ]
+        .filter(Boolean)
+        .join(",");
       setLoading(true);
       const [{ data: c }, { data: v }] = await Promise.all([
-        supabase
-          .from("clienti")
-          .select("id, nume, prenume, telefon")
-          .or(`nume.ilike.%${q}%,prenume.ilike.%${q}%,telefon.ilike.%${q}%`)
-          .limit(5),
-        supabase
-          .from("vehicule")
-          .select("id, nr_inmatriculare, marca, model")
-          .ilike("nr_inmatriculare", `%${q}%`)
-          .limit(5),
+        filtreClient
+          ? supabase
+              .from("clienti")
+              .select("id, nume, prenume, telefon")
+              .eq("statie_id", statieId)
+              .or(filtreClient)
+              .limit(5)
+          : Promise.resolve({ data: [] as ClientResult[] }),
+        nr.length >= 2
+          ? supabase
+              .from("vehicule")
+              .select("id, nr_inmatriculare, marca, model")
+              .eq("statie_id", statieId)
+              .ilike("nr_inmatriculare", `%${nr}%`)
+              .limit(5)
+          : Promise.resolve({ data: [] as VehiculResult[] }),
       ]);
       setClienti(c ?? []);
       setVehicule(v ?? []);

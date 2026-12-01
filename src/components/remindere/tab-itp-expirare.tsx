@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { contineNr } from "@/lib/nr-inmatriculare";
 import { format, parseISO, differenceInDays, differenceInCalendarDays, isPast } from "date-fns";
 import { ro } from "date-fns/locale";
 import { Car, AlertTriangle, MessageSquare, Search } from "lucide-react";
@@ -56,6 +57,7 @@ export function TabItpExpirare({ vehicule, statieId, isLoading, onUpdate }: TabI
         if (!q) return true;
         return (
           v.nr_inmatriculare.toLowerCase().includes(q) ||
+          contineNr(v.nr_inmatriculare, q) ||
           (v.client?.nume ?? "").toLowerCase().includes(q) ||
           (v.client?.telefon ?? "").includes(q)
         );

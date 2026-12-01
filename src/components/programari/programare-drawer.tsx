@@ -30,7 +30,9 @@ import { RezultatItpForm } from "./rezultat-itp-form";
 import { PozeItpAvertizareStergere, PozeItpButonRapid, PozeItpNotaIncarcare, PozeItpSection } from "./poze-itp-section";
 import { renuntaLaIncarcarileProgramarii } from "@/lib/poze-itp/client";
 import { trimiteRecenzieAction } from "@/lib/actions/recenzii";
-import { deleteProgramareAction, updateProgramareStatusAction, saveRezultatItpAction } from "@/lib/actions/programari";
+import { deleteProgramareAction, updateProgramareStatusAction, saveRezultatItpAction, reprogrameazaProgramareAction } from "@/lib/actions/programari";
+import { WeekSlotGrid } from "./week-slot-grid";
+import { textAvertismente } from "@/lib/avertismente-programare";
 
 type Status = "programat" | "in_lucru" | "finalizat" | "anulat" | "neprezent";
 
@@ -68,6 +70,11 @@ export function ProgramareDrawer({
   const [rezultatPreselectat, setRezultatPreselectat] = useState<"admis" | null>(null);
   const [updatingAngajat, setUpdatingAngajat] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Reprogramare (data + ora nouă) și anulare (cu confirmare).
+  const [reprogramare, setReprogramare] = useState(false);
+  const [dataNoua, setDataNoua] = useState("");
+  const [oraNoua, setOraNoua] = useState<string | null>(null);
+  const [confirmAnulare, setConfirmAnulare] = useState(false);
   const [deleting, setDeleting] = useState(false);
   // Secțiunea „Poze inspecție” — butonul din footer derulează la ea după ce se aleg pozele.
   const pozeRef = useRef<HTMLElement>(null);
@@ -205,6 +212,61 @@ export function ProgramareDrawer({
       invalidate();
     }
     setUpdatingStatus(false);
+  }
+
+  async function handleReprogramare(forteaza = false) {
+    if (!programareId || !dataNoua || !oraNoua) return;
+    setUpdatingStatus(true);
+    const r = await reprogrameazaProgramareAction({ programareId, date: dataNoua, slot: oraNoua, forteaza });
+    setUpdatingStatus(false);
+    if ("avertismente" in r) {
+      toast.warning(textAvertismente(r.avertismente), {
+        description: "Programarea nu a fost mutată încă.",
+        action: { label: "Mută oricum", onClick: () => void handleReprogramare(true) },
+        duration: 15000,
+      });
+      return;
+    }
+    if ("error" in r) {
+      toast.error(r.error);
+      return;
+    }
+    toast.success(`Programare mutată: ${format(parseISO(dataNoua), "d MMMM", { locale: ro })}, ora ${oraNoua}`);
+    setReprogramare(false);
+    setDataNoua("");
+    setOraNoua(null);
+    queryClient.invalidateQueries({ queryKey: ["week-slots"] });
+    queryClient.invalidateQueries({ queryKey: ["programari-calendar"] });
+    invalidate();
+  }
+
+  // Anulare: clientul primește emailul de anulare (dacă are email); reminderul nu mai pleacă.
+  async function handleAnulare() {
+    if (!programareId) return;
+    setUpdatingStatus(true);
+    const r = await updateProgramareStatusAction(programareId, "anulat");
+    setUpdatingStatus(false);
+    setConfirmAnulare(false);
+    if ("error" in r) {
+      toast.error(r.error);
+      return;
+    }
+    toast.success("Programare anulată");
+    invalidate();
+  }
+
+  // Redeschide o programare încheiată din greșeală (ex. „Neprezentat” apăsat greșit).
+  async function handleRedeschide() {
+    if (!programareId) return;
+    setUpdatingStatus(true);
+    const r = await updateProgramareStatusAction(programareId, "programat");
+    setUpdatingStatus(false);
+    if ("error" in r) {
+      toast.error(r.error);
+      return;
+    }
+    toast.success("Programare redeschisă");
+    invalidate();
   }
 
   if (!programareId) return null;
@@ -580,6 +642,73 @@ export function ProgramareDrawer({
                 Neprezentat
               </Button>
             </div>
+
+            <div className="flex items-center gap-4 pt-1">
+              <button
+                type="button"
+                disabled={updatingStatus}
+                onClick={() => { setReprogramare((v) => !v); setConfirmAnulare(false); }}
+                className="text-xs font-medium text-[#1877F2] hover:underline disabled:opacity-50"
+              >
+                {reprogramare ? "Renunță la mutare" : "Reprogramează"}
+              </button>
+              {!confirmAnulare ? (
+                <button
+                  type="button"
+                  disabled={updatingStatus}
+                  onClick={() => { setConfirmAnulare(true); setReprogramare(false); }}
+                  className="text-xs font-medium text-muted-foreground hover:text-destructive disabled:opacity-50"
+                >
+                  Anulează programarea
+                </button>
+              ) : (
+                <span className="flex items-center gap-2 text-xs">
+                  <span className="text-destructive font-medium">
+                    Anulezi?{p.client?.email ? " Clientul primește email." : ""}
+                  </span>
+                  <button type="button" onClick={handleAnulare} disabled={updatingStatus} className="font-semibold text-destructive hover:underline">
+                    Da
+                  </button>
+                  <button type="button" onClick={() => setConfirmAnulare(false)} className="text-muted-foreground hover:underline">
+                    Nu
+                  </button>
+                </span>
+              )}
+            </div>
+
+            {reprogramare && (
+              <div className="space-y-3 rounded-lg border border-border p-3">
+                <p className="text-xs text-muted-foreground">Alege noua zi și oră:</p>
+                <WeekSlotGrid
+                  statieId={p.statie_id}
+                  selectedDate={dataNoua}
+                  selectedSlot={oraNoua}
+                  onSelect={(d, o) => { setDataNoua(d); setOraNoua(o); }}
+                  excludeProgramareId={p.id}
+                />
+                <Button
+                  size="sm"
+                  className="w-full"
+                  disabled={!dataNoua || !oraNoua || updatingStatus}
+                  onClick={() => handleReprogramare()}
+                >
+                  {dataNoua && oraNoua
+                    ? `Mută pe ${format(parseISO(dataNoua), "d MMMM", { locale: ro })}, ora ${oraNoua}`
+                    : "Alege o zi și o oră"}
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {p && isFinished && (
+          <div className="border-t border-border px-4 py-3 shrink-0 flex items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">
+              Programarea e încheiată ({statusConfig[p.status as keyof typeof statusConfig]?.label ?? p.status}).
+            </p>
+            <Button size="sm" variant="outline" disabled={updatingStatus} onClick={handleRedeschide} className="h-7 text-xs">
+              Redeschide
+            </Button>
           </div>
         )}
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { contineNr } from "@/lib/nr-inmatriculare";
 import {
   useReactTable,
   getCoreRowModel,
@@ -199,7 +200,8 @@ export function TabToate({ remindere, isLoading, onUpdate }: TabToateProps) {
       return (
         (r.client?.nume ?? "").toLowerCase().includes(q) ||
         (r.client?.telefon ?? "").includes(q) ||
-        (r.vehicul?.nr_inmatriculare ?? "").toLowerCase().includes(q)
+        (r.vehicul?.nr_inmatriculare ?? "").toLowerCase().includes(q) ||
+        contineNr(r.vehicul?.nr_inmatriculare, q)
       );
     },
   });

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { contineNr } from "@/lib/nr-inmatriculare";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { fetchAll } from "@/lib/fetch-all";
@@ -74,7 +76,13 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
   const [newDrawerOpen, setNewDrawerOpen] = useState(false);
   const [newDrawerDate, setNewDrawerDate] = useState<string | undefined>();
   const [newDrawerTime, setNewDrawerTime] = useState<string | null>(null);
-  const [detailDrawerProgramareId, setDetailDrawerProgramareId] = useState<string | null>(null);
+  // Linkuri din alte pagini: ?id= deschide programarea, ?client= preselectează vehiculul clientului.
+  const parametri = useSearchParams();
+  const clientDinLink = parametri.get("client");
+  const [detailDrawerProgramareId, setDetailDrawerProgramareId] = useState<string | null>(() => {
+    const id = parametri.get("id");
+    return id && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+  });
 
   const supabase = createClient();
 
@@ -150,7 +158,8 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
       client?.nume?.toLowerCase().includes(q) ||
       client?.prenume?.toLowerCase().includes(q) ||
       client?.telefon?.includes(q) ||
-      vehicul?.nr_inmatriculare?.toLowerCase().includes(q)
+      vehicul?.nr_inmatriculare?.toLowerCase().includes(q) ||
+      contineNr(vehicul?.nr_inmatriculare, q)
     );
   });
 
@@ -194,6 +203,7 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
       {mainTab === "rezervare" && (
         <ProgramareBookingFlow
           statieId={statieId}
+          clientIdInitial={clientDinLink && /^[0-9a-f-]{36}$/i.test(clientDinLink) ? clientDinLink : null}
           onCreated={(savedDate) => {
             setSelectedDate(savedDate);
             invalidateAll();

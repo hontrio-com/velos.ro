@@ -1,12 +1,13 @@
 import { z } from "zod";
+import { normalizeazaNr } from "@/lib/nr-inmatriculare";
 
 export const vehiculSchema = z.object({
   client_id: z.string().uuid("ID client invalid"),
+  // Forma din bază (trigger-ul din migrația 028): litere mari și cifre, fără spații.
   nr_inmatriculare: z
     .string()
-    .min(4, "Minim 4 caractere")
-    .max(12, "Maxim 12 caractere")
-    .transform((v) => v.toUpperCase().trim()),
+    .transform((v) => normalizeazaNr(v))
+    .refine((v) => v.length >= 2 && v.length <= 12, "Numărul de înmatriculare trebuie să aibă 2–12 litere și cifre"),
   serie_sasiu: z
     .string()
     .max(17)

@@ -13,6 +13,7 @@ import {
   sendAngajatActivitateEmail,
 } from "@/lib/email";
 import { getOwnerContext } from "@/lib/angajat-context";
+import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
 import { citesteCheiPozeActive, purjeazaChei } from "@/lib/poze-itp/server";
 
 // ── Helper: log activitate angajat + email proprietar ────────────────────────
@@ -148,7 +149,12 @@ export async function createProgramareStaffAction(input: {
   pret: number | null;
   observatii: string | null;
   angajatId: string | null;
-}): Promise<{ success: true; programareId: string } | { error: string }> {
+  /** Salvează și cu avertismente (ora în afara programului, linii ocupate etc.), confirmat de personal. */
+  forteaza?: boolean;
+}): Promise<{ success: true; programareId: string } | { error: string } | { avertismente: string[] }> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.slot)) {
+    return { error: "Data sau ora nu sunt valide." };
+  }
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Neautentificat" };
@@ -179,24 +185,29 @@ export async function createProgramareStaffAction(input: {
   const endMin = h * 60 + m + durata;
   const oraEnd = `${String(Math.floor(endMin / 60)).padStart(2, "0")}:${String(endMin % 60).padStart(2, "0")}`;
 
-  const { data: programare, error } = await supabase
-    .from("programari")
-    .insert({
-      statie_id: input.statieId,
-      client_id: input.clientId,
-      vehicul_id: input.vehiculId,
-      data_programare: input.date,
-      ora_start: input.slot + ":00",
-      ora_sfarsit: oraEnd + ":00",
-      tip_serviciu: input.tipServiciu,
-      pret: input.pret,
-      observatii: input.observatii,
-      angajat_id: input.angajatId,
-    })
-    .select("id")
-    .single();
-
-  if (error || !programare) return { error: error?.message ?? "Eroare la creare" };
+  // Verificat și scris sub lacătul zilei (comun cu programarea online): program, zile
+  // închise, linii ocupate, același vehicul în aceeași zi (migrația 029).
+  const { data: rezultat, error } = await supabase.rpc("programeaza_crm", {
+    p_statie_id: input.statieId,
+    p_client_id: input.clientId,
+    p_vehicul_id: input.vehiculId,
+    p_data: input.date,
+    p_ora: input.slot + ":00",
+    p_ora_sfarsit: oraEnd + ":00",
+    p_tip_serviciu: input.tipServiciu,
+    p_pret: input.pret,
+    p_observatii: input.observatii,
+    p_angajat_id: input.angajatId,
+    p_forteaza: input.forteaza === true,
+  });
+  if (error) {
+    console.error("[programari] creare:", error.message);
+    return { error: "Programarea nu a putut fi salvată. Încearcă din nou." };
+  }
+  const r = (rezultat ?? {}) as { programare_id?: string; avertismente?: string[]; eroare?: string };
+  if (r.avertismente?.length) return { avertismente: r.avertismente };
+  if (!r.programare_id) return { error: "Programarea nu a putut fi salvată. Verifică data și ora." };
+  const programare = { id: r.programare_id };
 
   revalidatePath("/programari");
   revalidatePath("/dashboard");
@@ -229,14 +240,15 @@ export async function createProgramareStaffAction(input: {
   const recipients = [ownerEmail, client?.email].filter((e): e is string => !!e && e.length > 0);
   const uniqueRecipients = [...new Set(recipients)];
 
-  for (const email of uniqueRecipients) {
-    sendConfirmareProgramareEmail(email, emailParams).catch(console.error);
-  }
+  after(async () => {
+    await Promise.all(uniqueRecipients.map((email) => sendConfirmareProgramareEmail(email, emailParams).catch(console.error)));
+  });
 
   // If angajat: also log the activity
   if (ctx.role === "angajat" && ctx.angajatId && ownerEmail) {
-    logAngajatActivitate({
-      angajatId: ctx.angajatId,
+    const angajatId = ctx.angajatId;
+    after(() => logAngajatActivitate({
+      angajatId,
       angajatNume: ctx.angajatNume!,
       angajatFunctie: ctx.angajatFunctie,
       statieId: input.statieId,
@@ -253,10 +265,61 @@ export async function createProgramareStaffAction(input: {
       ],
       numeStatie: statie.nume,
       ownerEmail,
-    }).catch(console.error);
+    }).catch(console.error));
   }
 
   return { success: true, programareId: programare.id };
+}
+
+// ── reprogrameazaProgramareAction ────────────────────────────────────────────
+
+/**
+ * Mută o programare (programată / în lucru) la altă dată și oră, cu aceleași
+ * verificări ca la creare; reminderul „ziua programării” se reface pentru noua dată.
+ */
+export async function reprogrameazaProgramareAction(input: {
+  programareId: string;
+  date: string;
+  slot: string;
+  forteaza?: boolean;
+}): Promise<{ success: true } | { error: string } | { avertismente: string[] }> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.slot)) {
+    return { error: "Data sau ora nu sunt valide." };
+  }
+  if (!(await areAccesActiune("programari"))) return { error: MESAJ_FARA_ACCES };
+  const supabase = await createClient();
+
+  const { data: p } = await supabase
+    .from("programari")
+    .select("id, statie:statii(durata_slot_minute)")
+    .eq("id", input.programareId)
+    .maybeSingle();
+  if (!p) return { error: "Programarea nu a fost găsită" };
+  const statie = (Array.isArray(p.statie) ? p.statie[0] : p.statie) as { durata_slot_minute: number | null } | null;
+  const durata = statie?.durata_slot_minute ?? 30;
+  const [h, m] = input.slot.split(":").map(Number);
+  const sfarsit = h * 60 + m + durata;
+  const oraEnd = `${String(Math.floor(sfarsit / 60)).padStart(2, "0")}:${String(sfarsit % 60).padStart(2, "0")}`;
+
+  const { data: rezultat, error } = await supabase.rpc("reprogrameaza_crm", {
+    p_programare_id: input.programareId,
+    p_data: input.date,
+    p_ora: input.slot + ":00",
+    p_ora_sfarsit: oraEnd + ":00",
+    p_forteaza: input.forteaza === true,
+  });
+  if (error) {
+    console.error("[programari] reprogramare:", error.message);
+    return { error: "Programarea nu a putut fi mutată. Încearcă din nou." };
+  }
+  const r = (rezultat ?? {}) as { programare_id?: string; avertismente?: string[]; eroare?: string };
+  if (r.avertismente?.length) return { avertismente: r.avertismente };
+  if (r.eroare === "status_final") return { error: "Doar programările active se pot muta. Redeschide-o întâi." };
+  if (!r.programare_id) return { error: "Programarea nu a putut fi mutată." };
+
+  revalidatePath("/programari");
+  revalidatePath("/dashboard");
+  return { success: true };
 }
 
 // ── updateProgramareStatusAction ─────────────────────────────────────────────
@@ -305,6 +368,15 @@ export async function updateProgramareStatusAction(
 
   if (error) return { error: error.message };
 
+  // Anulată / neprezentată: reminderul „ziua programării” netrimis nu mai pleacă.
+  if (newStatus === "anulat" || newStatus === "neprezent") {
+    const { error: eroareRemindere } = await supabase.rpc("reseteaza_remindere_programare", {
+      p_programare_id: programareId,
+      p_detaseaza_trimise: false,
+    });
+    if (eroareRemindere) console.error("[programari] remindere:", eroareRemindere.message);
+  }
+
   revalidatePath("/programari");
   revalidatePath("/dashboard");
 
@@ -315,7 +387,8 @@ export async function updateProgramareStatusAction(
   // Send anulare email to client
   if (newStatus === "anulat" && client?.email) {
     const numeClient = `${client.nume}${client.prenume ? " " + client.prenume : ""}`;
-    sendProgramareAnulataEmail(client.email, {
+    const emailClient = client.email;
+    after(() => sendProgramareAnulataEmail(emailClient, {
       numeClient,
       nrInmatriculare: vehicul?.nr_inmatriculare ?? "",
       dataFormatata,
@@ -323,7 +396,7 @@ export async function updateProgramareStatusAction(
       tipServiciu: p.tip_serviciu ?? "ITP",
       numeStatie: statie.nume,
       telefonStatie: statie.telefon ?? undefined,
-    }).catch(console.error);
+    }).catch(console.error));
   }
 
   // If angajat: log activity + notify owner
