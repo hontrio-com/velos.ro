@@ -89,7 +89,7 @@ function inLoturi<T>(valori: T[]): T[][] {
  */
 async function gasesteStatiiOprite(
   supabase: Db,
-  statii: { id: string; owner_id: string }[],
+  statii: { id: string; owner_id: string; activa?: boolean | null }[],
   acum: number
 ): Promise<Map<string, Oprire>> {
   const opriri = new Map<string, Oprire>();
@@ -125,6 +125,12 @@ async function gasesteStatiiOprite(
     }
 
     for (const s of statii) {
+      // Stația dezactivată (BUGBILL-21): nu mai apare nicăieri pentru proprietar, deci nici
+      // SMS-urile ei nu mai pleacă din cota / creditul lui.
+      if (s.activa === false) {
+        opriri.set(s.id, { status: "anulat", eroare: "Stația e dezactivată: reminderele nu se mai trimit." });
+        continue;
+      }
       if (smsOprit.has(s.id)) {
         opriri.set(s.id, { status: "anulat", eroare: MESAJ_REMINDERE_OPRITE_SETARI });
         continue;
@@ -233,7 +239,7 @@ export async function GET(request: Request) {
     .lt("trimis_la", new Date(pornitLa - REZERVARE_EXPIRATA_MS).toISOString());
 
   // Step 1: Generate pending reminders — doar pentru stațiile care pot trimite.
-  const { data: statii } = await supabase.from("statii").select("id, owner_id");
+  const { data: statii } = await supabase.from("statii").select("id, owner_id, activa");
   const opriri = await gasesteStatiiOprite(supabase, statii ?? [], pornitLa);
   let generated = 0;
   for (const s of statii ?? []) {
@@ -286,6 +292,8 @@ export async function GET(request: Request) {
   let segmente = 0;
   let erori = 0;
   let amanate = 0;
+  // Erori temporare SMSO / rețea, lăsate în coadă pentru rularea următoare.
+  let reincercari = 0;
   let neactuale = 0;
   let smsoFaraCredit = false;
   let refuzuri402 = 0;
@@ -431,6 +439,15 @@ export async function GET(request: Request) {
         console.error(`[CRON] SMSO fără credit — oprit; ${amanate + refuzuri402} remindere rămân pending`);
         break;
       }
+    } else if (result.tranzitoriu) {
+      // Eroare temporară SMSO / rețea (BUGBILL-15): reminderul rămâne în coadă și se
+      // reîncearcă la rularea următoare; după 7 zile netrimis, expiră (regula de mai sus).
+      refuzuri402Consecutive = 0;
+      await supabase
+        .from("remindere")
+        .update({ status: "pending", eroare: "Eroare temporară SMSO — se reîncearcă la rularea următoare.", trimis_la: null })
+        .eq("id", r.id);
+      reincercari++;
     } else {
       refuzuri402Consecutive = 0;
       await supabase
@@ -461,6 +478,7 @@ export async function GET(request: Request) {
     segmente,
     erori,
     amanate,
+    reincercari,
     neactuale,
     total: lista.length,
     oprite,

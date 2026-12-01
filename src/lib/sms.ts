@@ -36,6 +36,11 @@ export interface SmsResult {
    * (HTTP 402). Nu e vina clientului: cronul se oprește și reîncearcă la rularea următoare.
    */
   smsoFaraCredit?: boolean;
+  /**
+   * Eroare temporară (SMSO 409 / 429 / 5xx după reîncercare, rețea): SMS-ul nu a plecat,
+   * dar poate pleca la o nouă încercare. Cronul lasă reminderul în coadă (BUGBILL-15).
+   */
+  tranzitoriu?: boolean;
   /** Câte segmente (SMS-uri facturate de operator) a avut mesajul. */
   segmente?: number;
   /**
@@ -237,8 +242,18 @@ export async function sendSms(params: SendSmsParams): Promise<SmsResult> {
       console.error("[SMS] Contul SMSO al platformei nu mai are credit (402) — reîncarcă din app.smso.ro.");
     }
     const error = (err as Error).message;
+    const tranzitoriu =
+      err instanceof EroareSmso
+        ? err.status === 409 || err.status === 429 || err.status >= 500
+        : /fetch failed|network|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|socket/i.test(error);
     await logEroare();
-    return { success: false, error, segmente, ...(smsoFaraCredit ? { smsoFaraCredit: true } : {}) };
+    return {
+      success: false,
+      error,
+      segmente,
+      ...(smsoFaraCredit ? { smsoFaraCredit: true } : {}),
+      ...(tranzitoriu && !smsoFaraCredit ? { tranzitoriu: true } : {}),
+    };
   }
 }
 
