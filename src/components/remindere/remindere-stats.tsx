@@ -2,7 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
-import { fetchAll } from "@/lib/fetch-all";
 import { Bell, Clock, CheckCircle2, AlertCircle, MessageSquare, ShoppingCart } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
@@ -24,23 +23,21 @@ export function RemindereStats({ statieId }: RemindereStatsProps) {
 
   const { data, isLoading } = useQuery({
     queryKey: ["remindere-stats", statieId],
+    // Patru numărători în bază (head + count), în loc de descărcarea întregului istoric
+    // de remindere doar ca să fie numărat în browser (PERF-12).
     queryFn: async () => {
-      const rows = await fetchAll<{ status: string }>((from, to) =>
-        supabase
-          .from("remindere")
-          .select("status")
-          .eq("statie_id", statieId)
-          .order("id", { ascending: true })
-          .range(from, to)
-      );
-
-      const all = rows ?? [];
-      return {
-        total: all.length,
-        pending: all.filter((r) => r.status === "pending").length,
-        trimise: all.filter((r) => r.status === "trimis" || r.status === "livrat").length,
-        erori: all.filter((r) => r.status === "eroare").length,
+      const numara = (statusuri?: string[]) => {
+        let q = supabase.from("remindere").select("id", { count: "exact", head: true }).eq("statie_id", statieId);
+        if (statusuri) q = q.in("status", statusuri);
+        return q.then(({ count }) => count ?? 0);
       };
+      const [total, pending, trimise, erori] = await Promise.all([
+        numara(),
+        numara(["pending"]),
+        numara(["trimis", "livrat"]),
+        numara(["eroare"]),
+      ]);
+      return { total, pending, trimise, erori };
     },
   });
 

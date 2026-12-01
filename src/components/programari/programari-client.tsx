@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { contineNr } from "@/lib/nr-inmatriculare";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -86,8 +86,12 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
 
   const supabase = createClient();
 
-  // On mount: jump to next day that has appointments if today is empty
+  // La prima deschidere a listei: sare la următoarea zi cu programări dacă azi e goală.
+  // Doar când lista e afișată (nu și pe tabul „Programare nouă”, PERF-16).
+  const cautatPrimaZi = useRef(false);
   useEffect(() => {
+    if (mainTab !== "programari" || cautatPrimaZi.current) return;
+    cautatPrimaZi.current = true;
     const azi = format(new Date(), "yyyy-MM-dd");
     supabase
       .from("programari")
@@ -103,7 +107,7 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
         }
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statieId]);
+  }, [statieId, mainTab]);
 
   const { data: programari, isLoading } = useQuery({
     queryKey: ["programari", statieId, selectedDate],
@@ -125,7 +129,7 @@ export function ProgramariClient({ statieId }: ProgramariClientProps) {
           .range(from, to)
       );
     },
-    enabled: viewMode === "lista",
+    enabled: viewMode === "lista" && mainTab === "programari",
   });
 
   function invalidateAll() {
