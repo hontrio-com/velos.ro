@@ -712,8 +712,8 @@ export function ProgramareDrawer({
           </div>
         )}
 
-        {/* Delete footer */}
-        {p && (
+        {/* Delete footer — inspecțiile încheiate (finalizate sau cu rezultat) sunt istoric și nu se șterg */}
+        {p && p.status !== "finalizat" && !rezultat && (
           <div className="border-t border-border px-4 py-3 shrink-0">
             {!confirmDelete ? (
               <button

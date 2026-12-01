@@ -69,10 +69,10 @@ export async function sloturiPentruRezervare(
 ): Promise<{ inchis: boolean; sloturi: SlotCalculat[] }> {
   const acum = acumInRomania();
   const [programari, { data: blocari }] = await Promise.all([
-    fetchAll<{ ora_start: string }>((de, pana) =>
+    fetchAll<{ ora_start: string; ora_sfarsit: string }>((de, pana) =>
       db
         .from("programari")
-        .select("ora_start")
+        .select("ora_start, ora_sfarsit")
         .eq("statie_id", statie.id)
         .eq("data_programare", data)
         .neq("status", "anulat")
@@ -82,18 +82,12 @@ export async function sloturiPentruRezervare(
     db.from("sloturi_blocate").select("ora_start, ora_sfarsit").eq("statie_id", statie.id).eq("data", data),
   ]);
 
-  const ocupate: Record<string, number> = {};
-  for (const p of programari) {
-    const cheie = p.ora_start.slice(0, 5);
-    ocupate[cheie] = (ocupate[cheie] ?? 0) + 1;
-  }
-
   return sloturiZi({
     program: statie.program_lucru,
     data,
     durata: statie.durata_slot_minute ?? 30,
     nrLinii: statie.nr_linii ?? 1,
-    ocupate,
+    programari,
     blocari: blocari ?? [],
     azi: acum.data,
     minuteAcum: acum.minute,

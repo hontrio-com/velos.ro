@@ -95,7 +95,7 @@ export async function deleteClientAction(id: string): Promise<{ success: true } 
   const total = Math.max(aleLui ?? 0, peVehicule ?? 0);
   if (total > 0) {
     return {
-      error: `Clientul are programări în istoric (inspecții, rezultate ITP) și nu poate fi șters. Poți păstra fișa sau, la cererea clientului, îi poți șterge datele de contact.`,
+      error: "Clientul are programări în istoric (inspecții, rezultate ITP) și nu poate fi șters, ca să nu se piardă istoricul.",
     };
   }
 

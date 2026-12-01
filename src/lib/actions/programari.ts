@@ -69,7 +69,8 @@ export async function deleteProgramareAction(
   const { data: p } = await supabase
     .from("programari")
     .select(`
-      statie_id, data_programare, ora_start, tip_serviciu,
+      statie_id, data_programare, ora_start, tip_serviciu, status,
+      rezultat:rezultate_itp(id),
       client:clienti(email, nume, prenume),
       vehicul:vehicule(nr_inmatriculare, marca, model),
       statie:statii(id, nume, owner_id)
@@ -78,6 +79,15 @@ export async function deleteProgramareAction(
     .single();
 
   if (!p) return { error: "Programarea nu a fost găsită" };
+
+  // Inspecția făcută (finalizată sau cu rezultat ITP) e istoric: nu se șterge (ar lua
+  // cu ea rezultatul, pozele și venitul). RLS-ul o refuză și el (migrația 031).
+  const areRezultat = Array.isArray(p.rezultat) ? p.rezultat.length > 0 : !!p.rezultat;
+  if (p.status === "finalizat" || areRezultat) {
+    return {
+      error: "Programarea are inspecția înregistrată și nu poate fi ștearsă. Poți edita rezultatul sau o poți redeschide.",
+    };
+  }
 
   const statie = Array.isArray(p.statie) ? p.statie[0] : p.statie as { id: string; nume: string; owner_id: string } | null;
   if (!statie || statie.owner_id !== ctx.ownerId) return { error: "Acces interzis" };
@@ -88,8 +98,9 @@ export async function deleteProgramareAction(
   // 0 rânduri, purjeazaChei vede pozele încă active și nu șterge nimic.
   const cheiPoze = await citesteCheiPozeActive(id);
 
-  const { error } = await supabase.from("programari").delete().eq("id", id);
+  const { data: sterse, error } = await supabase.from("programari").delete().eq("id", id).select("id");
   if (error) return { error: error.message };
+  if (!sterse?.length) return { error: "Programarea nu a putut fi ștearsă (are istoric sau nu ai permisiunea)." };
 
   if (cheiPoze.length) after(() => purjeazaChei(cheiPoze));
 

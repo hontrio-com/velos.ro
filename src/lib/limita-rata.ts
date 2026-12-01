@@ -2,6 +2,7 @@ import "server-only";
 
 import { headers } from "next/headers";
 import { createServiceClient } from "@/lib/supabase/service";
+import { cheieIp } from "@/lib/cheie-ip";
 
 /**
  * Numără o cerere și spune dacă se încadrează în limită (ferestre fixe de timp,
@@ -25,7 +26,8 @@ export async function inLimita(cheie: string, fereastraSecunde: number, maxim: n
 /** IP-ul clientului (Vercel pune IP-ul real primul în x-forwarded-for). */
 export async function ipClient(): Promise<string> {
   const h = await headers();
-  return (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "necunoscut").trim().slice(0, 64);
+  const ip = (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "necunoscut").trim().slice(0, 64);
+  return cheieIp(ip);
 }
 
 /** Mesajul afișat când limita e depășită. */

@@ -106,7 +106,7 @@ export async function deleteVehiculAction(id: string): Promise<{ success: true }
     .eq("statie_id", statieId);
   if ((count ?? 0) > 0) {
     return {
-      error: `Vehiculul are ${count} ${count === 1 ? "programare" : "programări"} în istoric (inspecții, rezultate ITP, poze) și nu poate fi șters. Dacă a fost adăugat din greșeală, șterge întâi programările.`,
+      error: `Vehiculul are ${count} ${count === 1 ? "programare" : "programări"} în istoric (inspecții, rezultate ITP, poze) și nu poate fi șters, ca să nu se piardă istoricul.`,
     };
   }
 

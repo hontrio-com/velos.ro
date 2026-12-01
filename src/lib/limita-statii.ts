@@ -24,5 +24,9 @@ export async function eroareLimitaStatii(
   const numar = (active ?? []).filter((s) => s.id !== exceptStatieId).length;
   if (numar < limita) return null;
   const numePlan = plan === "trial" ? "Perioada de probă" : `Planul ${plan.charAt(0).toUpperCase()}${plan.slice(1)}`;
-  return `${numePlan} permite ${limita === 1 ? "o singură stație activă" : `${limita} stații active`}. Pentru mai multe, alege planul Pro din Setări → Abonament.`;
+  const urmatorul =
+    plan === "pro"
+      ? "Pentru mai multe stații, scrie-ne pentru planul Enterprise."
+      : "Pentru mai multe, alege planul Pro din Setări → Abonament.";
+  return `${numePlan} permite ${limita === 1 ? "o singură stație activă" : `${limita} stații active`}. ${urmatorul}`;
 }

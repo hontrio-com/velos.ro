@@ -56,7 +56,8 @@ export function SmartPageEditor({ statieId, statieSlug, statieNume, initialData 
   const [isPending, startTransition] = useTransition();
 
   // Prezentare
-  const [activa, setActiva] = useState(initialData?.activa ?? false);
+  // Fără rând salvat, pagina e deja publică (pagina implicită a stației).
+  const [activa, setActiva] = useState(initialData?.activa ?? true);
   const [seoDes, setSeoDes] = useState(initialData?.seo_description ?? "");
 
   // Aspect

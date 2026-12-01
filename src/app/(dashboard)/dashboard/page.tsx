@@ -180,11 +180,13 @@ export default async function DashboardPage() {
   const todayStr = now.toISOString().slice(0, 10);
 
   const [smartPageResult, smartViewsResult] = await Promise.all([
-    (svc as any).from("smart_page").select("id").eq("statie_id", statie.id).maybeSingle(),
+    (svc as any).from("smart_page").select("id, activa").eq("statie_id", statie.id).maybeSingle(),
     (svc as any).from("smart_page_views").select("viewed_at").eq("statie_id", statie.id).gte("viewed_at", ago30).order("viewed_at", { ascending: true }),
   ]);
 
   const hasSmartPage = !!smartPageResult?.data;
+  // Pagina publică e vizibilă dacă nu a fost dezactivată din editor (fără rând = pagina implicită).
+  const paginaPublica = (smartPageResult?.data as { activa?: boolean } | null)?.activa !== false;
   const smartViews = (smartViewsResult?.data ?? []) as { viewed_at: string }[];
 
   const smartTotalToday = smartViews.filter((r) => r.viewed_at.slice(0, 10) === todayStr).length;
@@ -294,7 +296,7 @@ export default async function DashboardPage() {
       </FadeUp>
 
       {/* Banner Smart Page / Programări */}
-      {hasSmartPage && statie.slug && (
+      {paginaPublica && statie.slug && (
         <FadeUp delay={0.08}>
           <SmartPageBanner slug={statie.slug} />
         </FadeUp>

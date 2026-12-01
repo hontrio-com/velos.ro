@@ -92,7 +92,7 @@ function statieValidata(d: StatieOnboardingData): StatieOnboardingData | string 
  */
 async function statiaDinOnboarding(
   userId: string,
-  data: StatieOnboardingData,
+  data: StatieOnboardingData | null,
   ownerEmail: string,
   ownerName: string
 ): Promise<{ id: string }> {
@@ -105,6 +105,9 @@ async function statiaDinOnboarding(
     .limit(1)
     .maybeSingle();
   if (existenta) {
+    // Revenit din plata Stripe: wizard-ul începe la alegerea planului, fără datele
+    // stației — stația existentă rămâne cum e.
+    if (!data) return { id: existenta.id };
     const { error } = await supabase
       .from("statii")
       .update({ nume: data.nume, oras: data.oras, telefon: data.telefon || null } as never)
@@ -112,7 +115,14 @@ async function statiaDinOnboarding(
     if (error) throw new Error("Datele stației nu au putut fi salvate. Încearcă din nou.");
     return { id: existenta.id };
   }
+  if (!data) throw new Error("Completează datele stației (nume și oraș).");
   return createStatie(userId, data, ownerEmail, ownerName);
+}
+
+/** Datele trimise de wizard: null când lipsesc (revenire din Stripe), altfel validate. */
+function dateStatie(d: StatieOnboardingData): StatieOnboardingData | null | string {
+  const goale = !(typeof d?.nume === "string" && d.nume.trim()) && !(typeof d?.oras === "string" && d.oras.trim());
+  return goale ? null : statieValidata(d);
 }
 
 // ── Trial onboarding ────────────────────────────────────────────
@@ -132,7 +142,7 @@ export async function completeTrialOnboardingAction(
   // Deja configurat (dublu click, reîncercare): nimic nou de creat.
   if (profile?.onboarding_completed) redirect("/dashboard");
 
-  const validata = statieValidata(statieData);
+  const validata = dateStatie(statieData);
   if (typeof validata === "string") return { error: validata };
 
   const ownerEmail = (profile as any)?.email ?? user.email ?? "";
@@ -178,7 +188,7 @@ export async function startPaidOnboardingAction(
   const ownerName = (profile as any)?.full_name ?? ownerEmail;
 
   // O singură stație per cont: reîncercarea (Înapoi din Stripe) o refolosește.
-  const validata = statieValidata(statieData);
+  const validata = dateStatie(statieData);
   if (typeof validata === "string") return { error: validata };
   try {
     await statiaDinOnboarding(user.id, validata, ownerEmail, ownerName);

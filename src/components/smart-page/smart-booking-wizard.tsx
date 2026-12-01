@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { esteTelefonValid } from "@/lib/phone";
+import { z } from "zod";
+import { esteTelefonValid, taraTelefon, TARI_SMS } from "@/lib/phone";
 import { format, addDays, parseISO, isBefore, startOfDay, getDay } from "date-fns";
 import { ro } from "date-fns/locale";
 import {
@@ -27,7 +28,8 @@ const LUNI_RO = [
 /** Aceleași reguli ca pe server (src/lib/actions/booking.ts). */
 const NUME = /^\p{L}[\p{L} .'’-]*$/u;
 const TEXT_SIMPLU = /^[\p{L}\p{N} .,'’()+-]*$/u;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ARE_DOMENIU = /[\p{L}\p{N}-]{2,}\.[\p{L}]{2,}/u;
+const EMAIL = z.string().max(254).email();
 
 interface Props {
   statieId: string;
@@ -56,14 +58,15 @@ function eroareCamp(camp: CampText, f: FormData): string | undefined {
     case "prenume":
     case "nume":
       if (v.length < 2) return camp === "prenume" ? "Scrie prenumele (minim 2 litere)." : "Scrie numele (minim 2 litere).";
-      if (v.length > 50 || !NUME.test(v)) return "Folosește doar litere.";
+      if (v.length > 50 || !NUME.test(v) || ARE_DOMENIU.test(v)) return "Folosește doar litere.";
       return;
     case "telefon":
       if (!v) return "Scrie numărul de telefon.";
       if (!esteTelefonValid(v)) return "Numărul nu pare complet. Exemplu: 0722 123 456.";
+      if (!TARI_SMS.has(taraTelefon(v) ?? "RO")) return "Folosește un număr de telefon din România sau din Europa.";
       return;
     case "email":
-      if (v && (v.length > 254 || !EMAIL.test(v))) return "Adresa de email nu e validă.";
+      if (v && !EMAIL.safeParse(v).success) return "Adresa de email nu e validă (fără diacritice).";
       return;
     case "nrInmatriculare": {
       const nr = v.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -72,7 +75,7 @@ function eroareCamp(camp: CampText, f: FormData): string | undefined {
       return;
     }
     case "marcaModel":
-      if (v.length > 60 || !TEXT_SIMPLU.test(v)) return "Folosește doar litere și cifre.";
+      if (v.length > 60 || !TEXT_SIMPLU.test(v) || ARE_DOMENIU.test(v)) return "Folosește doar litere și cifre.";
       return;
     case "observatii":
       if (v.length > 500) return "Cel mult 500 de caractere.";

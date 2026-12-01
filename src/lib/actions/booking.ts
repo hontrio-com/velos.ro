@@ -51,17 +51,21 @@ export async function getBookingAvailabilityAction(statieId: string, date: strin
 const NUME = /^\p{L}[\p{L} .'’-]*$/u;
 // Marcă / model: litere, cifre și puțină punctuație (fără „:” sau „/”, deci fără linkuri).
 const TEXT_SIMPLU = /^[\p{L}\p{N} .,'’()+-]*$/u;
+// Un domeniu („castigabani.ro”, „www.x.ro”) ar deveni link în emailul de confirmare.
+const ARE_DOMENIU = /[\p{L}\p{N}-]{2,}\.[\p{L}]{2,}/u;
+// Linkurile și domeniile din observații nu ajung în emailul către stație.
+const LINKURI = /(https?:\/\/\S+|www\.\S+|[\p{L}\p{N}-]{2,}\.(?:ro|com|net|org|eu|info|biz|io|co|me|xyz|top|online|site|shop|link|click)\b\S*)/giu;
 
 const rezervareSchema = z.object({
   statieId: z.string().regex(UUID),
   date: z.string().refine(esteDataIso),
   slot: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
-  nume: z.string().trim().min(2).max(50).regex(NUME),
-  prenume: z.string().trim().min(2).max(50).regex(NUME),
+  nume: z.string().trim().min(2).max(50).regex(NUME).refine((v) => !ARE_DOMENIU.test(v)),
+  prenume: z.string().trim().min(2).max(50).regex(NUME).refine((v) => !ARE_DOMENIU.test(v)),
   telefon: z.string().trim().min(6).max(30),
   email: z.union([z.literal(""), z.string().trim().max(254).email()]).optional(),
   nrInmatriculare: z.string().trim().min(2).max(20),
-  marcaModel: z.string().trim().max(60).regex(TEXT_SIMPLU).optional(),
+  marcaModel: z.string().trim().max(60).regex(TEXT_SIMPLU).refine((v) => !ARE_DOMENIU.test(v)).optional(),
   observatii: z.string().trim().max(500).optional(),
   /** Bifa (nebifată implicit) pentru SMS-urile de reamintire ITP. */
   smsOptin: z.boolean().optional(),
@@ -104,17 +108,6 @@ export async function createBookingAction(input: CreateBookingInput): Promise<Cr
       return { success: false, cod: "invalid", error: "Numărul de înmatriculare nu este valid." };
     }
 
-    // Limite: de pe un IP, pe un număr de telefon și pe stație (calendarul nu poate fi
-    // umplut de un script; nici emailurile către stație).
-    const ip = await ipClient();
-    if (
-      !(await inLimita(`rezervare:ip:${ip}`, 3600, 5)) ||
-      !(await inLimita(`rezervare:tel:${telefon}`, 86_400, 3)) ||
-      !(await inLimita(`rezervare:statie:${d.statieId}`, 3600, 40))
-    ) {
-      return { success: false, cod: "limita", error: MESAJ_PREA_MULTE };
-    }
-
     const db = createServiceClient();
     const statie = await statiePentruRezervare(db, d.statieId);
     if (!statie) return { success: false, cod: "oprit", error: MESAJ_OPRIT };
@@ -124,6 +117,14 @@ export async function createBookingAction(input: CreateBookingInput): Promise<Cr
     const slot = sloturi.find((s) => s.slot === d.slot);
     if (!slot || slot.libere <= 0) {
       return { success: false, cod: "slot_ocupat", error: "Ora aleasă nu mai este disponibilă. Alege altă oră." };
+    }
+
+    // Limitele se consumă abia acum, pentru o cerere validă: cererile greșite nu mai
+    // pot „umple” limitele altora. Plafonul pe stație (40 / oră) îl aplică funcția
+    // din bază, din rezervările reale (migrația 031).
+    const ip = await ipClient();
+    if (!(await inLimita(`rezervare:ip:${ip}`, 3600, 5)) || !(await inLimita(`rezervare:tel:${telefon}`, 86_400, 5))) {
+      return { success: false, cod: "limita", error: MESAJ_PREA_MULTE };
     }
 
     const durata = statie.durata_slot_minute ?? 30;
@@ -162,6 +163,13 @@ export async function createBookingAction(input: CreateBookingInput): Promise<Cr
     if (r.eroare === "slot_ocupat" || r.eroare === "data_invalida") {
       return { success: false, cod: "slot_ocupat", error: "Ora aleasă nu mai este disponibilă. Alege altă oră." };
     }
+    if (r.eroare === "limita") {
+      return {
+        success: false,
+        cod: "limita",
+        error: "Stația a primit foarte multe programări online în ultima oră. Încearcă puțin mai târziu sau sună la stație.",
+      };
+    }
     if (r.eroare || !r.programare_id) return { success: false, cod: "oprit", error: MESAJ_OPRIT };
 
     // Emailurile pleacă după răspuns (clientul nu așteaptă după Resend).
@@ -182,7 +190,8 @@ export async function createBookingAction(input: CreateBookingInput): Promise<Cr
               marcaModel: marcaModel ?? undefined,
               dataFormatata,
               ora: d.slot,
-              observatii: observatii ?? undefined,
+              // Fără linkuri: textul liber al vizitatorului nu devine un link în emailul platformei.
+              observatii: observatii ? observatii.replace(LINKURI, "[link eliminat]") : undefined,
               clientNou: !!r.client_nou,
               vehiculExistent: !!r.vehicul_existent,
             })

@@ -75,7 +75,8 @@ export default async function SmartPageDashboard() {
           {/* Station cards */}
           <div className="grid sm:grid-cols-2 gap-4">
             {statiiList.map((statie) => {
-              const smartActiva = smartMap.get(statie.id) ?? false;
+              // Fără rând salvat, pagina implicită a stației e publică.
+              const smartActiva = smartMap.get(statie.id) ?? true;
               const location = [statie.localitate, statie.judet].filter(Boolean).join(", ");
 
               return (

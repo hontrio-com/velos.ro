@@ -77,8 +77,8 @@ export function sloturiZi(p: {
   data: string;
   durata: number;
   nrLinii: number;
-  /** Programări existente (neanulate) pe ora de început „HH:MM”. */
-  ocupate: Record<string, number>;
+  /** Programările existente (neanulate) ale zilei: un slot e ocupat de cele care se suprapun cu el. */
+  programari: { ora_start: string; ora_sfarsit: string }[];
   blocari: Blocare[];
   azi: string;
   minuteAcum: number;
@@ -95,13 +95,15 @@ export function sloturiZi(p: {
   const sfarsit = minuteDin(program.end);
   const primulPermis = p.data === p.azi ? p.minuteAcum + MARJA_MINUTE_AZI : -1;
   const blocari = p.blocari.map((b) => [minuteDin(b.ora_start), minuteDin(b.ora_sfarsit)] as const);
+  const intervale = p.programari.map((x) => [minuteDin(x.ora_start), minuteDin(x.ora_sfarsit)] as const);
 
   const sloturi: SlotCalculat[] = [];
   for (let m = inceput; m + durata <= sfarsit; m += durata) {
     if (m <= primulPermis) continue;
     if (blocari.some(([s, e]) => s < m + durata && e > m)) continue;
     const slot = oraDin(m);
-    sloturi.push({ slot, libere: Math.max(0, total - (p.ocupate[slot] ?? 0)), total });
+    const ocupate = intervale.filter(([s, e]) => s < m + durata && e > m).length;
+    sloturi.push({ slot, libere: Math.max(0, total - ocupate), total });
   }
   return sloturi.length ? { inchis: false, sloturi } : inchis;
 }

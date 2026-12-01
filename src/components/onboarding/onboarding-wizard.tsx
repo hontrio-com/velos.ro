@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ChevronRight, ChevronLeft, Loader2, Zap, Shield, Star, Gift, CalendarDays, MessageSquare, BarChart3, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { esteTelefonValid } from "@/lib/phone";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { PLAN_CONFIG, type PlanId, type BillingCycle } from "@/lib/stripe-config";
@@ -51,8 +52,14 @@ export function OnboardingWizard({
 
   function validateStatie(): boolean {
     const errs: Partial<StatieOnboardingData> = {};
-    if (!statie.nume.trim()) errs.nume = "Numele stației este obligatoriu";
-    if (!statie.oras.trim()) errs.oras = "Orașul este obligatoriu";
+    // Aceleași reguli ca pe server (src/lib/actions/onboarding.ts).
+    const nume = statie.nume.trim();
+    const oras = statie.oras.trim();
+    const telefon = statie.telefon.trim();
+    if (!nume) errs.nume = "Numele stației este obligatoriu";
+    else if (nume.length < 3 || nume.length > 100) errs.nume = "Numele stației trebuie să aibă între 3 și 100 de caractere";
+    if (oras.length < 2 || oras.length > 100) errs.oras = "Orașul este obligatoriu";
+    if (telefon && !esteTelefonValid(telefon)) errs.telefon = "Numărul de telefon nu e valid";
     setStatieError(errs);
     return Object.keys(errs).length === 0;
   }
@@ -241,10 +248,16 @@ export function OnboardingWizard({
                     <input
                       type="tel"
                       value={statie.telefon}
-                      onChange={(e) => setStatie((s) => ({ ...s, telefon: e.target.value }))}
+                      onChange={(e) => { setStatie((s) => ({ ...s, telefon: e.target.value })); setStatieError((err) => ({ ...err, telefon: undefined })); }}
                       placeholder="ex: 0721 000 000"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] focus:border-[#1877F2] text-sm outline-none transition-colors bg-white"
+                      className={cn(
+                        "w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none transition-colors bg-white",
+                        statieError.telefon
+                          ? "border-red-400 focus:border-red-500"
+                          : "border-[#E5E7EB] focus:border-[#1877F2]"
+                      )}
                     />
+                    {statieError.telefon && <p className="mt-1 text-xs text-red-500">{statieError.telefon}</p>}
                   </div>
                 </div>
 

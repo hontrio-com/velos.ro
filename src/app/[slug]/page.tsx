@@ -50,15 +50,18 @@ const getPageData = cache(async function getPageData(slug: string) {
       .maybeSingle(),
   ]);
 
-  // Pagina dezactivată din editorul Smart Page nu e publică (nici indexată).
-  if ((smartPage as SmartPageData | null)?.activa === false) return null;
+  // Pagina dezactivată din editorul Smart Page: doar o pagină minimă (nume, adresă,
+  // telefon), neindexată — linkurile deja trimise prin SMS duc tot undeva util.
+  if ((smartPage as SmartPageData | null)?.activa === false) {
+    return { statie, smartPage: smartPage as SmartPageData | null, programareOnline: false, zileInchise: [] as string[], paginaInactiva: true };
+  }
 
   // Programarea online: pornită de stație și proprietarul cu acces (nesuspendat,
   // abonament sau perioadă de probă valabilă). Altfel pagina rămâne, fără formular.
   const programareOnline = !!statie.booking_activ && proprietarCuAcces(proprietar);
   const zileInchise = programareOnline ? await zileInchiseViitoare(supabase, statie.id) : [];
 
-  return { statie, smartPage: smartPage as SmartPageData | null, programareOnline, zileInchise };
+  return { statie, smartPage: smartPage as SmartPageData | null, programareOnline, zileInchise, paginaInactiva: false };
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -67,6 +70,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return { title: "Pagina nu a fost găsită" };
 
   const { statie, smartPage } = data;
+  if (data.paginaInactiva) {
+    return { title: statie.nume, robots: { index: false, follow: false } };
+  }
   const location = [statie.localitate, statie.judet].filter(Boolean).join(", ");
   const canonicalUrl = `https://velos.ro/${slug}`;
   const title = `ITP ${statie.localitate ?? statie.nume} — ${statie.nume} | Programare Online`;
@@ -113,6 +119,28 @@ export default async function SmartPage({ params }: Props) {
   if (!data) notFound();
 
   const { statie, smartPage, programareOnline, zileInchise } = data;
+
+  if (data.paginaInactiva) {
+    const adresa = [statie.adresa, statie.localitate, statie.judet].filter(Boolean).join(", ");
+    return (
+      <main className="min-h-dvh bg-[#F7F8FA] flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md bg-white rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 text-center space-y-3 shadow-sm">
+          <h1 className="text-xl font-bold text-[#111318]">{statie.nume}</h1>
+          {adresa && <p className="text-sm text-[#6B7280]">{adresa}</p>}
+          <p className="text-sm text-[#374151]">Pagina stației nu este publicată momentan.</p>
+          {statie.telefon && (
+            <a
+              href={`tel:${statie.telefon}`}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#1877F2] px-4 py-2.5 text-sm font-semibold text-white"
+            >
+              <Phone className="h-4 w-4" aria-hidden />
+              Sună pentru programare: {statie.telefon}
+            </a>
+          )}
+        </div>
+      </main>
+    );
+  }
 
   const accent = smartPage?.culoare_primara ?? "#1877F2";
   const tagline = smartPage?.tagline ?? "Programare ITP online, rapidă și ușoară";
