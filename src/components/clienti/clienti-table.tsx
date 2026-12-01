@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import {
   useReactTable,
   getCoreRowModel,
@@ -22,6 +23,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Users,
+  Upload,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -34,6 +36,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ClientDrawer, type ClientData } from "./client-drawer";
+
+// Fereastra de import (cu papaparse) se încarcă doar la deschidere.
+const ImportClientiDialog = dynamic(
+  () => import("./import-clienti-dialog").then((m) => m.ImportClientiDialog),
+  { ssr: false }
+);
 import { useConfirmare } from "@/components/shared/confirmare-dialog";
 import { deleteClientAction } from "@/lib/actions/clienti";
 import { getClientiColumns, type ClientRow } from "./clienti-columns";
@@ -84,6 +92,7 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
   const [editClient, setEditClient] = useState<ClientData | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirma, dialogConfirmare] = useConfirmare();
+  const [importDeschis, setImportDeschis] = useState(false);
   // Progresul ștergerii în masă („3 / 20”), null când nu rulează.
   const [progresStergere, setProgresStergere] = useState<{ gata: number; total: number } | null>(null);
 
@@ -233,6 +242,15 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
               <Download className="h-3.5 w-3.5" />
               Export CSV
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setImportDeschis(true)}
+              className="border-[#E5E7EB] text-[#374151] text-xs gap-1.5"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              Importă CSV
+            </Button>
             <button
               onClick={() => { setEditClient(null); setDrawerOpen(true); }}
               className="flex items-center gap-1.5 h-8 px-3 bg-[#1877F2] text-white text-xs font-medium rounded-lg hover:bg-[#1565D8] transition-colors"
@@ -291,6 +309,13 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
             >
               <Plus className="h-3.5 w-3.5" />
               Adaugă client
+            </button>
+            <button
+              type="button"
+              onClick={() => setImportDeschis(true)}
+              className="mt-2 text-xs font-medium text-[#1877F2] hover:underline"
+            >
+              sau importă clienții dintr-un fișier CSV
             </button>
           </div>
         ) : rows.length === 0 ? (
@@ -416,6 +441,7 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
         initial={editClient}
       />
       {dialogConfirmare}
+      {importDeschis && <ImportClientiDialog open={importDeschis} onClose={() => setImportDeschis(false)} />}
     </>
   );
 }
