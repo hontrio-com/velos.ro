@@ -7,6 +7,7 @@ import { Search, Shield, ChevronDown, Plus, Check, X, Ban, CheckCircle2, LogIn }
 import { cn } from "@/lib/utils";
 import { updateUserPlan, addSmsCredit, setSmsCredit, toggleAdminRole, suspendUser, unsuspendUser } from "@/lib/actions/admin";
 import { startImpersonation } from "@/lib/actions/impersonation";
+import { useConfirmare } from "@/components/shared/confirmare-dialog";
 
 const PLAN_COLORS: Record<string, string> = {
   trial: "#6B7280",
@@ -48,6 +49,7 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
   const [creditInput, setCreditInput] = useState("");
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ id: string; text: string; ok: boolean } | null>(null);
+  const [confirma, dialogConfirmare, cereText] = useConfirmare();
 
   const filtered = initialUsers.filter((u) => {
     const matchSearch =
@@ -91,8 +93,13 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
   }
 
   function handleSetCredit(userId: string) {
-    const amount = parseInt(creditInput, 10);
-    if (amount === undefined || amount < 0) return;
+    // Câmp gol sau text: parseInt dă NaN, care trecea de „amount < 0” și apărea
+    // „Credit setat: NaN SMS” ca succes.
+    const amount = Number(creditInput.trim());
+    if (creditInput.trim() === "" || !Number.isInteger(amount) || amount < 0) {
+      showMsg(userId, "Introdu un număr întreg de SMS-uri (0 sau mai mult).", false);
+      return;
+    }
     startTransition(async () => {
       try {
         await setSmsCredit(userId, amount);
@@ -105,14 +112,15 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
     });
   }
 
-  function handleImpersonate(user: User) {
-    if (
-      !window.confirm(
-        `Te conectezi în contul ${user.full_name ?? user.email}?\n\n` +
-          "Vei vedea platforma exact ca acest utilizator, timp de maximum 60 de minute. " +
-          "Acțiunea este înregistrată în audit log, iar SMS-urile trimise consumă creditul lui."
-      )
-    ) return;
+  async function handleImpersonate(user: User) {
+    const ok = await confirma({
+      titlu: `Te conectezi în contul ${user.full_name ?? user.email}?`,
+      descriere:
+        "Vei vedea platforma exact ca acest utilizator, timp de maximum 60 de minute. " +
+        "Acțiunea se înregistrează în jurnalul de audit, iar SMS-urile trimise consumă creditul lui.",
+      actiune: "Conectează-te în cont",
+    });
+    if (!ok) return;
     startTransition(async () => {
       try {
         await startImpersonation(user.id);
@@ -122,8 +130,16 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
     });
   }
 
-  function handleToggleAdmin(userId: string, current: boolean) {
-    if (!window.confirm(`${current ? "Elimini" : "Acorzi"} drepturi de admin acestui utilizator?`)) return;
+  async function handleToggleAdmin(userId: string, current: boolean) {
+    const ok = await confirma({
+      titlu: current ? "Elimini drepturile de admin?" : "Acorzi drepturi de admin?",
+      descriere: current
+        ? "Utilizatorul nu va mai avea acces la panoul de admin."
+        : "Utilizatorul va avea acces complet la panoul de admin: toate conturile, plățile și setările.",
+      actiune: current ? "Elimină drepturile" : "Acordă drepturile",
+      periculos: !current,
+    });
+    if (!ok) return;
     startTransition(async () => {
       try {
         await toggleAdminRole(userId, !current);
@@ -134,9 +150,10 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
     });
   }
 
-  function handleSuspend(userId: string, isSuspended: boolean) {
+  async function handleSuspend(userId: string, isSuspended: boolean) {
     if (isSuspended) {
-      if (!window.confirm("Reactivezi acest cont?")) return;
+      const ok = await confirma({ titlu: "Reactivezi acest cont?", actiune: "Reactivează contul" });
+      if (!ok) return;
       startTransition(async () => {
         try {
           await unsuspendUser(userId);
@@ -146,8 +163,16 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
         }
       });
     } else {
-      const reason = window.prompt("Motivul suspendării (obligatoriu):");
-      if (!reason?.trim()) return;
+      const reason = await cereText({
+        titlu: "Suspenzi acest cont?",
+        descriere: "Utilizatorul nu mai poate folosi platforma până la reactivare. Motivul îl vede pe pagina contului suspendat.",
+        eticheta: "Motivul suspendării",
+        placeholder: "ex. plată restantă, abuz de SMS",
+        obligatoriu: true,
+        actiune: "Suspendă contul",
+        periculos: true,
+      });
+      if (!reason) return;
       startTransition(async () => {
         try {
           await suspendUser(userId, reason);
@@ -398,6 +423,7 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
       <p className="text-xs text-[#9CA3AF]">
         {filtered.length} din {initialUsers.length} utilizatori
       </p>
+      {dialogConfirmare}
     </div>
   );
 }

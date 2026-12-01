@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, useMemo } from "react";
+import { useConfirmare } from "@/components/shared/confirmare-dialog";
 import { format, parseISO } from "date-fns";
 import { ro } from "date-fns/locale";
 import { CheckCircle2, XCircle, RefreshCw, Search, Receipt } from "lucide-react";
@@ -24,6 +25,7 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
   const [retryResults, setRetryResults] = useState<Record<string, { ok: boolean; msg: string }>>({});
   const [trimiteri, setTrimiteri] = useState<Record<string, { ok: boolean; msg: string }>>({});
   const [isPending, startTransition] = useTransition();
+  const [confirma, dialogConfirmare] = useConfirmare();
 
   const filtered = useMemo(() => {
     return rows.filter((r) => {
@@ -41,12 +43,16 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
     });
   }, [rows, filterTip, filterStatus, search]);
 
-  function handleRetry(facturaId: string, neconfirmata: boolean) {
+  async function handleRetry(facturaId: string, neconfirmata: boolean) {
     if (
       neconfirmata &&
-      !window.confirm(
-        "SmartBill nu a confirmat emiterea acestei facturi. Verifică în SmartBill că factura NU există, altfel vei emite o factură dublă. Continui?"
-      )
+      !(await confirma({
+        titlu: "Reemiți factura neconfirmată?",
+        descriere:
+          "SmartBill nu a confirmat emiterea acestei facturi. Verifică în SmartBill că factura NU există, altfel vei emite o factură dublă.",
+        actiune: "Am verificat, reemite",
+        periculos: true,
+      }))
     ) {
       return;
     }
@@ -284,6 +290,7 @@ export function FacturiAdminClient({ rows }: { rows: FacturaRow[] }) {
           </table>
         </div>
       )}
+      {dialogConfirmare}
     </div>
   );
 }

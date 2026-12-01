@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useConfirmare } from "@/components/shared/confirmare-dialog";
 import { format, parseISO } from "date-fns";
 import { ro } from "date-fns/locale";
 import { RefreshCw, Search, CheckCircle2, AlertTriangle, FileText } from "lucide-react";
@@ -24,6 +25,7 @@ export function ReconcilierePlati() {
   const [rezultate, setRezultate] = useState<Record<string, { ok: boolean; text: string }>>({});
   const [lucru, setLucru] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [confirma, dialogConfirmare] = useConfirmare();
 
   function verifica() {
     setMesaj(null);
@@ -36,12 +38,16 @@ export function ReconcilierePlati() {
     });
   }
 
-  function emite(referinta: string, neconfirmata: boolean) {
+  async function emite(referinta: string, neconfirmata: boolean) {
     if (
       neconfirmata &&
-      !window.confirm(
-        "SmartBill nu a confirmat emiterea acestei facturi (sau emiterea a fost întreruptă). Verifică în SmartBill că factura NU există — altfel vei emite o factură dublă. Continui?"
-      )
+      !(await confirma({
+        titlu: "Emiți factura neconfirmată?",
+        descriere:
+          "SmartBill nu a confirmat emiterea acestei facturi (sau emiterea a fost întreruptă). Verifică în SmartBill că factura NU există, altfel vei emite o factură dublă.",
+        actiune: "Am verificat, emite",
+        periculos: true,
+      }))
     ) {
       return;
     }
@@ -227,6 +233,7 @@ export function ReconcilierePlati() {
           </div>
         )
       )}
+      {dialogConfirmare}
     </div>
   );
 }
