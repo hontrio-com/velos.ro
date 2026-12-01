@@ -217,6 +217,16 @@ export async function sincronizeazaAbonament(
   // Niciun abonament viu: dacă profilul urmărea unul, acela s-a încheiat.
   if (profil.stripe_subscription_id) {
     let urmarit = abonamente.find((s) => s.id === profil.stripe_subscription_id);
+    if (urmarit && STATUSURI_VII.includes(urmarit.status)) {
+      // Viu, dar prețul nu e recunoscut ca plan Velos (ex. un preț nou neadăugat în
+      // configurare): clientul plătește, deci nu-l retrogradăm; adminii află (BUGBILL-11).
+      await anuntaAdministratorii(
+        db,
+        "Abonament Stripe nerecunoscut",
+        `Profilul ${profil.id} are abonamentul ${urmarit.id} activ în Stripe, dar prețul lui nu e un plan Velos cunoscut. Contul NU a fost retrogradat; verifică prețurile din configurare (stripe-config).`
+      );
+      return null;
+    }
     if (!urmarit) {
       // Nu e în lista clientului (alt client Stripe?): îl citim direct; dacă e viu, nu atingem nimic.
       try {
