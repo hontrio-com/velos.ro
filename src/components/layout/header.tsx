@@ -31,12 +31,14 @@ interface HeaderProps {
   userEmail?: string;
   userName?: string;
   onMenuToggle?: () => void;
+  /** Starea meniului lateral pe mobil (pentru aria-expanded pe hamburger). */
+  menuOpen?: boolean;
   role?: "owner" | "angajat";
   /** Stația activă (comutator): căutarea globală caută doar în ea. */
   statieId?: string | null;
 }
 
-export function Header({ userEmail, userName, onMenuToggle, role = "owner", statieId = null }: HeaderProps) {
+export function Header({ userEmail, userName, onMenuToggle, menuOpen = false, role = "owner", statieId = null }: HeaderProps) {
   const isEmployee = role === "angajat";
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -81,9 +83,12 @@ export function Header({ userEmail, userName, onMenuToggle, role = "owner", stat
           <button
             type="button"
             onClick={onMenuToggle}
-            className="lg:hidden flex h-8 w-8 items-center justify-center rounded-lg hover:bg-muted transition-colors"
+            aria-label={menuOpen ? "Închide meniul" : "Deschide meniul"}
+            aria-expanded={menuOpen}
+            aria-controls="meniu-principal"
+            className="lg:hidden flex h-10 w-10 items-center justify-center rounded-lg hover:bg-muted transition-colors"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-5 w-5" aria-hidden />
           </button>
 
           {/* Search trigger */}

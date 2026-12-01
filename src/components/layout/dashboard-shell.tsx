@@ -79,6 +79,7 @@ export function DashboardShell({
         userEmail={userEmail}
         userName={userName}
         onMenuToggle={() => setSidebarOpen((v) => !v)}
+        menuOpen={sidebarOpen}
         role={role}
         statieId={statieActivaId}
       />

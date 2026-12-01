@@ -26,24 +26,22 @@ const TIP_CONFIG = {
 export function NotificationsBell() {
   const [notificari, setNotificari] = useState<Notificare[]>([]);
   const [open, setOpen] = useState(false);
-  const [userId, setUserId] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const unread = notificari.filter((n) => !n.citita).length;
 
   useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getUser().then(async ({ data: { user } }) => {
-      if (!user) return;
-      setUserId(user.id);
-      const { data } = await supabase
-        .from("notificari")
-        .select("*")
-        .eq("profile_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(30);
-      if (data) setNotificari(data as Notificare[]);
-    });
+    // Fără getUser() (o cerere la Supabase Auth la fiecare pagină): politica RLS
+    // notificari_proprii (profile_id = auth.uid()) întoarce oricum doar notificările
+    // contului curent. Doar coloanele afișate (PERF-19).
+    createClient()
+      .from("notificari")
+      .select("id, titlu, mesaj, tip, citita, created_at")
+      .order("created_at", { ascending: false })
+      .limit(30)
+      .then(({ data }) => {
+        if (data) setNotificari(data as Notificare[]);
+      });
   }, []);
 
   // Close on outside click
@@ -64,10 +62,8 @@ export function NotificationsBell() {
   }
 
   async function markAllRead() {
-    if (!userId) return;
-    const supabase = createClient();
-    await supabase.from("notificari").update({ citita: true })
-      .eq("profile_id", userId).eq("citita", false);
+    // RLS: doar notificările contului curent.
+    await createClient().from("notificari").update({ citita: true }).eq("citita", false);
     setNotificari((prev) => prev.map((n) => ({ ...n, citita: true })));
   }
 
@@ -76,7 +72,10 @@ export function NotificationsBell() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative flex h-8 w-8 items-center justify-center rounded-lg hover:bg-[#F9FAFB] transition-colors"
+        aria-label={unread > 0 ? `Notificări (${unread} necitite)` : "Notificări"}
+        aria-expanded={open}
+        aria-haspopup="true"
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[#F9FAFB] transition-colors"
       >
         <Bell className="h-4 w-4 text-[#374151]" />
         {unread > 0 && (
@@ -87,7 +86,8 @@ export function NotificationsBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-10 w-80 bg-white border border-[#E5E7EB] rounded-xl shadow-lg z-50 overflow-hidden">
+        // Pe telefoanele înguste nu mai iese din ecran (UX-30).
+        <div className="absolute right-0 top-11 w-80 max-w-[calc(100vw-2rem)] bg-white border border-[#E5E7EB] rounded-xl shadow-lg z-50 overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-[#F3F4F6]">
             <div className="flex items-center gap-2">

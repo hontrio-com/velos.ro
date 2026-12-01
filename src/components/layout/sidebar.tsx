@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import {
@@ -87,6 +87,7 @@ function NavItemLink({
     <Link
       href={item.href}
       onClick={onClick}
+      aria-current={isActive ? "page" : undefined}
       className={cn(
         "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
         isActive
@@ -222,6 +223,27 @@ export function Sidebar({
   role = "owner",
   isAdmin = false,
 }: SidebarProps) {
+  // Lățimea de desktop (lg): acolo meniul e mereu vizibil. Pe server se presupune desktop.
+  const esteDesktop = useSyncExternalStore(
+    (anunta) => {
+      const m = window.matchMedia("(min-width: 1024px)");
+      m.addEventListener("change", anunta);
+      return () => m.removeEventListener("change", anunta);
+    },
+    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => true
+  );
+  const ascunsPeMobil = !isOpen && !esteDesktop;
+
+  // Escape închide meniul deschis pe mobil.
+  useEffect(() => {
+    if (!isOpen) return;
+    function laTasta(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose?.();
+    }
+    document.addEventListener("keydown", laTasta);
+    return () => document.removeEventListener("keydown", laTasta);
+  }, [isOpen, onClose]);
   const pathname = usePathname();
   const router = useRouter();
   const [schimbaStatie, startSchimbareStatie] = useTransition();
@@ -262,6 +284,11 @@ export function Sidebar({
       </AnimatePresence>
 
       <aside
+        id="meniu-principal"
+        aria-label="Meniu principal"
+        // Pe mobil, meniul închis e doar mutat în afara ecranului: inert, ca linkurile
+        // invizibile să nu primească focus și să nu fie citite (UX-29).
+        inert={ascunsPeMobil}
         className={cn(
           "fixed left-0 top-0 z-40 h-full w-[220px] bg-white flex flex-col",
           "border-r border-[#E5E7EB]",
