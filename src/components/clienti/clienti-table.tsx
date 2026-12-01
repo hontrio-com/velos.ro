@@ -1,14 +1,11 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useMemo, useCallback, useEffect, useTransition } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import {
   useReactTable,
   getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  getPaginationRowModel,
   type SortingState,
   type RowSelectionState,
   flexRender,
@@ -43,14 +40,36 @@ const ImportClientiDialog = dynamic(
   { ssr: false }
 );
 import { useConfirmare } from "@/components/shared/confirmare-dialog";
-import { deleteClientAction } from "@/lib/actions/clienti";
+import { deleteClientAction, exportClientiAction } from "@/lib/actions/clienti";
 import { getClientiColumns, type ClientRow } from "./clienti-columns";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface ClientiTableProps {
+  /** Doar pagina curentă: paginarea, căutarea și sortarea se fac pe server (PERF-05). */
   data: ClientRow[];
   statieId: string;
+  /** Câți clienți se potrivesc căutării (pentru paginare). */
+  total: number;
+  /** Toți clienții stației (starea goală: „niciun client înregistrat”). */
+  totalStatie: number;
+  /** 1 = prima pagină. */
+  pagina: number;
+  marimePagina: number;
+  cautare: string;
+  sortare: { id: string; desc: boolean };
+}
+
+/** Paginile afișate: prima, ultima și cele din jurul paginii curente (null = „…”). */
+function paginiVizibile(curenta: number, total: number): (number | null)[] {
+  const set = new Set([1, total, curenta - 1, curenta, curenta + 1].filter((x) => x >= 1 && x <= total));
+  const lista = [...set].sort((a, b) => a - b);
+  const out: (number | null)[] = [];
+  for (const [i, x] of lista.entries()) {
+    if (i > 0 && x - lista[i - 1] > 1) out.push(null);
+    out.push(x);
+  }
+  return out;
 }
 
 function exportCsv(rows: ClientRow[]) {
@@ -81,13 +100,46 @@ function exportCsv(rows: ClientRow[]) {
   URL.revokeObjectURL(url);
 }
 
-export function ClientiTable({ data, statieId }: ClientiTableProps) {
+export function ClientiTable({
+  data,
+  statieId,
+  total,
+  totalStatie,
+  pagina,
+  marimePagina,
+  cautare,
+  sortare,
+}: ClientiTableProps) {
   const router = useRouter();
-  const [globalFilter, setGlobalFilter] = useState("");
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: "created_at", desc: true },
-  ]);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [seIncarca, startTransition] = useTransition();
+  const [textCautare, setTextCautare] = useState(cautare);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  const [seExporta, setSeExporta] = useState(false);
+
+  // Starea listei (căutare, sortare, pagină) e în URL: serverul randează pagina cerută.
+  const navigheaza = useCallback(
+    (schimbari: Record<string, string | null>) => {
+      const params = new URLSearchParams(searchParams.toString());
+      for (const [k, v] of Object.entries(schimbari)) {
+        if (v === null || v === "") params.delete(k);
+        else params.set(k, v);
+      }
+      setRowSelection({});
+      const qs = params.toString();
+      startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
+    },
+    [pathname, router, searchParams]
+  );
+
+  // Căutarea pornește la 350 ms după ultima tastă.
+  useEffect(() => {
+    const text = textCautare.trim();
+    if (text === cautare) return;
+    const t = setTimeout(() => navigheaza({ q: text || null, p: null }), 350);
+    return () => clearTimeout(t);
+  }, [textCautare, cautare, navigheaza]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editClient, setEditClient] = useState<ClientData | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -135,20 +187,43 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
 
   const columns = useMemo(() => getClientiColumns(callbacks), [callbacks]);
 
+  const sorting: SortingState = [sortare];
+  const pageCount = Math.max(1, Math.ceil(total / marimePagina));
   const table = useReactTable({
     data,
     columns,
-    state: { globalFilter, sorting, rowSelection },
-    onGlobalFilterChange: setGlobalFilter,
-    onSortingChange: setSorting,
+    getRowId: (r) => r.id,
+    state: { sorting, rowSelection, pagination: { pageIndex: pagina - 1, pageSize: marimePagina } },
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    pageCount,
+    onSortingChange: (actualizare) => {
+      const urm = typeof actualizare === "function" ? actualizare(sorting) : actualizare;
+      const s = urm[0];
+      const implicit = !s || (s.id === "created_at" && s.desc);
+      navigheaza({ sort: implicit ? null : s.id, dir: implicit ? null : s.desc ? "desc" : "asc", p: null });
+    },
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    initialState: { pagination: { pageSize: 25 } },
-    globalFilterFn: "auto",
   });
+
+  function laPagina(numar: number) {
+    navigheaza({ p: numar > 1 ? String(numar) : null });
+  }
+
+  async function exportaTot() {
+    setSeExporta(true);
+    try {
+      const r = await exportClientiAction(cautare);
+      if ("error" in r) toast.error(r.error);
+      else exportCsv(r.randuri);
+    } catch {
+      toast.error("Exportul nu a reușit. Verifică conexiunea și încearcă din nou.");
+    } finally {
+      setSeExporta(false);
+    }
+  }
 
   const selectedRows = table.getSelectedRowModel().rows.map((r) => r.original);
   const hasSelection = selectedRows.length > 0;
@@ -201,12 +276,8 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
   };
 
   const { rows } = table.getRowModel();
-  const pageIndex = table.getState().pagination.pageIndex;
-  const pageCount = table.getPageCount();
-  const totalFiltered = table.getFilteredRowModel().rows.length;
-  const pageSize = table.getState().pagination.pageSize;
-  const from = pageIndex * pageSize + 1;
-  const to = Math.min((pageIndex + 1) * pageSize, totalFiltered);
+  const from = total === 0 ? 0 : (pagina - 1) * marimePagina + 1;
+  const to = Math.min((pagina - 1) * marimePagina + rows.length, total);
 
   return (
     <>
@@ -217,14 +288,20 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
           <div className="relative flex-1 max-w-[320px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280]" />
             <Input
-              placeholder="Caută după nume, telefon, email..."
-              value={globalFilter}
-              onChange={(e) => setGlobalFilter(e.target.value)}
+              placeholder="Caută după nume, telefon, email, nr. auto..."
+              aria-label="Caută clienți"
+              value={textCautare}
+              onChange={(e) => setTextCautare(e.target.value)}
               className="pl-9 border-[#E5E7EB] bg-[#F9FAFB] focus-visible:bg-white text-sm"
             />
-            {globalFilter && (
+            {textCautare && (
               <button
-                onClick={() => setGlobalFilter("")}
+                type="button"
+                aria-label="Șterge căutarea"
+                onClick={() => {
+                  setTextCautare("");
+                  navigheaza({ q: null, p: null });
+                }}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#374151]"
               >
                 <X className="h-3.5 w-3.5" />
@@ -236,11 +313,12 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => exportCsv(table.getFilteredRowModel().rows.map((r) => r.original))}
+              onClick={exportaTot}
+              disabled={seExporta || total === 0}
               className="border-[#E5E7EB] text-[#374151] text-xs gap-1.5"
             >
               <Download className="h-3.5 w-3.5" />
-              Export CSV
+              {seExporta ? "Se pregătește…" : "Export CSV"}
             </Button>
             <Button
               variant="outline"
@@ -294,7 +372,7 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
 
       {/* Table */}
       <div className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
-        {data.length === 0 ? (
+        {totalStatie === 0 && !cautare ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F7F8FA] mb-4">
               <Users className="h-6 w-6 text-[#6B7280]" />
@@ -321,17 +399,27 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
         ) : rows.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <p className="text-sm font-medium text-[#374151]">
-              Niciun client găsit pentru <strong>«{globalFilter}»</strong>
+              {cautare ? (
+                <>
+                  Niciun client găsit pentru <strong>«{cautare}»</strong>
+                </>
+              ) : (
+                "Pagina aceasta nu mai are clienți."
+              )}
             </p>
             <button
-              onClick={() => setGlobalFilter("")}
+              type="button"
+              onClick={() => {
+                setTextCautare("");
+                navigheaza({ q: null, p: null });
+              }}
               className="mt-2 text-xs text-[#1877F2] hover:underline"
             >
-              Șterge filtrele
+              {cautare ? "Șterge căutarea" : "Înapoi la prima pagină"}
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className={cn("overflow-x-auto transition-opacity", seIncarca && "opacity-60")} aria-busy={seIncarca}>
             <table className="w-full">
               <thead>
                 {table.getHeaderGroups().map((hg) => (
@@ -371,24 +459,24 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
           </div>
         )}
 
-        {/* Footer / pagination */}
-        {data.length > 0 && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-[#E5E7EB]">
+        {/* Subsol: paginarea pe server, cu toate paginile accesibile */}
+        {total > 0 && (
+          <nav aria-label="Paginare clienți" className="flex flex-col gap-3 px-5 py-3 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-[#6B7280]">
-              Afișând {from}–{to} din {totalFiltered} clienți
+              Afișând {from}–{to} din {total} clienți
             </p>
             <div className="flex items-center gap-3">
               <Select
-                value={String(pageSize)}
-                onValueChange={(v) => table.setPageSize(Number(v))}
+                value={String(marimePagina)}
+                onValueChange={(v) => navigheaza({ n: v === "25" ? null : (v as string), p: null })}
               >
-                <SelectTrigger className="h-7 w-[110px] text-xs border-[#E5E7EB]">
+                <SelectTrigger className="h-8 w-[120px] text-xs border-[#E5E7EB]" aria-label="Clienți pe pagină">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {[25, 50, 100].map((s) => (
-                    <SelectItem key={s} value={String(s)} className="text-xs">
-                      {s} per pagină
+                  {[25, 50, 100].map((n) => (
+                    <SelectItem key={n} value={String(n)} className="text-xs">
+                      {n} pe pagină
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -396,41 +484,49 @@ export function ClientiTable({ data, statieId }: ClientiTableProps) {
 
               <div className="flex items-center gap-1">
                 <button
-                  onClick={() => table.previousPage()}
-                  disabled={!table.getCanPreviousPage()}
-                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  type="button"
+                  onClick={() => laPagina(pagina - 1)}
+                  disabled={pagina <= 1 || seIncarca}
+                  aria-label="Pagina anterioară"
+                  className="flex h-8 w-8 items-center justify-center rounded-md border border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
-                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
                 </button>
-
-                {Array.from({ length: Math.min(pageCount, 7) }, (_, i) => {
-                  const page = i;
-                  return (
+                {paginiVizibile(pagina, pageCount).map((numar, i) =>
+                  numar === null ? (
+                    <span key={`gol-${i}`} className="px-1 text-xs text-[#6B7280]" aria-hidden>
+                      …
+                    </span>
+                  ) : (
                     <button
-                      key={page}
-                      onClick={() => table.setPageIndex(page)}
+                      key={numar}
+                      type="button"
+                      onClick={() => laPagina(numar)}
+                      aria-label={`Pagina ${numar}`}
+                      aria-current={numar === pagina ? "page" : undefined}
                       className={cn(
-                        "flex h-7 w-7 items-center justify-center rounded-md text-xs font-medium transition-colors",
-                        pageIndex === page
+                        "flex h-8 min-w-8 px-1.5 items-center justify-center rounded-md text-xs font-medium transition-colors",
+                        numar === pagina
                           ? "bg-[#1877F2] text-white"
                           : "border border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
                       )}
                     >
-                      {page + 1}
+                      {numar}
                     </button>
-                  );
-                })}
-
+                  )
+                )}
                 <button
-                  onClick={() => table.nextPage()}
-                  disabled={!table.getCanNextPage()}
-                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  type="button"
+                  onClick={() => laPagina(pagina + 1)}
+                  disabled={pagina >= pageCount || seIncarca}
+                  aria-label="Pagina următoare"
+                  className="flex h-8 w-8 items-center justify-center rounded-md border border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
-                  <ChevronRight className="h-3.5 w-3.5" />
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden />
                 </button>
               </div>
             </div>
-          </div>
+          </nav>
         )}
       </div>
 

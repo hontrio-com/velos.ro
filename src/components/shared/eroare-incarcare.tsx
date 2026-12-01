@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { AlertTriangle, Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -55,5 +56,27 @@ export function EroareIncarcare({ ce, onRetry, compact, className }: EroareIncar
         Reîncearcă
       </Button>
     </div>
+  );
+}
+
+/**
+ * Varianta pentru paginile randate pe server: „Reîncearcă” reîncarcă datele paginii
+ * (router.refresh), fără o funcție primită de la server.
+ */
+export function EroareIncarcarePagina({ ce }: { ce: string }) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+  return (
+    <EroareIncarcare
+      ce={ce}
+      onRetry={() =>
+        new Promise<void>((resolve) => {
+          startTransition(() => {
+            router.refresh();
+            resolve();
+          });
+        })
+      }
+    />
   );
 }

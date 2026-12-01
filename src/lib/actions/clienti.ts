@@ -9,6 +9,8 @@ import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/service";
 import { caiDocumenteVehicule, stergeFisiereDocumente } from "@/lib/documente-storage";
 import { mesajEroare } from "@/lib/mesaj-eroare";
+import { areAccesActiune, MESAJ_FARA_ACCES } from "@/lib/acces-actiune";
+import type { ClientRow } from "@/components/clienti/clienti-columns";
 
 /** Aplică Title Case pe nume/prenume înainte de salvare (păstrează valorile goale ca atare). */
 function normalizeNames<T extends { nume: string; prenume?: string | undefined }>(data: T): T {
@@ -149,4 +151,48 @@ export async function updateNoteClientAction(id: string, observatii: string) {
   if (error) return { error: mesajEroare(error, "clienti") };
   if (!actualizat?.length) return { error: "Clientul nu mai e la stația activă (poate ai schimbat stația în alt tab). Reîncarcă pagina." };
   return { success: true };
+}
+
+/**
+ * Toți clienții stației care se potrivesc căutării (pentru „Export CSV”): lista din pagină
+ * are doar pagina curentă (PERF-05). Pe loturi de 200, cel mult 20.000 de rânduri.
+ */
+export async function exportClientiAction(
+  cautare: string
+): Promise<{ randuri: ClientRow[] } | { error: string }> {
+  const { supabase, statieId } = await getStatieId();
+  if (!statieId) return { error: "Stație negăsită" };
+  if (!(await areAccesActiune("clienti"))) return { error: MESAJ_FARA_ACCES };
+
+  const text = typeof cautare === "string" ? cautare.trim().slice(0, 100) : "";
+  const randuri: ClientRow[] = [];
+  for (let deplasare = 0; deplasare < 20_000; deplasare += 200) {
+    const { data, error } = await supabase.rpc("lista_clienti_pagina", {
+      p_statie_id: statieId,
+      p_cautare: text || null,
+      p_sortare: "created_at",
+      p_crescator: false,
+      p_limita: 200,
+      p_deplasare: deplasare,
+    });
+    if (error) return { error: mesajEroare(error, "export-clienti") };
+    for (const c of data ?? []) {
+      randuri.push({
+        id: c.id,
+        statie_id: c.statie_id,
+        nume: c.nume,
+        prenume: c.prenume,
+        telefon: c.telefon,
+        email: c.email,
+        sms_optin: c.sms_optin ?? true,
+        created_at: c.created_at,
+        nr_vehicule: c.nr_vehicule,
+        nr_programari: c.nr_programari,
+        ultima_programare: c.ultima_programare,
+        total_cheltuit: Number(c.total_cheltuit ?? 0),
+      });
+    }
+    if ((data?.length ?? 0) < 200) break;
+  }
+  return { randuri };
 }
