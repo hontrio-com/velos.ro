@@ -261,6 +261,59 @@ export type Database = {
           },
         ]
       }
+      date_facturare: {
+        Row: {
+          adresa: string
+          created_at: string
+          cod_postal: string | null
+          cui: string
+          denumire: string
+          judet: string | null
+          localitate: string
+          nr_reg_com: string | null
+          platitor_tva: boolean
+          profile_id: string
+          updated_at: string
+          verificat_la: string
+        }
+        Insert: {
+          adresa: string
+          created_at?: string
+          cod_postal?: string | null
+          cui: string
+          denumire: string
+          judet?: string | null
+          localitate: string
+          nr_reg_com?: string | null
+          platitor_tva?: boolean
+          profile_id: string
+          updated_at?: string
+          verificat_la?: string
+        }
+        Update: {
+          adresa?: string
+          created_at?: string
+          cod_postal?: string | null
+          cui?: string
+          denumire?: string
+          judet?: string | null
+          localitate?: string
+          nr_reg_com?: string | null
+          platitor_tva?: boolean
+          profile_id?: string
+          updated_at?: string
+          verificat_la?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "date_facturare_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       facturi: {
         Row: {
           actualizata_la: string

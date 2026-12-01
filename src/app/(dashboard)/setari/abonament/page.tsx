@@ -8,15 +8,36 @@ import type { SubscriptionStatus } from "@/lib/stripe";
 import { fulfillSmsSessionAction, fulfillSubscriptionSessionAction } from "@/lib/actions/billing";
 import { getInfoTrial } from "@/lib/sms-disponibil";
 import { stareEfectiva } from "@/lib/acces-cont";
+import { PREFIX_DATE_FACTURARE } from "@/lib/validare-facturare";
+import type { DateFacturareClient } from "@/components/setari/abonament/date-facturare-card";
 
 export const metadata: Metadata = { title: "Abonament" };
+
+/** Firma pe care se emit facturile contului. Fără migrația 017: null. */
+async function dateFacturareCont(profileId: string): Promise<DateFacturareClient | null> {
+  const { data, error } = await createServiceClient()
+    .from("date_facturare")
+    .select("cui, denumire, nr_reg_com, adresa, localitate, judet, platitor_tva")
+    .eq("profile_id", profileId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return {
+    cui: data.cui,
+    denumire: data.denumire,
+    nrRegCom: data.nr_reg_com,
+    adresa: data.adresa,
+    localitate: data.localitate,
+    judet: data.judet,
+    platitorTva: data.platitor_tva,
+  };
+}
 
 /** Facturile contului (cele mai noi întâi). Fără migrația 016: coloanele de bază. */
 async function facturiCont(profileId: string): Promise<FacturaClient[]> {
   const db = createServiceClient();
   const { data, error } = await db
     .from("facturi")
-    .select("id, tip, descriere, suma, moneda, stare, smartbill_serie, smartbill_numar, emisa_la, platita_la, created_at")
+    .select("id, tip, descriere, suma, moneda, stare, eroare, smartbill_serie, smartbill_numar, emisa_la, platita_la, created_at")
     .eq("profile_id", profileId)
     .order("created_at", { ascending: false })
     .limit(60);
@@ -30,6 +51,9 @@ async function facturiCont(profileId: string): Promise<FacturaClient[]> {
       emisa: f.stare === "emisa" && !!f.smartbill_numar,
       numar: f.smartbill_serie && f.smartbill_numar ? `${f.smartbill_serie}-${f.smartbill_numar}` : null,
       data: f.emisa_la ?? f.platita_la ?? f.created_at,
+      // Doar marcajul; textul erorii (intern) nu ajunge la client.
+      blocataDate:
+        f.stare === "eroare" && !f.smartbill_numar && (f.eroare ?? "").startsWith(PREFIX_DATE_FACTURARE),
     }));
   }
   const { data: vechi } = await db
@@ -83,7 +107,7 @@ export default async function AbonamentPage({
       : null;
 
   // Fetch profile AFTER fulfillment so plan / sms_credit reflect the updated values
-  const [{ data: profile }, facturi] = await Promise.all([
+  const [{ data: profile }, facturi, dateFacturare] = await Promise.all([
     supabase
       .from("profiles")
       .select(
@@ -92,6 +116,7 @@ export default async function AbonamentPage({
       .eq("id", user.id)
       .single(),
     facturiCont(user.id),
+    dateFacturareCont(user.id),
   ]);
 
   const trialEndsAt = (profile as any)?.trial_expires_at as string | null;
@@ -141,6 +166,7 @@ export default async function AbonamentPage({
           }
           trialFaraSms={trialFaraSms}
           facturi={facturi}
+          dateFacturare={dateFacturare}
         />
       </div>
     </PageTransition>

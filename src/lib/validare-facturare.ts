@@ -4,6 +4,15 @@
 import type { SmartBillClientInfo } from "@/lib/smartbill";
 
 /**
+ * Începutul erorii unei facturi oprite pentru date de facturare lipsă / greșite
+ * (fără niciun apel SmartBill): după ce clientul își trece firma, se reemite sigur.
+ */
+export const PREFIX_DATE_FACTURARE = "Date de facturare de corectat";
+
+/** Cookie-ul care ascunde 7 zile atenționarea „Adaugă CUI-ul firmei" din dashboard. */
+export const COOKIE_ASCUNDE_BANNER_FACTURARE = "velos_ascunde_banner_cui";
+
+/**
  * Cifra de control a unui cod fiscal (CUI / CIF) românesc, cu sau fără prefixul
  * RO. Algoritmul oficial: cheia 753217532 aplicată cifrelor fără cea de control,
  * aliniate la dreapta; (suma × 10) mod 11, iar 10 devine 0.
@@ -35,7 +44,8 @@ export function problemaDateFacturare(c: SmartBillClientInfo): string | null {
   }
   if (!probleme.length) return null;
   return (
-    `Date de facturare de corectat: ${probleme.join("; ")}. ` +
-    "Completează-le în Stripe (clientul → cod fiscal și adresă de facturare) sau în datele stației, apoi reemite factura."
+    `${PREFIX_DATE_FACTURARE}: ${probleme.join("; ")}. ` +
+    "Clientul își trece CUI-ul în Setări → Abonament → Date de facturare (datele se preiau de la ANAF) și factura se emite automat; " +
+    "sau corectează datele în Stripe (clientul → cod fiscal și adresă) și reemite factura."
   );
 }

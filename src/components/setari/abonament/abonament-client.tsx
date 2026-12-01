@@ -12,6 +12,7 @@ import { format, parseISO } from "date-fns";
 import { ro } from "date-fns/locale";
 import type { SubscriptionStatus } from "@/lib/stripe";
 import { CumparaSmsModal } from "@/components/sms/cumpara-sms-modal";
+import { DateFacturareCard, type DateFacturareClient } from "@/components/setari/abonament/date-facturare-card";
 import { PRET_SMS_AFISAT, dataLungaRo, smsText } from "@/lib/sms-disponibil-shared";
 
 // ─── Plan definitions ────────────────────────────────────────────────────────
@@ -108,6 +109,8 @@ interface AbonamentClientProps {
   abonamentNeconfirmat?: "in_asteptare" | "neconfirmat" | null;
   /** Facturile contului, cele mai noi întâi. */
   facturi?: FacturaClient[];
+  /** Firma pe care se emit facturile (de la ANAF); null = netrecută încă. */
+  dateFacturare?: DateFacturareClient | null;
 }
 
 /** O factură, așa cum o vede clientul în Setări → Abonament. */
@@ -122,6 +125,8 @@ export interface FacturaClient {
   /** „FC-647" */
   numar: string | null;
   data: string | null;
+  /** Oprită până își trece clientul firma (date de facturare lipsă / greșite). */
+  blocataDate?: boolean;
 }
 
 const TIP_FACTURA: Record<string, string> = {
@@ -148,6 +153,7 @@ export function AbonamentClient({
   trialFaraSms = false,
   abonamentNeconfirmat = null,
   facturi = [],
+  dateFacturare = null,
 }: AbonamentClientProps) {
   const router = useRouter();
   const [yearly, setYearly] = useState(billingCycle === "yearly");
@@ -494,6 +500,8 @@ export function AbonamentClient({
       </div>
 
       {/* Facturi */}
+      <DateFacturareCard date={dateFacturare} facturiBlocate={facturi.filter((f) => f.blocataDate).length} />
+
       <div id="facturi" className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden scroll-mt-20">
         <div className="px-5 py-4 border-b border-[#F3F4F6]">
           <h3 className="text-sm font-semibold text-[#111318]">Facturi</h3>
@@ -526,6 +534,13 @@ export function AbonamentClient({
                     className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1877F2] border border-[#BFDBFE] hover:bg-[#EFF6FF] rounded-lg px-3 py-1.5 whitespace-nowrap transition-colors"
                   >
                     Descarcă PDF
+                  </a>
+                ) : f.blocataDate ? (
+                  <a
+                    href="#date-facturare"
+                    className="text-xs font-medium text-[#B45309] hover:underline whitespace-nowrap"
+                  >
+                    Așteaptă datele firmei
                   </a>
                 ) : (
                   <span className="text-xs text-[#9CA3AF] whitespace-nowrap">Se emite…</span>

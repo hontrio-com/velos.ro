@@ -4,7 +4,7 @@ import * as React from "react";
 import { stripe, PLAN_CONFIG } from "@/lib/stripe";
 import type { createServiceClient } from "@/lib/supabase/service";
 import { emiteFactura, descarcaPdfFactura, type SmartBillClientInfo } from "@/lib/smartbill";
-import { problemaDateFacturare } from "@/lib/validare-facturare";
+import { problemaDateFacturare, PREFIX_DATE_FACTURARE } from "@/lib/validare-facturare";
 import { sendEmail } from "@/lib/resend";
 import { FacturaEmail } from "@/emails/factura";
 
@@ -102,15 +102,16 @@ function normalizeazaCui(cui: string | null | undefined): string | null {
 }
 
 /**
- * Datele de pe factură. Prioritate: firma introdusă de client în Stripe Checkout
- * (nume + cod fiscal, adresa de facturare), apoi datele stației, apoi profilul.
+ * Datele de pe factură. Prioritate: firma trecută de client în Setări → Abonament
+ * (verificată la ANAF), apoi firma introdusă în Stripe Checkout (nume + cod fiscal,
+ * adresa de facturare), apoi datele stației, apoi profilul.
  */
 async function dateFacturare(
   db: Db,
   profileId: string,
   stripeCustomerId?: string | null
 ): Promise<SmartBillClientInfo & { numeContact: string }> {
-  const [{ data: profil }, { data: statii }] = await Promise.all([
+  const [{ data: profil }, { data: statii }, { data: firma }] = await Promise.all([
     db.from("profiles").select("email, full_name, stripe_customer_id").eq("id", profileId).maybeSingle(),
     db
       .from("statii")
@@ -118,8 +119,30 @@ async function dateFacturare(
       .eq("owner_id", profileId)
       .order("created_at", { ascending: true })
       .limit(5),
+    // Fără migrația 017 interogarea dă eroare => firma = null => sursele de mai jos.
+    db
+      .from("date_facturare")
+      .select("cui, denumire, nr_reg_com, adresa, localitate, judet, platitor_tva")
+      .eq("profile_id", profileId)
+      .maybeSingle(),
   ]);
   const statie = (statii ?? []).find((s) => s.activa) ?? statii?.[0] ?? null;
+
+  // 0. Firma confirmată de client, cu datele oficiale de la ANAF.
+  if (firma) {
+    return {
+      name: firma.denumire,
+      vatCode: firma.platitor_tva ? `RO${firma.cui}` : firma.cui,
+      isTaxPayer: firma.platitor_tva,
+      ...(firma.nr_reg_com ? { regCom: firma.nr_reg_com } : {}),
+      address: firma.adresa,
+      city: firma.localitate,
+      county: firma.judet ?? undefined,
+      country: "Romania",
+      email: profil?.email ?? statie?.email ?? undefined,
+      numeContact: profil?.full_name || firma.denumire,
+    };
+  }
 
   type ClientStripe = {
     deleted?: boolean;
@@ -360,6 +383,47 @@ export async function factureazaPlata(
   return rezultat.neconfirmat
     ? { stare: "verificare_manuala", facturaId, eroare }
     : { stare: "eroare", facturaId, eroare };
+}
+
+/**
+ * Emite facturile unui cont oprite pentru date de facturare lipsă / greșite —
+ * după ce clientul și-a trecut firma. Doar rândurile oprite ÎNAINTE de SmartBill
+ * (stare „eroare", fără număr, eroarea începe cu PREFIX_DATE_FACTURARE), deci nu
+ * pot dubla o factură. Întoarce câte s-au emis.
+ */
+export async function reemiteFacturiBlocate(db: Db, profileId: string): Promise<number> {
+  const [{ data: randuri }, { data: profil }] = await Promise.all([
+    db
+      .from("facturi")
+      .select("tip, referinta, suma, moneda, descriere, platita_la")
+      .eq("profile_id", profileId)
+      .eq("stare", "eroare")
+      .is("smartbill_numar", null)
+      .like("eroare", `${PREFIX_DATE_FACTURARE}%`)
+      .order("created_at", { ascending: true }),
+    db.from("profiles").select("stripe_customer_id").eq("id", profileId).maybeSingle(),
+  ]);
+  let emise = 0;
+  for (const r of randuri ?? []) {
+    const rezultat = await factureazaPlata(
+      db,
+      {
+        profileId,
+        tip: r.tip as TipFactura,
+        referinta: r.referinta,
+        suma: Number(r.suma),
+        moneda: r.moneda,
+        descriere: r.descriere ?? "Servicii Velos CRM",
+        platitaLa: r.platita_la,
+        stripeCustomerId: profil?.stripe_customer_id ?? null,
+      },
+      // Pornită de client: peste limita reluărilor automate (emiterile neconfirmate rămân protejate).
+      { fortat: true }
+    );
+    if (rezultat.stare === "emisa") emise++;
+    else console.error("[facturare] Reemitere eșuată după datele firmei:", r.referinta, rezultat);
+  }
+  return emise;
 }
 
 /**

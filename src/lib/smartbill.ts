@@ -34,6 +34,8 @@ export function smartbillConfigurat(): boolean {
 export interface SmartBillClientInfo {
   name: string;
   vatCode?: string;
+  /** Nr. de înregistrare la Registrul Comerțului (de la ANAF). */
+  regCom?: string;
   isTaxPayer?: boolean;
   address?: string;
   city?: string;
@@ -86,6 +88,7 @@ function corpFactura(input: EmiteFacturaInput, cuIncasare: boolean) {
     client: {
       name: input.client.name,
       ...(input.client.vatCode ? { vatCode: input.client.vatCode } : {}),
+      ...(input.client.regCom ? { regCom: input.client.regCom } : {}),
       isTaxPayer: input.client.isTaxPayer ?? false,
       ...(input.client.address ? { address: input.client.address } : {}),
       ...(input.client.city ? { city: input.client.city } : {}),

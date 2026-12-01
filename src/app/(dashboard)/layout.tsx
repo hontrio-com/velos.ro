@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { TrialBanner } from "@/components/dashboard/trial-banner";
+import { BannerDateFacturare } from "@/components/dashboard/banner-date-facturare";
+import { stareBannerFacturare } from "@/lib/banner-facturare";
 import { ImpersonationBanner } from "@/components/layout/impersonation-banner";
 import { getImpersonare } from "@/lib/impersonation";
 import { getStatieForUser } from "@/lib/get-user-statie";
@@ -175,6 +177,9 @@ export default async function DashboardLayout({
   const { trialFaraSms } =
     currentPlan === "trial" ? await getInfoTrial(user.id) : { trialFaraSms: false };
 
+  // „Adaugă CUI-ul firmei": facturile se emit automat pe firmă (datele de la ANAF).
+  const bannerFacturare = await stareBannerFacturare(user.id);
+
   return (
     <DashboardShell
       userEmail={user.email}
@@ -192,6 +197,7 @@ export default async function DashboardLayout({
         plan={profile?.plan ?? "trial"}
         trialFaraSms={trialFaraSms}
       />
+      {bannerFacturare.arata && <BannerDateFacturare facturiBlocate={bannerFacturare.facturiBlocate} />}
       {children}
     </DashboardShell>
   );
