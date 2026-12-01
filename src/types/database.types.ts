@@ -79,6 +79,58 @@ export type Database = {
         }
         Relationships: []
       }
+      angajat_activitati: {
+        Row: {
+          actiune: string
+          angajat_id: string | null
+          created_at: string
+          detalii: Json | null
+          id: string
+          owner_profile_id: string
+          statie_id: string
+        }
+        Insert: {
+          actiune: string
+          angajat_id?: string | null
+          created_at?: string
+          detalii?: Json | null
+          id?: string
+          owner_profile_id: string
+          statie_id: string
+        }
+        Update: {
+          actiune?: string
+          angajat_id?: string | null
+          created_at?: string
+          detalii?: Json | null
+          id?: string
+          owner_profile_id?: string
+          statie_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "angajat_activitati_angajat_id_fkey"
+            columns: ["angajat_id"]
+            isOneToOne: false
+            referencedRelation: "angajati"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "angajat_activitati_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "angajat_activitati_statie_id_fkey"
+            columns: ["statie_id"]
+            isOneToOne: false
+            referencedRelation: "statii"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       angajati: {
         Row: {
           activ: boolean
@@ -773,6 +825,47 @@ export type Database = {
           },
         ]
       }
+      prospectare_sms_log: {
+        Row: {
+          eroare: string | null
+          id: string
+          mesaj: string
+          smso_id: string | null
+          statie_rar_id: string
+          status: string
+          telefon: string
+          trimis_la: string | null
+        }
+        Insert: {
+          eroare?: string | null
+          id?: string
+          mesaj: string
+          smso_id?: string | null
+          statie_rar_id: string
+          status?: string
+          telefon: string
+          trimis_la?: string | null
+        }
+        Update: {
+          eroare?: string | null
+          id?: string
+          mesaj?: string
+          smso_id?: string | null
+          statie_rar_id?: string
+          status?: string
+          telefon?: string
+          trimis_la?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospectare_sms_log_statie_rar_id_fkey"
+            columns: ["statie_rar_id"]
+            isOneToOne: false
+            referencedRelation: "statii_rar"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       r2_chei_de_sters: {
         Row: {
           cheie: string
@@ -1104,6 +1197,38 @@ export type Database = {
           },
         ]
       }
+      smart_page_views: {
+        Row: {
+          device: string
+          id: string
+          source: string
+          statie_id: string
+          viewed_at: string
+        }
+        Insert: {
+          device?: string
+          id?: string
+          source?: string
+          statie_id: string
+          viewed_at?: string
+        }
+        Update: {
+          device?: string
+          id?: string
+          source?: string
+          statie_id?: string
+          viewed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "smart_page_views_statie_id_fkey"
+            columns: ["statie_id"]
+            isOneToOne: false
+            referencedRelation: "statii"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sms_purchases: {
         Row: {
           cantitate: number
@@ -1322,6 +1447,107 @@ export type Database = {
           },
         ]
       }
+      statii_rar: {
+        Row: {
+          adresa: string | null
+          clase_autorizare: string | null
+          cod_fiscal: string | null
+          cod_statie: string
+          created_at: string | null
+          data_valabilitate_sfarsit: string | null
+          denumire: string
+          email: string | null
+          gps_lat: string | null
+          gps_lng: string | null
+          id: string
+          judet: string | null
+          localitate: string | null
+          nr_linii: number | null
+          persoana_contact: string | null
+          status_autorizare: string | null
+          telefon: string | null
+          website: string | null
+        }
+        Insert: {
+          adresa?: string | null
+          clase_autorizare?: string | null
+          cod_fiscal?: string | null
+          cod_statie: string
+          created_at?: string | null
+          data_valabilitate_sfarsit?: string | null
+          denumire: string
+          email?: string | null
+          gps_lat?: string | null
+          gps_lng?: string | null
+          id?: string
+          judet?: string | null
+          localitate?: string | null
+          nr_linii?: number | null
+          persoana_contact?: string | null
+          status_autorizare?: string | null
+          telefon?: string | null
+          website?: string | null
+        }
+        Update: {
+          adresa?: string | null
+          clase_autorizare?: string | null
+          cod_fiscal?: string | null
+          cod_statie?: string
+          created_at?: string | null
+          data_valabilitate_sfarsit?: string | null
+          denumire?: string
+          email?: string | null
+          gps_lat?: string | null
+          gps_lng?: string | null
+          id?: string
+          judet?: string | null
+          localitate?: string | null
+          nr_linii?: number | null
+          persoana_contact?: string | null
+          status_autorizare?: string | null
+          telefon?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
+      statii_rar_crm: {
+        Row: {
+          canal_contact: Database["public"]["Enums"]["canal_contact_crm"] | null
+          data_contact: string | null
+          id: string
+          note: string | null
+          statie_rar_id: string
+          status: Database["public"]["Enums"]["status_crm"]
+          updated_at: string | null
+        }
+        Insert: {
+          canal_contact?: Database["public"]["Enums"]["canal_contact_crm"] | null
+          data_contact?: string | null
+          id?: string
+          note?: string | null
+          statie_rar_id: string
+          status?: Database["public"]["Enums"]["status_crm"]
+          updated_at?: string | null
+        }
+        Update: {
+          canal_contact?: Database["public"]["Enums"]["canal_contact_crm"] | null
+          data_contact?: string | null
+          id?: string
+          note?: string | null
+          statie_rar_id?: string
+          status?: Database["public"]["Enums"]["status_crm"]
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "statii_rar_crm_statie_rar_id_fkey"
+            columns: ["statie_rar_id"]
+            isOneToOne: true
+            referencedRelation: "statii_rar"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           billing_cycle: string
@@ -1371,6 +1597,89 @@ export type Database = {
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tichete: {
+        Row: {
+          categorie: string
+          created_at: string
+          id: string
+          prioritate: string
+          profile_id: string
+          status: string
+          titlu: string
+          updated_at: string
+        }
+        Insert: {
+          categorie?: string
+          created_at?: string
+          id?: string
+          prioritate?: string
+          profile_id: string
+          status?: string
+          titlu: string
+          updated_at?: string
+        }
+        Update: {
+          categorie?: string
+          created_at?: string
+          id?: string
+          prioritate?: string
+          profile_id?: string
+          status?: string
+          titlu?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tichete_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tichete_mesaje: {
+        Row: {
+          created_at: string
+          id: string
+          is_admin: boolean
+          mesaj: string
+          profile_id: string | null
+          tichet_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_admin?: boolean
+          mesaj: string
+          profile_id?: string | null
+          tichet_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_admin?: boolean
+          mesaj?: string
+          profile_id?: string | null
+          tichet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tichete_mesaje_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tichete_mesaje_tichet_id_fkey"
+            columns: ["tichet_id"]
+            isOneToOne: false
+            referencedRelation: "tichete"
             referencedColumns: ["id"]
           },
         ]
@@ -1594,8 +1903,23 @@ export type Database = {
     }
     Enums: {
       canal_comunicare: "sms" | "email"
+      canal_contact_crm:
+        | "telefon"
+        | "email"
+        | "whatsapp"
+        | "vizita"
+        | "sms"
+        | "apel"
       directie_mesaj: "trimis" | "primit"
       rezultat_itp: "admis" | "respins" | "readmis"
+      status_crm:
+        | "necontactat"
+        | "contactat"
+        | "interesat"
+        | "client"
+        | "refuzat"
+        | "foloseste_alt_soft"
+        | "are_soft_custom"
       status_mesaj: "pending" | "trimis" | "livrat" | "eroare"
       status_programare:
         | "programat"
@@ -1746,8 +2070,18 @@ export const Constants = {
   public: {
     Enums: {
       canal_comunicare: ["sms", "email"],
+      canal_contact_crm: ["telefon", "email", "whatsapp", "vizita", "sms", "apel"],
       directie_mesaj: ["trimis", "primit"],
       rezultat_itp: ["admis", "respins", "readmis"],
+      status_crm: [
+        "necontactat",
+        "contactat",
+        "interesat",
+        "client",
+        "refuzat",
+        "foloseste_alt_soft",
+        "are_soft_custom",
+      ],
       status_mesaj: ["pending", "trimis", "livrat", "eroare"],
       status_programare: [
         "programat",
