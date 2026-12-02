@@ -6,6 +6,7 @@ import { cereMfaAdmin } from "@/lib/mfa-admin";
 import { createServiceClient } from "@/lib/supabase/service";
 import { sendContSuspendatEmail, sendContReactivatEmail } from "@/lib/email";
 import type { Json } from "@/types/database.types";
+import { valideazaTermenPlanOferit } from "@/lib/plan-oferit";
 
 interface AdminUser { id: string; email: string }
 
@@ -45,14 +46,30 @@ async function logAudit(
 
 // ── Utilizatori ─────────────────────────────────────────────────
 
-export async function updateUserPlan(profileId: string, plan: string): Promise<{ error?: string }> {
+/** Planul oferit (dat manual, fără abonament Stripe) — migrația 038. */
+export interface OptiuniPlanOferit {
+  /** Ultima zi a planului, „YYYY-MM-DD” (calendarul României); gol = fără termen. */
+  panaLa?: string | null;
+  /** Planul nu include SMS-urile lunare: contul trimite doar din credit. */
+  faraSms?: boolean;
+}
+
+const PLANURI_ADMIN = ["trial", "basic", "pro", "enterprise"] as const;
+
+export async function updateUserPlan(
+  profileId: string,
+  plan: string,
+  optiuni: OptiuniPlanOferit = {}
+): Promise<{ error?: string }> {
   const admin = await requireAdmin();
+  if (!(PLANURI_ADMIN as readonly string[]).includes(plan)) return { error: "Plan necunoscut." };
   const supabase = createServiceClient();
   const { data: old } = await supabase
     .from("profiles")
-    .select("plan, email, subscription_status, stripe_subscription_id")
+    .select("plan, email, subscription_status, stripe_subscription_id, plan_oferit_pana_la, plan_oferit_fara_sms")
     .eq("id", profileId)
     .single();
+  if (!old) return { error: "Utilizator negăsit." };
   // Statusul urmează planul (accesul se decide după amândouă, src/lib/acces-cont.ts):
   // un plan plătit dat manual unui cont fără abonament activ îl deblochează, iar
   // „trial" readuce contul la perioada de probă (care expiră la trial_expires_at).
@@ -72,13 +89,47 @@ export async function updateUserPlan(profileId: string, plan: string): Promise<{
       : ["trial", "trial_expired", "canceled"].includes(statusVechi)
         ? "active"
         : statusVechi;
+  // Termenul și SMS-urile contează doar la un plan plătit dat manual (fără abonament
+  // Stripe): cine plătește primește planul întreg. Fiecare schimbare din panou le
+  // stabilește din nou (golite = plan fără termen, cu SMS-urile planului).
+  const oferit = plan !== "trial" && !old.stripe_subscription_id;
+  if (!oferit && (optiuni.panaLa || optiuni.faraSms)) {
+    return {
+      error: old.stripe_subscription_id
+        ? "Contul plătește prin Stripe: perioada și SMS-urile urmează abonamentul."
+        : "Perioada de probă nu are termen sau SMS-uri de ales aici.",
+    };
+  }
+  let panaLa: string | null = null;
+  if (oferit && optiuni.panaLa) {
+    const termen = valideazaTermenPlanOferit(optiuni.panaLa);
+    if ("eroare" in termen) return { error: termen.eroare };
+    panaLa = termen.iso;
+  }
+  const faraSms = oferit && optiuni.faraSms === true;
+
   const { error } = await supabase.from("profiles")
-    .update({ plan: plan as "trial" | "basic" | "pro" | "enterprise", subscription_status: statusNou })
+    .update({
+      plan: plan as (typeof PLANURI_ADMIN)[number],
+      subscription_status: statusNou,
+      plan_oferit_pana_la: panaLa,
+      plan_oferit_fara_sms: faraSms,
+    })
     .eq("id", profileId);
   if (error) throw new Error(error.message);
-  await logAudit(admin, "change_plan", "user", profileId, old?.email ?? profileId, {
-    old_plan: old?.plan, new_plan: plan,
+  // Momentele, nu textele: baza întoarce „…+00:00”, iar termenul nou e „…Z”.
+  const termenVechi = old.plan_oferit_pana_la ? Date.parse(old.plan_oferit_pana_la) : null;
+  const oferitSchimbat =
+    (panaLa ? Date.parse(panaLa) : null) !== termenVechi || faraSms !== old.plan_oferit_fara_sms;
+  await logAudit(admin, "change_plan", "user", profileId, old.email ?? profileId, {
+    old_plan: old.plan, new_plan: plan,
     ...(statusNou !== statusVechi ? { old_status: statusVechi, new_status: statusNou } : {}),
+    ...(oferitSchimbat
+      ? {
+          old_plan_oferit_pana_la: old.plan_oferit_pana_la, new_plan_oferit_pana_la: panaLa,
+          old_plan_oferit_fara_sms: old.plan_oferit_fara_sms, new_plan_oferit_fara_sms: faraSms,
+        }
+      : {}),
   });
   revalidatePath("/admin/utilizatori");
   return {};

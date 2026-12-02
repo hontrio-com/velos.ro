@@ -5,6 +5,7 @@ import type { Database } from "@/types/database.types";
 import {
   MESAJ_FARA_SMS_PLAN,
   MESAJ_FARA_SMS_TRIAL,
+  areFaraSmsIncluse,
   type SmsDisponibil,
 } from "@/lib/sms-disponibil-shared";
 
@@ -19,7 +20,8 @@ import {
  * Trialul nou (migrația 012): conturile create după lansare au
  * trial_fara_sms = true. Cât timp sunt pe planul "trial" NU au SMS-uri incluse.
  * get_sms_quota întoarce deja 0 pentru ele; regula de aici e apărare în
- * profunzime: 0 incluse, orice ar scrie în sms_quota.
+ * profunzime: 0 incluse, orice ar scrie în sms_quota. La fel un plan oferit de
+ * admin fără SMS (migrația 038), cât contul nu are abonament Stripe.
  */
 
 type Db = ReturnType<typeof createServiceClient>;
@@ -84,7 +86,8 @@ export async function getSmsDisponibil(
   }
 
   const credit = profil?.sms_credit ?? 0;
-  const trialFaraSms = areTrialFaraSms(profil);
+  // Fără SMS incluse: trialul nou sau un plan oferit fără SMS — doar din credit.
+  const trialFaraSms = areFaraSmsIncluse(profil);
   const comun = {
     credit,
     trialFaraSms,

@@ -586,6 +586,8 @@ export type Database = {
           owner_profile_id: string | null
           phone: string | null
           plan: string
+          plan_oferit_fara_sms: boolean
+          plan_oferit_pana_la: string | null
           role: string
           sms_credit: number
           stripe_customer_id: string | null
@@ -611,6 +613,8 @@ export type Database = {
           owner_profile_id?: string | null
           phone?: string | null
           plan?: string
+          plan_oferit_fara_sms?: boolean
+          plan_oferit_pana_la?: string | null
           role?: string
           sms_credit?: number
           stripe_customer_id?: string | null
@@ -636,6 +640,8 @@ export type Database = {
           owner_profile_id?: string | null
           phone?: string | null
           plan?: string
+          plan_oferit_fara_sms?: boolean
+          plan_oferit_pana_la?: string | null
           role?: string
           sms_credit?: number
           stripe_customer_id?: string | null
@@ -1926,6 +1932,15 @@ export type Database = {
       stare_acces: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      expira_planuri_oferite: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          pana_la: string
+          plan_vechi: string
+          profile_id: string
+        }[]
       }
       get_sms_quota: {
         Args: { p_profile_id: string }

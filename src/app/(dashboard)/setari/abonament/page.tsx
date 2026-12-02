@@ -111,7 +111,7 @@ export default async function AbonamentPage({
     supabase
       .from("profiles")
       .select(
-        "plan, email, subscription_status, trial_expires_at, billing_cycle, subscription_ends_at, stripe_customer_id, sms_credit"
+        "plan, email, subscription_status, trial_expires_at, billing_cycle, subscription_ends_at, stripe_customer_id, sms_credit, stripe_subscription_id, plan_oferit_pana_la, plan_oferit_fara_sms"
       )
       .eq("id", user.id)
       .single(),
@@ -124,6 +124,10 @@ export default async function AbonamentPage({
 
   // Aceeași regulă ca layout-ul (blocarea accesului) și cronul de remindere.
   const effectiveStatus: SubscriptionStatus = stareEfectiva(profile);
+
+  // Plan plătit dat de admin, fără abonament Stripe (migrația 038): fără „reînnoire
+  // automată”; poate avea termen și poate fi fără SMS incluse.
+  const planOferit = currentPlan !== "trial" && !profile?.stripe_subscription_id;
 
   // Trial fără SMS incluse (conturi noi) — doar pentru texte; conturile vechi → false.
   const { trialFaraSms } =
@@ -152,6 +156,9 @@ export default async function AbonamentPage({
           trialEndsAt={trialEndsAt}
           billingCycle={profile?.billing_cycle ?? "monthly"}
           subscriptionEndsAt={profile?.subscription_ends_at ?? null}
+          planOferit={planOferit}
+          planOferitPanaLa={planOferit ? (profile?.plan_oferit_pana_la ?? null) : null}
+          planOferitFaraSms={planOferit && !!profile?.plan_oferit_fara_sms}
           hasStripeCustomer={!!profile?.stripe_customer_id}
           email={profile?.email ?? user.email ?? ""}
           smsCredit={profile?.sms_credit ?? 0}

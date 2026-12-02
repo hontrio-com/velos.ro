@@ -28,6 +28,7 @@ import { SmartPageBanner } from "@/components/dashboard/smart-page-banner";
 import { FadeUp } from "@/components/layout/fade-up";
 import { PrimiiPasi, type PasConfigurare } from "@/components/dashboard/primii-pasi";
 import { createServiceClient } from "@/lib/supabase/service";
+import { areFaraSmsIncluse } from "@/lib/sms-disponibil-shared";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -58,7 +59,11 @@ export default async function DashboardPage() {
   if (!user) return null;
 
   const [profileResult, statie, veziVenituri] = await Promise.all([
-    supabase.from("profiles").select("full_name, role, plan, sms_credit, trial_fara_sms").eq("id", user.id).single(),
+    supabase
+      .from("profiles")
+      .select("full_name, role, plan, sms_credit, trial_fara_sms, plan_oferit_fara_sms, stripe_subscription_id")
+      .eq("id", user.id)
+      .single(),
     getStatieForUser(),
     // Veniturile (cardul, graficul, luna trecută): doar proprietarul și angajații cu
     // permisiunea „rapoarte” (UX-29).
@@ -70,6 +75,8 @@ export default async function DashboardPage() {
     plan: string | null;
     sms_credit: number | null;
     trial_fara_sms: boolean | null;
+    plan_oferit_fara_sms: boolean | null;
+    stripe_subscription_id: string | null;
   } | null;
 
   if (!statie) {
@@ -234,9 +241,10 @@ export default async function DashboardPage() {
     | null
     | undefined;
   const areProgram = Object.values(detaliiStatie?.program_lucru ?? {}).some((zi) => zi !== null);
-  // SMS-uri disponibile: credit cumpărat sau un plan cu SMS-uri incluse (nu trialul fără SMS).
+  // SMS-uri disponibile: credit cumpărat sau un plan cu SMS-uri incluse (nu trialul fără
+  // SMS și nici un plan oferit fără SMS).
   const areSms =
-    (profile?.sms_credit ?? 0) > 0 || (!!profile?.plan && profile.plan !== "trial" && !profile.trial_fara_sms);
+    (profile?.sms_credit ?? 0) > 0 || (!!profile?.plan && profile.plan !== "trial" && !areFaraSmsIncluse(profile));
   const pasiConfigurare: PasConfigurare[] | null = esteProprietar && !primiiPasiAscunsi
     ? [
         {

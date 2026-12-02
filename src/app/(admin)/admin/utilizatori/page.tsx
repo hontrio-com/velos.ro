@@ -55,7 +55,9 @@ export default async function AdminUtilizatoriPage() {
     fetchAll((from, to) =>
       supabase
         .from("profiles")
-        .select("id, email, full_name, plan, sms_credit, trial_expires_at, is_admin, suspended_at, suspend_reason, created_at")
+        .select(
+          "id, email, full_name, plan, sms_credit, trial_expires_at, is_admin, suspended_at, suspend_reason, created_at, stripe_subscription_id, plan_oferit_pana_la, plan_oferit_fara_sms"
+        )
         .order("created_at", { ascending: false })
         .order("id", { ascending: true })
         .range(from, to)
@@ -86,8 +88,10 @@ export default async function AdminUtilizatoriPage() {
     quotaMap[q.profile_id] = { trimise: q.sms_trimise, limita: q.sms_limita };
   });
 
-  const enriched = users.map((u) => ({
+  const enriched = users.map(({ stripe_subscription_id, ...u }) => ({
     ...u,
+    // Plătește prin Stripe: planul nu se oferă cu termen / fără SMS din panou.
+    areAbonamentStripe: !!stripe_subscription_id,
     statiiCount: countMap[u.id] ?? 0,
     // Cel puțin cifra din sms_quota: rândurile din mesaje dispar odată cu stația ștearsă
     // (ON DELETE CASCADE) sau lipsesc dacă salvarea lor a eșuat.

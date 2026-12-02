@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { sendSms, buildTemplateVars, interpolateTemplate, normalizeazaSms } from "@/lib/sms";
-import { areTrialFaraSms, mesajFaraSms } from "@/lib/sms-disponibil";
+import { mesajFaraSms } from "@/lib/sms-disponibil";
 import {
+  areFaraSmsIncluse,
+  dataLungaRo,
   MESAJ_REMINDERE_OPRITE_SETARI,
   MESAJ_REMINDERE_TRIAL_EXPIRAT,
   MESAJ_REMINDERE_ABONAMENT_INCHEIAT,
@@ -61,7 +63,15 @@ const REZERVARE_EXPIRATA_MS = 30 * 60 * 1000;
 type Db = ReturnType<typeof createServiceClient>;
 type ProfilOwner = Pick<
   Database["public"]["Tables"]["profiles"]["Row"],
-  "id" | "plan" | "sms_credit" | "subscription_status" | "trial_expires_at" | "trial_fara_sms" | "suspended_at"
+  | "id"
+  | "plan"
+  | "sms_credit"
+  | "subscription_status"
+  | "trial_expires_at"
+  | "trial_fara_sms"
+  | "suspended_at"
+  | "stripe_subscription_id"
+  | "plan_oferit_fara_sms"
 >;
 
 /** Ce primesc reminderele scadente ale unei stații oprite (în loc de trimitere). */
@@ -99,7 +109,9 @@ async function gasesteStatiiOprite(
     for (const lot of inLoturi(ids)) {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, plan, sms_credit, subscription_status, trial_expires_at, trial_fara_sms, suspended_at")
+        .select(
+          "id, plan, sms_credit, subscription_status, trial_expires_at, trial_fara_sms, suspended_at, stripe_subscription_id, plan_oferit_fara_sms"
+        )
         .in("id", lot);
       if (error) {
         console.error("[CRON] Profilurile proprietarilor nu au putut fi citite:", error.message);
@@ -149,7 +161,7 @@ async function gasesteStatiiOprite(
         });
         continue;
       }
-      if (areTrialFaraSms(p) && (p.sms_credit ?? 0) <= 0) {
+      if (areFaraSmsIncluse(p) && (p.sms_credit ?? 0) <= 0) {
         // Exact textul pe care l-ar scrie sendSms.
         opriri.set(s.id, { status: "eroare", eroare: mesajFaraSms(p.subscription_status) });
       }
@@ -201,6 +213,28 @@ async function opresteRemindereScadente(
 }
 
 
+/**
+ * Planurile oferite de admin cu termenul trecut (migrația 038) → trial + canceled, într-o
+ * singură funcție din bază. Pentru fiecare cont încheiat, o notificare adminilor (titlul
+ * are emailul: notificările cu același titlu dintr-o zi se comasează). O eroare nu
+ * oprește reminderele: se reia la rularea de mâine.
+ */
+async function incheiePlanuriOferite(db: Db): Promise<number | { eroare: string }> {
+  const { data, error } = await db.rpc("expira_planuri_oferite");
+  if (error) {
+    console.error("[CRON] Planurile oferite expirate nu au putut fi încheiate:", error.message);
+    return { eroare: error.message };
+  }
+  for (const p of data ?? []) {
+    await anuntaAdministratorii(
+      db,
+      `Plan oferit încheiat: ${p.email}`,
+      `Planul ${p.plan_vechi} oferit contului ${p.email} până pe ${dataLungaRo(p.pana_la)} s-a încheiat. Contul trebuie să aleagă un abonament ca să folosească în continuare platforma.`
+    );
+  }
+  return data?.length ?? 0;
+}
+
 export async function GET(request: Request) {
   // Support both Vercel native cron (Authorization: Bearer) and manual trigger (x-cron-secret)
   const bearerToken = request.headers.get("authorization")?.replace("Bearer ", "");
@@ -228,6 +262,10 @@ export async function GET(request: Request) {
     console.error("[CRON] Reconcilierea plăților a eșuat:", err);
     plati = { eroare: (err as Error).message };
   }
+
+  // Planurile oferite de admin al căror termen a trecut (migrația 038): trial + canceled,
+  // ÎNAINTE de stațiile oprite, ca reminderele lor să nu mai plece azi. Adminii află.
+  const planuriIncheiate = await incheiePlanuriOferite(supabase);
 
   // Rezervări rămase de la o rulare întreruptă (crash între rezervare și rezultat —
   // rar: bugetul de timp lasă loc ultimei trimiteri). Nu știm dacă SMS-ul a plecat:
@@ -486,5 +524,6 @@ export async function GET(request: Request) {
     smsoFaraCredit,
     refuzuri402,
     plati,
+    planuriIncheiate,
   });
 }

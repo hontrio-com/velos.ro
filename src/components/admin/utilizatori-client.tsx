@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { updateUserPlan, addSmsCredit, setSmsCredit, toggleAdminRole, suspendUser, unsuspendUser } from "@/lib/actions/admin";
 import { startImpersonation } from "@/lib/actions/impersonation";
 import { useConfirmare } from "@/components/shared/confirmare-dialog";
+import { dataScurtaRo, ziRomania } from "@/lib/plan-oferit";
 
 const PLAN_COLORS: Record<string, string> = {
   trial: "#6B7280",
@@ -35,6 +36,12 @@ interface User {
   /** SMS-uri incluse în plan consumate luna aceasta (sms_quota); null = nu se știe. */
   smsIncluse: number | null;
   smsLimita: number;
+  /** Plătește prin Stripe (planul nu se poate oferi cu termen / fără SMS). */
+  areAbonamentStripe: boolean;
+  /** Planul oferit se încheie la acest moment (ISO); null = fără termen. */
+  plan_oferit_pana_la: string | null;
+  /** Planul oferit nu include SMS-urile lunare. */
+  plan_oferit_fara_sms: boolean;
 }
 
 interface EditState {
@@ -47,6 +54,10 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
   const [planFilter, setPlanFilter] = useState("all");
   const [editState, setEditState] = useState<EditState | null>(null);
   const [creditInput, setCreditInput] = useState("");
+  // Formularul planului: planul, termenul (zi, ora României) și „fără SMS incluse”.
+  const [planNou, setPlanNou] = useState("trial");
+  const [panaLaNou, setPanaLaNou] = useState("");
+  const [faraSmsNou, setFaraSmsNou] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ id: string; text: string; ok: boolean } | null>(null);
   const [confirma, dialogConfirmare, cereText] = useConfirmare();
@@ -64,14 +75,26 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
     setTimeout(() => setMessage(null), 3000);
   }
 
-  function handlePlanChange(userId: string, plan: string) {
+  function deschideEditarePlan(user: User) {
+    setPlanNou(user.plan);
+    setPanaLaNou(user.plan_oferit_pana_la ? ziRomania(user.plan_oferit_pana_la) : "");
+    setFaraSmsNou(user.plan_oferit_fara_sms);
+    setEditState({ userId: user.id, type: "plan" });
+  }
+
+  function handlePlanChange(user: User) {
+    // Termenul și SMS-urile doar pentru un plan plătit oferit (fără abonament Stripe).
+    const oferit = planNou !== "trial" && !user.areAbonamentStripe;
     startTransition(async () => {
       try {
-        const r = await updateUserPlan(userId, plan);
-        if (r?.error) showMsg(userId, r.error, false);
-        else showMsg(userId, `Plan schimbat: ${plan}`, true);
+        const r = await updateUserPlan(user.id, planNou, {
+          panaLa: oferit && panaLaNou ? panaLaNou : null,
+          faraSms: oferit && faraSmsNou,
+        });
+        if (r?.error) showMsg(user.id, r.error, false);
+        else showMsg(user.id, `Plan schimbat: ${planNou}`, true);
       } catch {
-        showMsg(userId, "Eroare la schimbare plan", false);
+        showMsg(user.id, "Eroare la schimbare plan", false);
       }
       setEditState(null);
     });
@@ -263,34 +286,81 @@ export function UtilizatoriClient({ users: initialUsers }: { users: User[] }) {
                     {/* Plan cell */}
                     <td className="px-4 py-3">
                       {isEditing && editState?.type === "plan" ? (
-                        <div className="flex items-center gap-1">
-                          <select
-                            defaultValue={user.plan}
-                            onChange={(e) => handlePlanChange(user.id, e.target.value)}
-                            disabled={isPending}
-                            autoFocus
-                            className="text-xs border border-[#E5E7EB] rounded px-2 py-1 focus:outline-none focus:border-[#1877F2]"
-                          >
-                            {PLANS.map((p) => <option key={p} value={p}>{p}</option>)}
-                          </select>
-                          <button aria-label="Renunță" onClick={() => setEditState(null)} className="text-[#6B7280] hover:text-[#111318]">
-                            <X className="h-3.5 w-3.5" aria-hidden />
-                          </button>
+                        <div className="flex flex-col gap-1.5">
+                          <div className="flex items-center gap-1">
+                            <select
+                              value={planNou}
+                              onChange={(e) => setPlanNou(e.target.value)}
+                              disabled={isPending}
+                              autoFocus
+                              aria-label="Planul"
+                              className="text-xs border border-[#E5E7EB] rounded px-2 py-1 focus:outline-none focus:border-[#1877F2]"
+                            >
+                              {PLANS.map((p) => <option key={p} value={p}>{p}</option>)}
+                            </select>
+                            <button
+                              aria-label="Salvează planul"
+                              onClick={() => handlePlanChange(user)}
+                              disabled={isPending}
+                              className="text-[#1877F2] hover:text-[#1565D8]"
+                            >
+                              <Check className="h-3.5 w-3.5" aria-hidden />
+                            </button>
+                            <button aria-label="Renunță" onClick={() => setEditState(null)} className="text-[#6B7280] hover:text-[#111318]">
+                              <X className="h-3.5 w-3.5" aria-hidden />
+                            </button>
+                          </div>
+                          {planNou !== "trial" && !user.areAbonamentStripe && (
+                            <>
+                              <label className="flex items-center gap-1.5 text-[10px] text-[#6B7280] whitespace-nowrap">
+                                Oferit până la
+                                <input
+                                  type="date"
+                                  value={panaLaNou}
+                                  onChange={(e) => setPanaLaNou(e.target.value)}
+                                  disabled={isPending}
+                                  className="text-[11px] border border-[#E5E7EB] rounded px-1 py-0.5 focus:outline-none focus:border-[#1877F2]"
+                                />
+                              </label>
+                              <label className="flex items-center gap-1.5 text-[10px] text-[#6B7280] whitespace-nowrap">
+                                <input
+                                  type="checkbox"
+                                  checked={faraSmsNou}
+                                  onChange={(e) => setFaraSmsNou(e.target.checked)}
+                                  disabled={isPending}
+                                />
+                                Fără SMS incluse (doar din credit)
+                              </label>
+                              <p className="text-[10px] text-[#6B7280]">Fără dată, planul nu expiră.</p>
+                            </>
+                          )}
                         </div>
                       ) : (
-                        <button
-                          onClick={() => setEditState({ userId: user.id, type: "plan" })}
-                          className="flex items-center gap-1 group"
-                          title="Click pentru a schimba planul"
-                        >
-                          <span
-                            className="text-[10px] font-semibold px-2 py-0.5 rounded-full text-white"
-                            style={{ background: PLAN_COLORS[user.plan] ?? "#6B7280" }}
+                        <div>
+                          <button
+                            onClick={() => deschideEditarePlan(user)}
+                            className="flex items-center gap-1 group"
+                            title="Click pentru a schimba planul"
                           >
-                            {user.plan}
-                          </span>
-                          <ChevronDown className="h-3 w-3 text-[#6B7280] opacity-0 group-hover:opacity-100" />
-                        </button>
+                            <span
+                              className="text-[10px] font-semibold px-2 py-0.5 rounded-full text-white"
+                              style={{ background: PLAN_COLORS[user.plan] ?? "#6B7280" }}
+                            >
+                              {user.plan}
+                            </span>
+                            <ChevronDown className="h-3 w-3 text-[#6B7280] opacity-0 group-hover:opacity-100" />
+                          </button>
+                          {user.plan !== "trial" && !user.areAbonamentStripe && (user.plan_oferit_pana_la || user.plan_oferit_fara_sms) && (
+                            <p className="text-[10px] text-[#6B7280] mt-0.5 whitespace-nowrap">
+                              {[
+                                user.plan_oferit_pana_la ? `oferit până la ${dataScurtaRo(user.plan_oferit_pana_la)}` : null,
+                                user.plan_oferit_fara_sms ? "fără SMS incluse" : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </p>
+                          )}
+                        </div>
                       )}
                     </td>
 

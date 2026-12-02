@@ -23,6 +23,8 @@ interface UserSms {
   trial_expires_at: string;
   /** Proprietar din trialul nou (fără SMS incluse, migrația 012). */
   trialFaraSms?: boolean;
+  /** Plan plătit dat de admin fără SMS incluse (migrația 038): trimite doar din credit. */
+  planOferitFaraSms?: boolean;
   /** Toate SMS-urile trimise luna aceasta (din mesaje): incluse în plan + din credit. */
   smsTrimise: number;
   /** SMS-uri incluse în plan consumate luna aceasta (sms_quota); null = nu se știe. */
@@ -177,10 +179,14 @@ export function SmsAdminClient({ users }: { users: UserSms[] }) {
                       >
                         {user.plan}
                       </span>
-                      {user.trialFaraSms && (
+                      {(user.trialFaraSms || user.planOferitFaraSms) && (
                         <span
                           className="ml-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap"
-                          title="Cont creat cu trialul nou: fără SMS incluse, trimite doar din credit"
+                          title={
+                            user.trialFaraSms
+                              ? "Cont creat cu trialul nou: fără SMS incluse, trimite doar din credit"
+                              : "Plan oferit de admin fără SMS incluse: trimite doar din credit"
+                          }
                         >
                           fără SMS
                         </span>

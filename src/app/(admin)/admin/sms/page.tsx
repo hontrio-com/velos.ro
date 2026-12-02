@@ -48,7 +48,7 @@ export default async function AdminSmsPage() {
   const supabase = createServiceClient();
   const thisMonth = new Date().toISOString().substring(0, 7) + "-01";
 
-  const [{ data: profiles }, { data: quotas }, { data: cohorta }, trimiseLuna] = await Promise.all([
+  const [{ data: profiles }, { data: quotas }, { data: cohorta }, { data: oferiteFaraSms }, trimiseLuna] = await Promise.all([
     supabase
       .from("profiles")
       .select("id, email, full_name, plan, sms_credit, trial_expires_at")
@@ -65,9 +65,17 @@ export default async function AdminSmsPage() {
       .eq("trial_fara_sms", true)
       .eq("plan", "trial")
       .neq("role", "angajat"),
+    // Planuri plătite date de admin fără SMS incluse (migrația 038), fără abonament Stripe.
+    supabase
+      .from("profiles")
+      .select("id")
+      .eq("plan_oferit_fara_sms", true)
+      .is("stripe_subscription_id", null)
+      .neq("plan", "trial"),
     smsTrimiseLuna(supabase, thisMonth),
   ]);
   const idsTrialFaraSms = new Set((cohorta ?? []).map((r) => r.id));
+  const idsPlanOferitFaraSms = new Set((oferiteFaraSms ?? []).map((r) => r.id));
 
   const quotaMap: Record<string, { trimise: number; limita: number }> = {};
   quotas?.forEach((q) => {
@@ -79,6 +87,7 @@ export default async function AdminSmsPage() {
     return {
       ...p,
       trialFaraSms: idsTrialFaraSms.has(p.id),
+      planOferitFaraSms: idsPlanOferitFaraSms.has(p.id),
       // Toate SMS-urile trimise luna aceasta (incluse + din credit), dar cel puțin cele
       // incluse din sms_quota: rândurile din mesaje dispar odată cu stația ștearsă (ON
       // DELETE CASCADE) sau lipsesc dacă salvarea lor a eșuat. Dacă mesaje nu a putut

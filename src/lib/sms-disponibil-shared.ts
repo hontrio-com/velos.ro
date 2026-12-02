@@ -17,13 +17,40 @@ export interface SmsDisponibil {
   credit: number;
   /** Incluse rămase + credit: câte SMS-uri mai pot pleca acum. */
   totalDisponibil: number;
-  /** Cont din trialul nou (marcaj trial_fara_sms + plan „trial") — fără SMS incluse. */
+  /**
+   * Contul nu are SMS incluse și trimite doar din credit (areFaraSmsIncluse): trialul nou
+   * sau un plan oferit de admin fără SMS. Textele diferă după subscriptionStatus.
+   */
   trialFaraSms: boolean;
   /** false dacă get_sms_quota nu a întors nimic (widget-ul vechi nu se afișa atunci). */
   quotaCitita: boolean;
   plan: string;
   subscriptionStatus: string;
   trialExpiresAt: string | null;
+}
+
+/**
+ * Contul nu are SMS-uri incluse și trimite doar din creditul cumpărat:
+ *  - trialul nou (migrația 012): plan „trial” cu trial_fara_sms;
+ *  - un plan oferit de admin fără SMS (migrația 038), cât timp contul nu are abonament
+ *    Stripe — dacă plătește, primește planul întreg, cu SMS-urile lui.
+ * Aceeași regulă ca get_sms_quota. Apelantul citește plan, trial_fara_sms,
+ * plan_oferit_fara_sms și stripe_subscription_id.
+ */
+export function areFaraSmsIncluse(
+  p:
+    | {
+        plan?: string | null;
+        trial_fara_sms?: boolean | null;
+        plan_oferit_fara_sms?: boolean | null;
+        stripe_subscription_id?: string | null;
+      }
+    | null
+    | undefined
+): boolean {
+  if (!p) return false;
+  if ((p.plan ?? "trial") === "trial") return p.trial_fara_sms === true;
+  return p.plan_oferit_fara_sms === true && !p.stripe_subscription_id;
 }
 
 /** Prețul afișat al unui SMS cumpărat (același ca în CumparaSmsModal). */

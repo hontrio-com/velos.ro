@@ -89,6 +89,12 @@ interface AbonamentClientProps {
   trialEndsAt: string | null;
   billingCycle: string;
   subscriptionEndsAt: string | null;
+  /** Plan plătit dat de echipa Velos, fără abonament Stripe: nu se reînnoiește automat. */
+  planOferit?: boolean;
+  /** Ultimul moment al planului dat de echipă (ISO); null = fără termen. */
+  planOferitPanaLa?: string | null;
+  /** Planul dat de echipă nu include SMS-urile lunare (doar credit). */
+  planOferitFaraSms?: boolean;
   hasStripeCustomer: boolean;
   email: string;
   smsCredit: number;
@@ -143,6 +149,9 @@ export function AbonamentClient({
   trialEndsAt,
   billingCycle,
   subscriptionEndsAt,
+  planOferit = false,
+  planOferitPanaLa = null,
+  planOferitFaraSms = false,
   hasStripeCustomer,
   email,
   smsCredit,
@@ -316,7 +325,21 @@ export function AbonamentClient({
               </strong>
             </p>
           ))}
-          {subscriptionStatus === "active" && subscriptionEndsAt && (
+          {subscriptionStatus === "active" && planOferit && (
+            <p className="text-xs text-[#6B7280] mt-0.5">
+              {planOferitPanaLa ? (
+                <>
+                  Acordat de echipa Velos până pe{" "}
+                  <strong className="text-[#374151]">{dataLungaRo(planOferitPanaLa)}</strong>
+                </>
+              ) : (
+                "Acordat de echipa Velos"
+              )}
+              {planOferitFaraSms ? " · SMS-urile nu sunt incluse și se cumpără separat." : "."}
+              {planOferitPanaLa && " După această dată, alege un plan ca să continui."}
+            </p>
+          )}
+          {subscriptionStatus === "active" && !planOferit && subscriptionEndsAt && (
             <p className="text-xs text-[#6B7280] mt-0.5">
               Reînnoire automată pe{" "}
               <strong className="text-[#374151]">
@@ -474,7 +497,9 @@ export function AbonamentClient({
       {/* SMS Credit */}
       <div className="bg-white border border-[#E5E7EB] rounded-xl p-5 flex items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-[#111318]">{trialNou ? "Credit SMS" : "Credit SMS suplimentar"}</p>
+          <p className="text-sm font-semibold text-[#111318]">
+            {trialNou || planOferitFaraSms ? "Credit SMS" : "Credit SMS suplimentar"}
+          </p>
           <p className="text-xs text-[#6B7280] mt-0.5">
             {trialNou
               ? trialNouExpirat
@@ -485,13 +510,17 @@ export function AbonamentClient({
                   ? `Ai ${smsText(smsCredit)} în credit. Creditul nu expiră și rămâne în cont și după ce alegi un plan.`
                   : `Perioada de probă nu include SMS-uri. Cumpără credit ca să trimiți remindere și mesaje clienților — ${PRET_SMS_AFISAT}/SMS, creditul nu expiră.`
               : smsCredit > 0
-                ? `Ai ${smsCredit} SMS-uri cumpărate suplimentar care nu expiră.`
-                : "Nu ai SMS-uri suplimentare. Le poți cumpăra în orice moment."}
+                ? planOferitFaraSms
+                  ? `Ai ${smsText(smsCredit)} în credit. Creditul nu expiră.`
+                  : `Ai ${smsCredit} SMS-uri cumpărate suplimentar care nu expiră.`
+                : planOferitFaraSms
+                  ? `Planul tău nu include SMS-uri. Cumpără credit ca să trimiți remindere și mesaje clienților — ${PRET_SMS_AFISAT}/SMS, creditul nu expiră.`
+                  : "Nu ai SMS-uri suplimentare. Le poți cumpăra în orice moment."}
           </p>
         </div>
         <Button
           size="sm"
-          variant={trialNou && !trialNouExpirat && smsCredit <= 0 ? "default" : "outline"}
+          variant={((trialNou && !trialNouExpirat) || planOferitFaraSms) && smsCredit <= 0 ? "default" : "outline"}
           onClick={() => setSmsModalOpen(true)}
           className="shrink-0"
         >
